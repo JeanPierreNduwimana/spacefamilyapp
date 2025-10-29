@@ -1,0 +1,167 @@
+{
+  "appBarHomePageTitle": "Espace Famille",
+  "appBarGroceriePageTitle": "Épicerie",
+  "appBarTaskPageTitle": "Tâches disponible",
+  "appBarProfileTitle": "Profil",
+  "appBaraboutUsPageTitle": "À propos de l'Espace Famille",
+  "bottomNavHome": "Acceuil",
+  "bottomNavSpaceFamily": "Espace",
+  "connexionPageTitle": "Se Connecter",
+  "homePageSectionTitle1": "Connectez avec vos proches !",
+  "homePageSectionTitle2": "Gestion facile d'épicerie, Miam",
+  "homePageSectionTitle3": "Mieux s'organiser en famille !",
+  "homePageSectionTitle4": "Se tenir à jour des évènements !",
+  "homePageSectionTitle5": "Apercu des membres de votre famille !",
+  "homePageTitleGrocerieList": "Liste d'épicerie",
+  "homePageTitleTask": "Tâches",
+  "homePageTitleRanking": "Classement",
+  "homePageTitleEvents": "Évenements",
+  "groceriePageTitle": "Que ce qui manque dans le frigo ?",
+  "groceriePageSubTitle": "Ajoutez ici tout aliment qui manquent.",
+  "taskPageTitle": "Selectionner la taches qui vous convient avec votre disponibilité",
+  "appOptionProfile": "Mon profil",
+  "appOptionFamily": "Ma famille",
+  "appOptionNotifications": "Notifications",
+  "appOptionEditProfile": "Modifier mon profil",
+  "appOptionDeconnexion": "Déconnexion",
+  "appOptionAboutUs": "À propos",
+  "evaluationProfilePageTitle": "Évaluations de {profileName}",
+  "dialogQuickRatingTitle": "Faites une évaluation rapide de {profileName}",
+  "dialogRatingTitle": "Évaluer {profileName}",
+  "dialogTaskDetailTitle": "Détails sur ma tâche",
+  "dialogUserSuggestionsTitle": "Nous aimerions avoir votre avis",
+  "dialogUserSuggestionsSubTitle": "Veuillez nous faire part de vos commentaires ou suggestions",
+  "labelUsername": "Nom d'utilisateur",
+  "labelPassword": "Password",
+  "labelPasswordConfirm": "Confirmer le mot de passe",
+  "labelRegisterPageTitle": "S'incrire",
+  "labelRegisterPageBirthDate": "Date de naissance",
+  "labelRegisterWith": "S'inscrire avec",
+  "labelNew": "Nouveaux",
+  "labelQuantityShorted": "Qté",
+  "labelQuantityLong": "Quantité",
+  "labelMinutesPassed": "Il y a {minutes} mins",
+  "labelSortBy": "Trier Par",
+  "labelSort": "Trier   ",
+  "labelAchat": "Achat",
+  "labelFoodName": "Nom de l'aliment",
+  "labelDescriptionOptional": "Description (facultatif)",
+  "labelDescription": "Description",
+  "labeAutomaticMessage": "Message Automatique",
+  "labelDaily": "Quotidien",
+  "labelOneTime": "Une fois",
+  "labelWeekly": "Hebdo",
+  "labelAnnually": "Annuelle",
+  "labelPeriodic": "Périodique",
+  "labelDay": "Jour",
+  "labelWeek": "Semaine",
+  "labelYear": "Année",
+  "labelHintWhatsUp": "Quoi de neuf ?",
+  "labelHintTaskName": "Quel est votre tâche ?",
+  "labelChooseRecurrence": "Choisissez la recurrence :",
+  "labelTaskOwned": "Tâches attribuées",
+  "labelDone": "Fait",
+  "labelOr": "Ou",
+  "labelSubTaskAdded": "Sous-tâches ajoutées",
+  "labelSubTaskHint": "Quel est votre sous-tâches ?",
+  "labelError": "Erreur",
+  "labelHintMessage": "Votre message...",
+  "labelYes": "Oui",
+  "labelNon": "Non",
+  "labelErrorFieldEmpty": "Un ou plusieurs champs ne peuvent pas être vide 😓",
+  "labelYourAnswer": "Votre réponse...",
+  "labelOptionalComment": "commentaire (facultatif)",
+  "labelBravo": "Bravo",
+  "labelToBeDoneBy": "À effectuer d'ici",
+  "labelTaksLate": "En retard",
+  "labelTaskGiveUp": "Abandonner",
+  "labelPeriodicConfigure": "Configurer la récurrence",
+  "labelOptionnal": "(facultatif)",
+  "labelAddComment": "Ajouter un commentaire",
+  "labelCommentDescription": "Votre commentaire peut etre pour un opinion, une information supplementaire à l’evenement, un rappel, ou autre",
+  "labelYourCommentHere": "Écrivez votre commentaire ici...",
+  "labelDeleteMyComment": "Supprimer mon commentaire",
+  "lebelDeleteMyCommentDescription": "Voulez supprimer votre commentaire ?",
+  "labelDelete": "Supprimer",
+  "buttonConnexion": "Connexion",
+  "buttonConnexionWith": "Connexion avec",
+  "buttonJoinSpace": "Joindre l'espace",
+  "buttonSeeMore": "Voir plus",
+  "buttonUploadImage": "Ajouter une image",
+  "buttonAddFood": "Ajouter l'aliment",
+  "buttonAdd": "Ajouter",
+  "buttonCancel": "Annuler",
+  "buttonAddSubTask": "Ajouter des sous-tâches",
+  "buttonSend": "Envoyer",
+  "buttonCreateAccont": "Crée un compte",
+  "buttonSave": "Enregistrer",
+  "buttonSendCommentOrSuggestions": "Envoyer vos commentaires ou suggestions",
+  "buttonOwnAtask": "Je m'en occupe 😌",
+  "buttonDeleteImage": "Supprimer l'image",
+  "buttonJoinMyFamily": "Joinde ma famille",
+  "buttonTaskTransfer": "Tranferer",
+  "buttonTaskDone": "La tache est fait! 👍",
+  "buttonCreateEvent": "Créer un événement",
+  "buttonShowSchedure": "Afficher un horaire",
+  "messageSubTaskError": "Le nom du sous-tâche ne peut pas être vide",
+  "messageOwnAtask": "Voulez-vous vraiment \n assumer cette tâche ?",
+  "messageEditPost": "Voulez-vous vraiment \n modifier cette annonce ?",
+  "messageDeletePost": "Voulez-vous vraiment \n supprimer cette annonce ?",
+  "messageAddTaskDescription": "La description de la tâche ne peut être vide",
+  "AboutUsText": "L'application Espace Famille a été conçue et développée par Jean Pierre Nduwimana, un étudiant en ingénierie informatique passionné par l'univers des applications mobiles. L'application a été créée en 2025 dans le cadre de son apprentissage personnel et de son désir d'acquérir de nouvelles compétences. \n Jean Pierre a mis tout son savoir-faire et son enthousiasme dans la création de cette application, avec l'objectif de proposer une expérience utilisateur fluide et intuitive. Cette application reflète son engagement à apprendre, à expérimenter et à créer des solutions pratiques qui répondent aux besoins des utilisateurs. \n En tant que développeur en constante évolution, Jean Pierre serait ravi de recevoir vos commentaires et suggestions qui seront essentiels pour l'amélioration continue de l'application. Merci d'utiliser l'application Espace Famille et de faire partie de ce projet en pleine croissance !",
+
+  "minutes": "{count, plural, =0{À l'instant} one{Il y a 1 min} other{Il y a {count} minute(s)}",
+  "@minutes": {
+    "description": "Nombre de minutes écoulées",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hours": "{count, plural, one{Il y a 1 heure} other{Il y a {count} heures}",
+  "@hours": {
+    "description": "Nombre d'heures écoulées",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "days": "{count, plural, one{Il y a un jour} other{Il y a {count} jours}}",
+  "@days": {
+    "description": "Nombre de jours écoulés",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weeks": "{count, plural, one{Il y a une semaine} other{Il y a {count} semaines}}",
+  "@weeks": {
+    "description": "Nombre de semaines écoulées",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "months": "{count, plural, one{Il y a un mois} other{Il y a {count} mois}}",
+  "@months": {
+    "description": "Nombre de mois écoulés",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "years": "{count, plural, one{Il y a un an} other{Il y a {count} ans}}",
+  "@years": {
+    "description": "Nombre d'années écoulées",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

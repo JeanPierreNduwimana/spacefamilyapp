@@ -1,0 +1,61 @@
+##Code qui genere le fichier transfert.g.dart
+
+dart run build_runner build --delete-conflicting-outputs
+
+##Pour installer Star Ratings
+
+code pour installer:
+	flutter pub add flutter_rating_stars
+Exemple Horizontal:
+	RatingStars(
+                value: value,
+                onValueChanged: (v) {
+                  //
+                  setState(() {
+                    value = v;
+                  });
+                },
+                starBuilder: (index, color) => Icon(
+                  Icons.accessibility_new,
+                  color: color,
+                ),
+                starCount: 5,
+                starSize: 20,
+                valueLabelColor: const Color(0xff9b9b9b),
+                valueLabelTextStyle: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w400,
+                    fontStyle: FontStyle.normal,
+                    fontSize: 12.0),
+                valueLabelRadius: 10,
+                maxValue: 5,
+                starSpacing: 2,
+                maxValueVisibility: true,
+                valueLabelVisibility: true,
+                animationDuration: Duration(milliseconds: 1000),
+                valueLabelPadding:
+                    const EdgeInsets.symmetric(vertical: 1, horizontal: 8),
+                valueLabelMargin: const EdgeInsets.only(right: 8),
+                starOffColor: const Color(0xffe7e8ea),
+                starColor: Colors.yellow,
+              ),
+
+##Accès à l'environnement d'apple
+https://www.macincloud.com/
+
+installation fontawesome
+etape 1:
+dependencies:
+  flutter:
+    sdk: flutter
+  font_awesome_flutter: ^10.0.0  
+etape 2: fluuter oub get
+etape 3:
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+etape 4: 
+exemple:
+Icon(
+  FontAwesomeIcons.twitter,  // Icône Twitter
+  size: 40.0,
+  color: Colors.blue,
+)
