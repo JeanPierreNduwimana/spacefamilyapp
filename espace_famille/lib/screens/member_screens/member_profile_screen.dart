@@ -26,8 +26,8 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
         final bool isDarkMode = theme.brightness == Brightness.dark;
 
         return Scaffold(
-          backgroundColor:
-              isDarkMode ? theme.scaffoldBackgroundColor : Colors.cyan.shade50,
+          //backgroundColor:
+          //    isDarkMode ? theme.scaffoldBackgroundColor : Colors.cyan.shade50,
           appBar: AppBar(
             title: const Text('Mon profil'),
             backgroundColor: Colors.cyan,
@@ -83,7 +83,8 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
 
   Widget _buildProfileContent(
       BuildContext context, Member member, bool isDarkMode) {
-    final birthdayText = DateFormat('d MMMM yyyy', 'fr').format(member.anniversary);
+    final birthdayText = DateFormat('d MMMM yyyy', Intl.getCurrentLocale())
+        .format(member.anniversary);
     final bool isBirthday = _isBirthdayToday(member.anniversary);
 
     return ListView(
@@ -163,9 +164,9 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                 member.username,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ) ??
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ) ??
                     const TextStyle(
                       color: Colors.white,
                       fontSize: 24,
@@ -289,9 +290,9 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
           Text(
             description,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: isDarkMode ? Colors.grey[100] : Colors.grey[800],
-                  height: 1.5,
-                ) ??
+                      color: isDarkMode ? Colors.grey[100] : Colors.grey[800],
+                      height: 1.5,
+                    ) ??
                 TextStyle(
                   color: isDarkMode ? Colors.grey[100] : Colors.grey[800],
                   fontSize: 14,
@@ -388,7 +389,8 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
     ];
 
     if (member.avgStars >= 4) {
-      chips.add(_buildFunChip(Icons.workspace_premium, 'Superstar ${member.avgStars.toStringAsFixed(1)}★'));
+      chips.add(_buildFunChip(Icons.workspace_premium,
+          'Superstar ${member.avgStars.toStringAsFixed(1)}★'));
     }
 
     if (member.profileDescr.trim().length > 50) {
