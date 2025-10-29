@@ -140,13 +140,10 @@ class GroceryFoodDetailDialog {
 
   Widget _showDescription(StateSetter setstate) {
     FormController.descr_aliment_controller.text = food.description;
-    Function() textfieldSetState = (){
-
-
-
+    Function() textfieldSetState = () {
       setstate(() {
-          enableTextfield = !enableTextfield;
-        });
+        enableTextfield = !enableTextfield;
+      });
     };
 
     if (enableTextfield) {
@@ -181,7 +178,7 @@ class GroceryFoodDetailDialog {
     }
 
     return GestureDetector(
-      onTap: textfieldSetState,
+      onLongPress: textfieldSetState,
       child: Text(
         food.description,
         style: TextStyle(
