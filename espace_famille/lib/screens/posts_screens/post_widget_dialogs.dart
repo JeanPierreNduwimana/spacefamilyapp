@@ -10,14 +10,14 @@ import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
 
 class PostWidgetDialogs {
-  final _userId;
-  PostWidgetDialogs(this._userId);
+  final ScreenContext screenContext;
+  PostWidgetDialogs(this.screenContext);
 
   final SharedHelpers _sharedHeplers = SharedHelpers();
   File? _uploadedImage;
 
-  void dialogCreateOrEditPost(BuildContext context, Annonce? annonceToBeEdited,
-      Image? currentImage, String famId) {
+  void dialogCreateOrEditPost(
+      BuildContext context, Annonce? annonceToBeEdited, Image? currentImage) {
     final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
     bool isEditing = annonceToBeEdited != null;
     FormController.controllerContenuAnnonce.text =
@@ -76,7 +76,7 @@ class PostWidgetDialogs {
                                       await _dialogCreatePostActionButton(
                                           context,
                                           isEditing,
-                                          famId,
+                                          screenContext.householdId,
                                           annonceToBeEdited,
                                           setState);
                                       setState(() {
@@ -221,7 +221,7 @@ class PostWidgetDialogs {
                               await _dialogCreatePostActionButton(
                                   context,
                                   isEditing,
-                                  famId,
+                                  screenContext.householdId,
                                   annonceToBeEdited,
                                   setState);
                               setState(() {
@@ -266,7 +266,6 @@ class PostWidgetDialogs {
 
   void dialogReplyComment(
       {required BuildContext context,
-      required String famId,
       required String memberName,
       required String contentDescr,
       required String contentDate,
@@ -375,14 +374,13 @@ class PostWidgetDialogs {
                                 FormController.controllercommentRepondre.text;
                             if (contenu.trim().isNotEmpty) {
                               await PostsService().addComment(
-                                  householdId: famId,
+                                  screenContext: screenContext,
                                   annonceOrCommentId: postOrCommentId,
                                   content: contenu,
                                   onSuccess: () => Navigator.pop(context),
-                                  relatedPostId: relatedPostId,
-                                  currentUserId: _userId);
-                              await PostsService()
-                                  .increaseCommentCount(relatedPostId, famId);
+                                  relatedPostId: relatedPostId);
+                              await PostsService().increaseCommentCount(
+                                  relatedPostId, screenContext.householdId);
                             }
 
                             FormController().clearAllControllers();
@@ -432,10 +430,9 @@ class PostWidgetDialogs {
             imgUrl: uploadedImageUrl);
       } else {
         await PostsService().createPost(
-            householdId: famId,
             content: FormController.controllerContenuAnnonce.text,
             imageUrl: uploadedImageUrl,
-            userId: _userId);
+            screenContext: screenContext);
       }
 
       FormController().clearAllControllers();

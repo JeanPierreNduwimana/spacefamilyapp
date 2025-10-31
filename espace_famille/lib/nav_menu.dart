@@ -1,6 +1,5 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:palette_generator/palette_generator.dart';
 
 class NavMenu extends StatefulWidget {
   const NavMenu({super.key});
@@ -10,28 +9,13 @@ class NavMenu extends StatefulWidget {
 }
 
 class _NavMenuState extends State<NavMenu> {
-
-  Color _textColor = Colors.white;
+  final Color _textColor = Colors.white;
 
   @override
   void initState() {
     super.initState();
-    _updateTextColor();
   }
 
-  Future<void> _updateTextColor() async {
-    final paletteGenerator = await PaletteGenerator.fromImageProvider(
-      AssetImage('assets/images/naruto.jpg'),
-    );
-
-    // Vérifiez si l'image est sombre ou claire
-    final dominantColor = paletteGenerator.dominantColor?.color ?? Colors.black;
-    final brightness = ThemeData.estimateBrightnessForColor(dominantColor);
-
-    setState(() {
-      _textColor = brightness == Brightness.dark ? Colors.white : Colors.black;
-    });
-  }
   @override
   Widget build(BuildContext context) {
     var listview = Container(
@@ -72,7 +56,7 @@ class _NavMenuState extends State<NavMenu> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           GestureDetector(
-                            onTap: (){
+                            onTap: () {
                               Navigator.pushNamed(context, '/pageprofile');
                             },
                             child: Stack(
@@ -117,15 +101,16 @@ class _NavMenuState extends State<NavMenu> {
                                   color: Colors.cyan,
                                 ),
                               ),
-                              Text('   |   ', style: TextStyle(fontSize: 12, color: _textColor)),
+                              Text('   |   ',
+                                  style: TextStyle(
+                                      fontSize: 12, color: _textColor)),
                               Text(
                                 '16-03-1999',
                                 textAlign: TextAlign.left,
                                 style: TextStyle(
-                                  fontSize: 18,
-                                  fontStyle: FontStyle.italic,
-                                  color: _textColor
-                                ),
+                                    fontSize: 18,
+                                    fontStyle: FontStyle.italic,
+                                    color: _textColor),
                               ),
                             ],
                           ),
@@ -143,7 +128,8 @@ class _NavMenuState extends State<NavMenu> {
                       shape: BoxShape.circle,
                     ),
                     padding: const EdgeInsets.all(8),
-                    child: const Icon(Icons.groups, color: Colors.cyan, size: 20),
+                    child:
+                        const Icon(Icons.groups, color: Colors.cyan, size: 20),
                   ),
                   title: const Text(
                     "Espace Famille",
@@ -159,7 +145,8 @@ class _NavMenuState extends State<NavMenu> {
                     "Connectez avec vos proches",
                     style: TextStyle(fontSize: 12, color: Colors.black),
                   ),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+                  trailing: const Icon(Icons.arrow_forward_ios,
+                      size: 16, color: Colors.grey),
                   onTap: () {
                     Navigator.pushNamed(context, '/accfam');
                   },
@@ -173,7 +160,8 @@ class _NavMenuState extends State<NavMenu> {
                       shape: BoxShape.circle,
                     ),
                     padding: const EdgeInsets.all(8),
-                    child: const Icon(Icons.shopping_cart_outlined, color: Colors.deepOrange, size: 18),
+                    child: const Icon(Icons.shopping_cart_outlined,
+                        color: Colors.deepOrange, size: 18),
                   ),
                   title: const Text(
                     "Épicerie",
@@ -189,14 +177,15 @@ class _NavMenuState extends State<NavMenu> {
                     "Que ce qu'on mange?",
                     style: TextStyle(fontSize: 12, color: Colors.black),
                   ),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+                  trailing: const Icon(Icons.arrow_forward_ios,
+                      size: 16, color: Colors.grey),
                   onTap: () {
                     Navigator.pushNamed(context, '/liste_epicerie');
                   },
                 ),
                 const SizedBox(height: 8),
                 ListTile(
-                 // contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                  // contentPadding: const EdgeInsets.symmetric(horizontal: 16),
                   dense: true,
                   leading: Container(
                     decoration: BoxDecoration(
@@ -204,7 +193,8 @@ class _NavMenuState extends State<NavMenu> {
                       shape: BoxShape.circle,
                     ),
                     padding: const EdgeInsets.all(8),
-                    child: const Icon(Icons.task_alt, color: Colors.green, size: 20),
+                    child: const Icon(Icons.task_alt,
+                        color: Colors.green, size: 20),
                   ),
                   title: const Text(
                     "Liste des tâches",
@@ -220,14 +210,15 @@ class _NavMenuState extends State<NavMenu> {
                     "S'organiser en famille",
                     style: TextStyle(fontSize: 12, color: Colors.black),
                   ),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+                  trailing: const Icon(Icons.arrow_forward_ios,
+                      size: 16, color: Colors.grey),
                   onTap: () {
                     Navigator.pushNamed(context, '/listetaches');
                   },
                 ),
                 const SizedBox(height: 8),
                 ListTile(
-                 // contentPadding: const EdgeInsets.symmetric(horizontal: 16,),
+                  // contentPadding: const EdgeInsets.symmetric(horizontal: 16,),
                   dense: true,
                   leading: Container(
                     decoration: BoxDecoration(
@@ -235,7 +226,8 @@ class _NavMenuState extends State<NavMenu> {
                       shape: BoxShape.circle,
                     ),
                     padding: const EdgeInsets.all(8),
-                    child: const Icon(Icons.emoji_events, color: Colors.orange, size: 20),
+                    child: const Icon(Icons.emoji_events,
+                        color: Colors.orange, size: 20),
                   ),
                   title: const Text(
                     "Classement",
@@ -251,7 +243,8 @@ class _NavMenuState extends State<NavMenu> {
                     "Les meilleurs de la famille",
                     style: TextStyle(fontSize: 12, color: Colors.black),
                   ),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+                  trailing: const Icon(Icons.arrow_forward_ios,
+                      size: 16, color: Colors.grey),
                   onTap: () {
                     Navigator.pushNamed(context, '/classement');
                   },
@@ -266,7 +259,8 @@ class _NavMenuState extends State<NavMenu> {
                       shape: BoxShape.circle,
                     ),
                     padding: const EdgeInsets.all(8),
-                    child: const Icon(Icons.calendar_month, color: Colors.deepPurple, size: 20),
+                    child: const Icon(Icons.calendar_month,
+                        color: Colors.deepPurple, size: 20),
                   ),
                   title: const Text(
                     "Événements",
@@ -282,7 +276,8 @@ class _NavMenuState extends State<NavMenu> {
                     "Se réunir en famille!",
                     style: TextStyle(fontSize: 12, color: Colors.black),
                   ),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+                  trailing: const Icon(Icons.arrow_forward_ios,
+                      size: 16, color: Colors.grey),
                   onTap: () {
                     Navigator.pushNamed(context, '/events');
                   },
@@ -340,5 +335,4 @@ class _NavMenuState extends State<NavMenu> {
       ),
     );
   }
-
 }

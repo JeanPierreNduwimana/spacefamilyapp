@@ -1,4 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:espace_famille/services/groceries_service.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:json_annotation/json_annotation.dart';
 part 'transfer_models.g.dart';
 
@@ -124,6 +127,46 @@ class TimestampConverter implements JsonConverter<DateTime, Timestamp> {
 
   @override
   Timestamp toJson(DateTime date) => Timestamp.fromDate(date);
+}
+
+class BaseContext {
+  final User user;
+  final BuildContext context;
+
+  BaseContext(this.user, this.context);
+}
+
+class ScreenContext extends BaseContext {
+  String householdId;
+  ScreenContext(super.user, this.householdId, super.context);
+}
+
+class GroceryContext implements ScreenContext {
+  final TypeOfGroceryList typeOfGroceryList;
+
+  GroceryContext(
+    ScreenContext screenContext,
+    this.typeOfGroceryList,
+  )   : householdId = screenContext.householdId,
+        context = screenContext.context,
+        user = screenContext.user;
+
+  @override
+  String householdId;
+
+  @override
+  BuildContext context;
+
+  @override
+  User user;
+}
+
+class GroceryContextMultipleHouseholds extends BaseContext {
+  final List<String> householdIds;
+  final TypeOfGroceryList typeOfGroceryList;
+
+  GroceryContextMultipleHouseholds(
+      super.user, super.context, this.householdIds, this.typeOfGroceryList);
 }
 
 ///MOVED MODELS

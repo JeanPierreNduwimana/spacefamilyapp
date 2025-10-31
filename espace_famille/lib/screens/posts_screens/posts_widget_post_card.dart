@@ -15,16 +15,14 @@ import 'package:espace_famille/widgets/widget_service.dart';
 class PostCard extends StatefulWidget {
   final bool isDarkMode;
   final Annonce annonce;
-  final String householdId;
-  final String currentUserId;
+  final ScreenContext screenContext;
   final VoidCallback? onPostDeleted;
   const PostCard(
       {super.key,
       required this.isDarkMode,
       required this.annonce,
-      required this.householdId,
       this.onPostDeleted,
-      required this.currentUserId});
+      required this.screenContext});
 
   @override
   State<PostCard> createState() => _PostCardState();
@@ -37,7 +35,7 @@ class _PostCardState extends State<PostCard> {
 
   Future<void> _initPostCard() async {
     bool result = await PostsService().isContentLikedByUser(
-        widget.householdId, widget.annonce.id, widget.currentUserId);
+        screenContext: widget.screenContext, contentId: widget.annonce.id);
     final member = await MemberService().getMember(widget.annonce.owner);
 
     if (!mounted) return;
@@ -113,14 +111,13 @@ class _PostCardState extends State<PostCard> {
                 Row(
                   children: [
                     GestureDetector(
-                      onTap: () => PostWidgetDialogs(widget.currentUserId)
+                      onTap: () => PostWidgetDialogs(widget.screenContext)
                           .dialogCreateOrEditPost(
                               context,
                               widget.annonce,
                               widget.annonce.imgUrl != ''
                                   ? Image.network(widget.annonce.imgUrl)
-                                  : null,
-                              widget.householdId),
+                                  : null),
                       child: const Icon(Icons.edit, color: Colors.orangeAccent),
                     ),
                     const SizedBox(width: 12),
@@ -132,8 +129,8 @@ class _PostCardState extends State<PostCard> {
                           S.of(context).messageDeletePost,
                         );
                         if (result == true) {
-                          await PostsService().deletePost(
-                              context, widget.annonce, widget.householdId);
+                          await PostsService().deletePost(context,
+                              widget.annonce, widget.screenContext.householdId);
                           widget.onPostDeleted?.call();
                         }
                       },
@@ -177,12 +174,11 @@ class _PostCardState extends State<PostCard> {
                         _likeManagerIsLoading = true;
                       });
                       bool isliked = await PostsService().toggleLikeManager(
-                          householdId: widget.householdId,
                           contentId: widget.annonce.id,
                           relatedPostId: widget.annonce.id,
                           contentCollection:
                               SharedStaticValues.postCollectionName,
-                          currentUserId: widget.currentUserId);
+                          screenContext: widget.screenContext);
                       setState(() {
                         _postLikedByUser = isliked;
                         _likeManagerIsLoading = false;
@@ -196,7 +192,7 @@ class _PostCardState extends State<PostCard> {
                   IconButton(
                       icon: Icon(Icons.comment,
                           color: Colors.cyan[600], size: 20),
-                      onPressed: () => PostWidgetDialogs(widget.currentUserId)
+                      onPressed: () => PostWidgetDialogs(widget.screenContext)
                           .dialogReplyComment(
                               context: context,
                               contentDate: SharedHelpers()
@@ -204,7 +200,6 @@ class _PostCardState extends State<PostCard> {
                               contentDescr: widget.annonce.content,
                               memberName: _postOwnerName,
                               postOrCommentId: widget.annonce.id,
-                              famId: widget.householdId,
                               relatedPostId: widget.annonce.id)),
                   Text(widget.annonce.commentCount.toString(),
                       style: TextStyle(color: Colors.cyan[600], fontSize: 16)),

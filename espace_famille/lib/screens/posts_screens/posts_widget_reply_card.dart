@@ -7,15 +7,13 @@ import '../../models/transfer_models.dart';
 
 class BuildReply extends StatefulWidget {
   final Comment reply;
-  final String famId;
+  final ScreenContext screenContext;
   final String relatedPostId;
-  final String currentUserId;
   const BuildReply(
       {super.key,
       required this.reply,
-      required this.famId,
       required this.relatedPostId,
-      required this.currentUserId});
+      required this.screenContext});
 
   @override
   State<BuildReply> createState() => _BuildReplyState();
@@ -28,7 +26,7 @@ class _BuildReplyState extends State<BuildReply> {
 
   Future<void> _initReplyComment() async {
     bool result = await PostsService().isContentLikedByUser(
-        widget.famId, widget.reply.id, widget.currentUserId);
+        screenContext: widget.screenContext, contentId: widget.reply.id);
     final member = await MemberService().getMember(widget.reply.owner);
     if (member != null) {
       _ownerName = member.username;
@@ -73,11 +71,10 @@ class _BuildReplyState extends State<BuildReply> {
                     _likeManagerIsLoading = true;
                   });
                   bool isliked = await PostsService().toggleLikeManager(
-                      householdId: widget.famId,
+                      screenContext: widget.screenContext,
                       contentId: widget.reply.id,
                       relatedPostId: widget.relatedPostId,
-                      contentCollection: 'Comments',
-                      currentUserId: widget.currentUserId);
+                      contentCollection: 'Comments');
                   setState(() {
                     _replyLikedByUser = isliked;
                     _likeManagerIsLoading = false;

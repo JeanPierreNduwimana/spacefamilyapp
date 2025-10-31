@@ -25,7 +25,7 @@ class GroceryTypeListScreen extends StatefulWidget {
 class _GroceryTypeListScreenState extends State<GroceryTypeListScreen> {
   @override
   Widget build(BuildContext context) {
-    return ScreenManagerFlex(
+    return ScreenManagerMultipleHouseholds(
         screenToBuild: (user, currentHousehold, households) =>
             buildBody(user.uid, households));
   }

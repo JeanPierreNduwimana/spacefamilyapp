@@ -54,9 +54,11 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
   @override
   Widget build(BuildContext context) {
     return ScreenManager(
-        screenToBuild: (user, householdId) => Scaffold(
-              appBar: _groceryListAppBar(householdId, user.uid),
-              body: _bodyStreamBuilder(user.uid, householdId),
+        screenToBuild: (screenContext) => Scaffold(
+              appBar: _groceryListAppBar(
+                  GroceryContext(screenContext, widget.typeOfGroceryList)),
+              body: _bodyStreamBuilder(
+                  GroceryContext(screenContext, widget.typeOfGroceryList)),
               bottomNavigationBar:
                   _designService.navigationBar(context, 1, setState),
               floatingActionButton: _multipleSelectActivated
@@ -73,10 +75,10 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
                               for (final food in _selectedFoodList) {
                                 await GroceriesService().deleteFoodFromGrocery(
                                     food: food,
-                                    householdId: householdId,
-                                    userId: user.uid,
-                                    typeOfGroceryList:
-                                        widget.typeOfGroceryList);
+                                    groceryContext: GroceryContext(
+                                      screenContext,
+                                      widget.typeOfGroceryList,
+                                    ));
                               }
                               setState(() {
                                 _selectedFoodList = [];
@@ -101,10 +103,9 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
                               for (final food in _selectedFoodList) {
                                 await GroceriesService().setPurchasedFood(
                                     food: food,
-                                    householdId: householdId,
-                                    userId: user.uid,
-                                    typeOfGroceryList:
-                                        widget.typeOfGroceryList);
+                                    groceryContext: GroceryContext(
+                                        screenContext,
+                                        widget.typeOfGroceryList));
                               }
                               setState(() {
                                 _selectedFoodList = [];
@@ -137,7 +138,7 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
             ));
   }
 
-  Widget _bodyStreamBuilder(String userId, String householdId) {
+  Widget _bodyStreamBuilder(GroceryContext groceryContext) {
     return StreamBuilder<List<Food>>(
         stream: widget.grocetyToStream,
         builder: (context, snapshot) {
@@ -158,11 +159,11 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
 
           final sortedGroceryList = _sortFoodList(groceryList);
 
-          return buildBody(householdId, userId, sortedGroceryList);
+          return buildBody(groceryContext, sortedGroceryList);
         });
   }
 
-  Widget buildBody(String householdId, String userId, List<Food> groceryList) {
+  Widget buildBody(GroceryContext groceryContext, List<Food> groceryList) {
     Future<void> onRefresh() async {
       _timer?.cancel();
       _timer = null;
@@ -210,15 +211,14 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
               (context, index) {
                 return _multipleSelectActivated
                     ? _grocerySelectMultipleItem(groceryList[index])
-                    : _buildGroceryFoodItem(
-                        groceryList[index], householdId, userId);
+                    : _buildGroceryFoodItem(groceryList[index], groceryContext);
               },
               childCount: groceryList.length,
             ),
           ),
           SliverToBoxAdapter(
               child: _quickAddGroceryFoodItem(
-                  groceryList.isEmpty, householdId, userId)),
+                  groceryList.isEmpty, groceryContext)),
           SliverToBoxAdapter(
             child: SizedBox(height: 100),
           )
@@ -254,7 +254,7 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
   }
 
   Widget _quickAddGroceryFoodItem(
-      bool isGroceryEmpty, String householdId, String userId) {
+      bool isGroceryEmpty, GroceryContext groceryContext) {
     bool quickAddLoadingState = false;
     bool quickAddActive = false;
     int secondsRemaining = 20;
@@ -435,7 +435,7 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
                                 quickAddLoadingState = true;
                               });
                               final foodToAdd = Food(
-                                  addedBy: userId,
+                                  addedBy: groceryContext.user.uid,
                                   dateAdded: DateTime.now(),
                                   description: '',
                                   imgUrl: '',
@@ -447,10 +447,8 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
                                       .quantite_aliment_controller.text));
                               await GroceriesService().addFoodToGrocery(
                                   food: foodToAdd,
-                                  foodImage: null,
-                                  householdId: householdId,
-                                  userId: userId,
-                                  typeOfGroceryList: widget.typeOfGroceryList);
+                                  foodImageFile: null,
+                                  groceryContext: groceryContext);
                               quickAddState(() {
                                 quickAddLoadingState = false;
                                 quickAddActive = false;
@@ -480,7 +478,7 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
     });
   }
 
-  Widget _buildGroceryFoodItem(Food food, String householdId, String userId) {
+  Widget _buildGroceryFoodItem(Food food, GroceryContext groceryContext) {
     return Dismissible(
         key: Key(food.name),
         background: Container(
@@ -501,11 +499,7 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
           if (direction == DismissDirection.startToEnd) {
             // Item glissé vers la droite : Validation d'achat
             await GroceriesService().addToSavedFoodList(
-                food: food,
-                householdId: householdId,
-                userId: userId,
-                typeOfGroceryList: widget.typeOfGroceryList,
-                context: context);
+                food: food, groceryContext: groceryContext, context: context);
 
             return false;
           } else if (direction == DismissDirection.endToStart) {
@@ -520,25 +514,17 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
         },
         onDismissed: (direction) async {
           await GroceriesService().deleteFoodFromGrocery(
-              food: food,
-              householdId: householdId,
-              typeOfGroceryList: widget.typeOfGroceryList,
-              userId: userId);
+              food: food, groceryContext: groceryContext);
         },
-        child: _groceryFoodItem(food, householdId, userId));
+        child: _groceryFoodItem(food, groceryContext));
   }
 
-  Widget _groceryFoodItem(Food food, String householdId, String userId) {
+  Widget _groceryFoodItem(Food food, GroceryContext groceryContext) {
     final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
     return GestureDetector(
       onTap: () {
-        GroceryFoodDetailDialog(
-                context: context,
-                food: food,
-                householdId: householdId,
-                userId: userId,
-                typeOfGroceryList: widget.typeOfGroceryList)
+        GroceryFoodDetailDialog(food: food, groceryContext: groceryContext)
             .show();
       },
       onLongPress: () {
@@ -589,10 +575,7 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
                 child: GestureDetector(
                   onTap: () async {
                     await GroceriesService().setPurchasedFood(
-                        food: food,
-                        householdId: householdId,
-                        userId: userId,
-                        typeOfGroceryList: widget.typeOfGroceryList);
+                        food: food, groceryContext: groceryContext);
                   },
                   child: Container(
                     padding: const EdgeInsets.all(6),
@@ -735,7 +718,7 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
     );
   }
 
-  PreferredSizeWidget _groceryListAppBar(String householdId, String userId) {
+  PreferredSizeWidget _groceryListAppBar(GroceryContext groceryContext) {
     return AppBar(
       leading: null,
       automaticallyImplyLeading: false,
@@ -759,9 +742,7 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
                   if (!_isGroceriesLoading) {
                     GroceryAddFoodDialog(
                       context: context,
-                      householdId: householdId,
-                      userId: userId,
-                      typeOfGroceryList: widget.typeOfGroceryList,
+                      groceryContext: groceryContext,
                     ).show();
                   }
                 },

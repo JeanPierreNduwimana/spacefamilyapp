@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 class ScreenManager extends StatefulWidget {
-  final Widget Function(User user, String householdId) screenToBuild;
+  final Widget Function(ScreenContext screenContext) screenToBuild;
   const ScreenManager({super.key, required this.screenToBuild});
 
   @override
@@ -32,23 +32,28 @@ class _ScreenManagerState extends State<ScreenManager> {
     if (provider.householdId == null) {
       return NoHouseholdScreen(userId: provider.user!.uid);
     }
-    return widget.screenToBuild(provider.user!, provider.householdId!);
+
+    return widget.screenToBuild(
+        ScreenContext(provider.user!, provider.householdId!, context));
   }
 }
 
 /// This class is for sreens (ex: [PostsScreen]) that needs all households of a user
 /// in order to display information based on the [currentHouseholdId].
-class ScreenManagerFlex extends StatefulWidget {
+class ScreenManagerMultipleHouseholds extends StatefulWidget {
   final Widget Function(
           User user, String? currentHouseholdId, List<Household> householdIds)
       screenToBuild;
-  const ScreenManagerFlex({super.key, required this.screenToBuild});
+  const ScreenManagerMultipleHouseholds(
+      {super.key, required this.screenToBuild});
 
   @override
-  State<ScreenManagerFlex> createState() => _ScreenManagerFlexState();
+  State<ScreenManagerMultipleHouseholds> createState() =>
+      _ScreenManagerMultipleHouseholdsState();
 }
 
-class _ScreenManagerFlexState extends State<ScreenManagerFlex> {
+class _ScreenManagerMultipleHouseholdsState
+    extends State<ScreenManagerMultipleHouseholds> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CurrentUserProvider>();

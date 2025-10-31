@@ -27,9 +27,9 @@ if (flutterVersionName == null) {
 
 android {
     namespace "com.example.espace_famille"
-    compileSdkVersion 35
+    compileSdkVersion 36
     defaultConfig {
-        targetSdkVersion 35
+        targetSdkVersion 36
         multiDexEnabled true
     }
     ndkVersion flutter.ndkVersion
@@ -43,6 +43,8 @@ android {
         jvmTarget = '1.8'
     }
 
+    kotlin { jvmToolchain(17) }
+
     sourceSets {
         main.java.srcDirs += 'src/main/kotlin'
     }
@@ -52,7 +54,7 @@ android {
         applicationId "com.example.espace_famille"
         // You can update the following values to match your application needs.
         // For more information, see: https://docs.flutter.dev/deployment/android#reviewing-the-gradle-build-configuration.
-        minSdkVersion 23
+        minSdkVersion flutter.minSdkVersion
         targetSdkVersion 35
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
@@ -65,6 +67,11 @@ android {
             signingConfig signingConfigs.debug
         }
     }
+}
+
+// Montre les avertissements deprecation/unchecked côté Java
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs += ["-Xlint:deprecation", "-Xlint:unchecked"]
 }
 
 flutter {

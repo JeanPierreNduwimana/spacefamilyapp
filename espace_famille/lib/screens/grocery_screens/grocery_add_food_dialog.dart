@@ -17,14 +17,8 @@ import 'package:flutter/services.dart';
 
 class GroceryAddFoodDialog {
   final BuildContext context;
-  final String householdId;
-  final String userId;
-  final TypeOfGroceryList typeOfGroceryList;
-  GroceryAddFoodDialog(
-      {required this.context,
-      required this.householdId,
-      required this.userId,
-      required this.typeOfGroceryList});
+  final GroceryContext groceryContext;
+  GroceryAddFoodDialog({required this.context, required this.groceryContext});
 
   File? _imageToUpload;
   Image? _uploadedImage;
@@ -39,7 +33,7 @@ class GroceryAddFoodDialog {
     FormController.quantite_aliment_controller.text = '';
 
     final saveFoodListToStream =
-        GroceriesService().getSavedFood(userId, householdId, typeOfGroceryList);
+        GroceriesService().getSavedFood(groceryContext);
 
     showModalBottomSheet(
         context: context,
@@ -289,8 +283,7 @@ class GroceryAddFoodDialog {
               setState(() {
                 _addFoodButtonLoadingState = true;
               });
-              await addFoodButton(
-                  context, householdId, userId, typeOfGroceryList);
+              await addFoodButton(context);
               setState(() {
                 _addFoodButtonLoadingState = false;
               });
@@ -366,9 +359,7 @@ class GroceryAddFoodDialog {
                       onTap: () async {
                         await GroceriesService().deletesavedFood(
                             savedfood: _savedFoodList[index],
-                            householdId: householdId,
-                            userId: userId,
-                            typeOfGroceryList: typeOfGroceryList);
+                            groceryContext: groceryContext);
                       },
                       child: const Icon(Icons.delete_outlined,
                           color: Colors.redAccent))),
@@ -435,9 +426,7 @@ class GroceryAddFoodDialog {
                     });
                     await GroceriesService().addSavedFoodToGrocery(
                         savedFood: _savedFoodList[index],
-                        householdId: householdId,
-                        userId: userId,
-                        typeOfGroceryList: typeOfGroceryList);
+                        groceryContext: groceryContext);
                     foodCardSetState(() {
                       isAddButtonLoading = false;
                     });
@@ -473,8 +462,7 @@ class GroceryAddFoodDialog {
     });
   }
 
-  Future<void> addFoodButton(BuildContext context, String householdId,
-      String userId, TypeOfGroceryList typeOfGroceryList) async {
+  Future<void> addFoodButton(BuildContext context) async {
     if (_foodNameFormKey.currentState!.validate()) {
       try {
         Member member = Member(DateTime.now(), 5, 'A1AU6adC6H9d3777lIO1',
@@ -498,10 +486,8 @@ class GroceryAddFoodDialog {
         // in this case: typeOfGroceryList is userGrocery
         await GroceriesService().addFoodToGrocery(
             food: food,
-            foodImage: _imageToUpload,
-            userId: userId,
-            householdId: householdId,
-            typeOfGroceryList: typeOfGroceryList);
+            foodImageFile: _imageToUpload,
+            groceryContext: groceryContext);
       } finally {
         Navigator.of(context).pop(true);
       }

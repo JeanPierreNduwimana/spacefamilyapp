@@ -43,11 +43,11 @@ class _PostsScreenState extends State<PostsScreen> {
   @override
   Widget build(BuildContext context) {
     return ScreenManager(
-      screenToBuild: (user, householdId) => Scaffold(
+      screenToBuild: (screenContext) => Scaffold(
         appBar: SharedAppBar(
             title: S.of(context).appBarHomePageTitle, titleColor: Colors.cyan),
         body: StreamBuilder<List<Annonce>>(
-          stream: PostsService().streamPosts(householdId),
+          stream: PostsService().streamPosts(screenContext.householdId),
           builder: (context, snapshot) {
             if (snapshot.hasError) {
               return Center(child: Text('Erreur: ${snapshot.error}'));
@@ -68,7 +68,7 @@ class _PostsScreenState extends State<PostsScreen> {
               return const Center(child: Text('Aucun produit trouvé.'));
             }
 
-            return buildBody(householdId, user.uid);
+            return buildBody(screenContext);
           },
         ),
         bottomNavigationBar:
@@ -79,8 +79,11 @@ class _PostsScreenState extends State<PostsScreen> {
           foregroundColor: Colors.white,
           onPressed: () {
             if (!_isPostsListloading) {
-              PostWidgetDialogs(user.uid)
-                  .dialogCreateOrEditPost(context, null, null, householdId);
+              PostWidgetDialogs(screenContext).dialogCreateOrEditPost(
+                context,
+                null,
+                null,
+              );
             }
           },
           child: const Icon(Icons.add),
@@ -89,7 +92,7 @@ class _PostsScreenState extends State<PostsScreen> {
     );
   }
 
-  Widget buildBody(String householdId, currentUserId) {
+  Widget buildBody(ScreenContext screenContext) {
     return RefreshIndicator(
       onRefresh: _onRefresh,
       color: Colors.cyan,
@@ -99,14 +102,14 @@ class _PostsScreenState extends State<PostsScreen> {
           final post = _postsListToShow[index];
           return GestureDetector(
             onTap: () => NavigationService.navigateTo(PostCommentsScreen(
-                annonceId: post.id,
-                householdId: householdId,
-                currentUserId: currentUserId)),
+              annonceId: post.id,
+              screenContext: screenContext,
+            )),
             child: PostCard(
-                isDarkMode: Theme.of(context).brightness == Brightness.dark,
-                annonce: post,
-                householdId: householdId,
-                currentUserId: currentUserId),
+              isDarkMode: Theme.of(context).brightness == Brightness.dark,
+              annonce: post,
+              screenContext: screenContext,
+            ),
           );
         },
       ),
