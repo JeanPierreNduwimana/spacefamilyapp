@@ -19,8 +19,8 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return ScreenManager(
-      screenToBuild: (user, householdId) {
-        _ensureMemberFuture(user.uid);
+      screenToBuild: (screenContext) {
+        _ensureMemberFuture(screenContext.user.uid);
 
         final theme = Theme.of(context);
         final bool isDarkMode = theme.brightness == Brightness.dark;

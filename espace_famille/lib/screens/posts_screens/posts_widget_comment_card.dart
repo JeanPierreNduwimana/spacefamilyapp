@@ -10,15 +10,14 @@ import 'package:flutter/material.dart';
 
 class BuildComment extends StatefulWidget {
   final Comment comment;
-  final String famId;
   final String relatedPostId;
-  final String currentUserId;
-  const BuildComment(
-      {super.key,
-      required this.comment,
-      required this.famId,
-      required this.relatedPostId,
-      required this.currentUserId});
+  final ScreenContext screenContext;
+  const BuildComment({
+    super.key,
+    required this.comment,
+    required this.screenContext,
+    required this.relatedPostId,
+  });
 
   @override
   State<BuildComment> createState() => _BuildCommentState();
@@ -31,7 +30,7 @@ class _BuildCommentState extends State<BuildComment> {
 
   Future<void> _initCommentCard() async {
     bool result = await PostsService().isContentLikedByUser(
-        widget.famId, widget.comment.id, widget.currentUserId);
+        screenContext: widget.screenContext, contentId: widget.comment.id);
     final member = await MemberService().getMember(widget.comment.owner);
     if (member != null) {
       _commentOwnerName = member.username;
@@ -78,12 +77,11 @@ class _BuildCommentState extends State<BuildComment> {
                         _likeManagerIsLoading = true;
                       });
                       bool isliked = await PostsService().toggleLikeManager(
-                          householdId: widget.famId,
+                          screenContext: widget.screenContext,
                           contentId: widget.comment.id,
                           relatedPostId: widget.relatedPostId,
                           contentCollection:
-                              SharedStaticValues.commentsCollectionName,
-                          currentUserId: widget.currentUserId);
+                              SharedStaticValues.commentsCollectionName);
                       setState(() {
                         _commentLikedByUser = isliked;
                         _likeManagerIsLoading = false;
@@ -122,9 +120,8 @@ class _BuildCommentState extends State<BuildComment> {
               children: widget.comment.replies
                   .map((reply) => BuildReply(
                         reply: reply,
-                        famId: widget.famId,
                         relatedPostId: widget.relatedPostId,
-                        currentUserId: widget.currentUserId,
+                        screenContext: widget.screenContext,
                       ))
                   .toList(),
             ),
@@ -139,7 +136,7 @@ class _BuildCommentState extends State<BuildComment> {
                   'Répondre',
                   style: TextStyle(color: Colors.cyan),
                 ),
-                onPressed: () => PostWidgetDialogs(widget.currentUserId)
+                onPressed: () => PostWidgetDialogs(widget.screenContext)
                     .dialogReplyComment(
                         postOrCommentId: widget.comment.id,
                         memberName: _commentOwnerName,
@@ -147,7 +144,6 @@ class _BuildCommentState extends State<BuildComment> {
                         contentDate:
                             SharedHelpers().formatDate(widget.comment.date),
                         context: context,
-                        famId: widget.famId,
                         relatedPostId: widget.relatedPostId),
               ),
             ],

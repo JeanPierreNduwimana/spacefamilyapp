@@ -15,13 +15,9 @@ bool isloading = false;
 
 class PostCommentsScreen extends StatefulWidget {
   final String annonceId;
-  final String householdId;
-  final String currentUserId;
+  final ScreenContext screenContext;
   const PostCommentsScreen(
-      {super.key,
-      required this.annonceId,
-      required this.householdId,
-      required this.currentUserId});
+      {super.key, required this.annonceId, required this.screenContext});
 
   @override
   State<PostCommentsScreen> createState() => _PostCommentsScreenState();
@@ -52,8 +48,8 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
 
   Widget buildBody() {
     return StreamBuilder<Annonce>(
-      stream:
-          PostsService().streamSinglePost(widget.householdId, widget.annonceId),
+      stream: PostsService()
+          .streamSinglePost(widget.screenContext.householdId, widget.annonceId),
       builder: (context, snapshot) {
         final streamedPost = snapshot.data;
         if (snapshot.hasError || streamedPost == null) {
@@ -72,7 +68,6 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
     return Column(
       children: [
         PostCard(
-          householdId: widget.householdId,
           annonce: streamedPost,
           isDarkMode: isDarkMode,
           onPostDeleted: () {
@@ -83,12 +78,12 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
                   navType: NavType.pushReplacement);
             }
           },
-          currentUserId: widget.currentUserId,
+          screenContext: widget.screenContext,
         ),
         Expanded(
             child: StreamBuilder<List<Comment>>(
-          stream: PostsService()
-              .streamComments(widget.householdId, widget.annonceId),
+          stream: PostsService().streamComments(
+              widget.screenContext.householdId, widget.annonceId),
           builder: (context, snapshot) {
             if (snapshot.hasError) {
               return _message('Chargement des commentaires... \n \n'
@@ -150,10 +145,10 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
               itemBuilder: (BuildContext context, int index) {
                 final comment = _commentsListToShow[index];
                 return BuildComment(
-                    comment: comment,
-                    famId: widget.householdId,
-                    relatedPostId: widget.annonceId,
-                    currentUserId: widget.currentUserId);
+                  comment: comment,
+                  relatedPostId: widget.annonceId,
+                  screenContext: widget.screenContext,
+                );
               },
             ),
           ),

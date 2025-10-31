@@ -53,22 +53,21 @@ class PostsService {
 
   // Crée une nouvelle annonce
   Future<void> createPost({
-    required String householdId,
     required String content,
-    required String userId,
+    required ScreenContext screenContext,
     String? imageUrl,
   }) async {
     await ServicesManager.run(() async {
       await _firestore
           .collection(SharedStaticValues.organisationCollectionName)
-          .doc(householdId)
+          .doc(screenContext.householdId)
           .collection(SharedStaticValues.postCollectionName)
           .add({
         'content': content,
         'date': Timestamp.now(),
         'likesCount': 0,
         'commentCount': 0,
-        'owner': userId,
+        'owner': screenContext.user.uid,
         'imgUrl': imageUrl ?? '',
       });
     });
@@ -102,22 +101,23 @@ class PostsService {
   }
 
   // Gestion des likes
-  Future<bool> toggleLikeManager(
-      {required String householdId,
-      required String contentId,
-      required String relatedPostId,
-      required String contentCollection,
-      required String currentUserId}) async {
+  Future<bool> toggleLikeManager({
+    required ScreenContext screenContext,
+    required String contentId,
+    required String relatedPostId,
+    required String contentCollection,
+  }) async {
     final likesCollection = _firestore
         .collection(SharedStaticValues.organisationCollectionName)
-        .doc(householdId)
+        .doc(screenContext.householdId)
         .collection('LikesManager');
 
-    final likeRef = likesCollection.doc('${contentId}_$currentUserId');
+    final likeRef =
+        likesCollection.doc('${contentId}_${screenContext.user.uid}');
 
     final contentRef = _firestore
         .collection(SharedStaticValues.organisationCollectionName)
-        .doc(householdId)
+        .doc(screenContext.householdId)
         .collection(contentCollection)
         .doc(contentId);
 
@@ -133,7 +133,7 @@ class PostsService {
         } else {
           transaction.set(likeRef, {
             'contentId': contentId,
-            'memberId': currentUserId,
+            'memberId': screenContext.user.uid,
             'relatedPostId': relatedPostId
           });
           transaction.update(contentRef, {
@@ -149,11 +149,10 @@ class PostsService {
 
   // Ajoute un commentaire
   Future<void> addComment({
-    required String householdId,
+    required ScreenContext screenContext,
     required String annonceOrCommentId,
     required String relatedPostId,
     required String content,
-    required String currentUserId,
     required Function() onSuccess,
   }) async {
     final batch = _firestore.batch();
@@ -162,12 +161,12 @@ class PostsService {
       // Ajouter le commentaire
       final commentRef = _firestore
           .collection(SharedStaticValues.organisationCollectionName)
-          .doc(householdId)
+          .doc(screenContext.householdId)
           .collection('Comments')
           .doc();
       batch.set(commentRef, {
         'content': content,
-        'owner': currentUserId,
+        'owner': screenContext.user.uid,
         'date': Timestamp.now(),
         'likesCount': 0,
         'replyingTo': annonceOrCommentId,
@@ -207,13 +206,13 @@ class PostsService {
   }
 
   Future<bool> isContentLikedByUser(
-      String householdId, String contentId, String currentUserId) async {
+      {required ScreenContext screenContext, required String contentId}) async {
     return await ServicesManager.runWithResult<bool>(() async {
       final likeref = _firestore
           .collection(SharedStaticValues.organisationCollectionName)
-          .doc(householdId)
+          .doc(screenContext.householdId)
           .collection('LikesManager')
-          .doc('${contentId}_$currentUserId');
+          .doc('${contentId}_${screenContext.user.uid}');
       final like = await likeref.get();
       return like.exists;
     }, defaultValue: false);

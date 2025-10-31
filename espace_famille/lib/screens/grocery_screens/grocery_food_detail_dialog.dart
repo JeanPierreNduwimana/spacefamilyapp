@@ -7,25 +7,19 @@ import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 
 class GroceryFoodDetailDialog {
-  final BuildContext context;
   final Food food;
-  final String householdId;
-  final String userId;
-  final TypeOfGroceryList typeOfGroceryList;
+  final GroceryContext groceryContext;
   final bool withSaveFoodButton;
   bool enableTextfield = false;
 
   GroceryFoodDetailDialog(
-      {required this.context,
-      required this.food,
-      required this.householdId,
-      required this.userId,
-      required this.typeOfGroceryList,
+      {required this.food,
+      required this.groceryContext,
       this.withSaveFoodButton = true});
 
   void show() {
     showModalBottomSheet(
-      context: context,
+      context: groceryContext.context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -85,9 +79,7 @@ class GroceryFoodDetailDialog {
                           ? FutureBuilder(
                               future: GroceriesService().isFoodExists(
                                   foodName: food.name,
-                                  householdId: householdId,
-                                  userId: userId,
-                                  typeOfGroceryList: typeOfGroceryList,
+                                  groceryContext: groceryContext,
                                   isSavedGroceryRef: true),
                               builder: (context, snapshot) {
                                 if (snapshot.connectionState !=
@@ -110,11 +102,8 @@ class GroceryFoodDetailDialog {
                                       await GroceriesService()
                                           .addToSavedFoodList(
                                               food: food,
-                                              householdId: householdId,
                                               context: context,
-                                              userId: userId,
-                                              typeOfGroceryList:
-                                                  typeOfGroceryList);
+                                              groceryContext: groceryContext);
                                       setState(() {
                                         isAddingToSavedFood = false;
                                       });
@@ -140,13 +129,12 @@ class GroceryFoodDetailDialog {
 
   Widget _showDescription(StateSetter setstate) {
     FormController.descr_aliment_controller.text = food.description;
-    Function() textfieldSetState = (){
-
-
+    Function() textfieldSetState = () {
+      if (FormController.descr_aliment_controller != food.description) {}
 
       setstate(() {
-          enableTextfield = !enableTextfield;
-        });
+        enableTextfield = !enableTextfield;
+      });
     };
 
     if (enableTextfield) {
@@ -160,7 +148,7 @@ class GroceryFoodDetailDialog {
         onTapOutside: (e) => textfieldSetState(),
         onEditingComplete: textfieldSetState,
         decoration: InputDecoration(
-            hintText: S.of(context).labelDescriptionOptional,
+            hintText: S.of(groceryContext.context).labelDescriptionOptional,
             enabledBorder: const OutlineInputBorder(
                 borderSide: BorderSide(
               color: Colors.grey, // Change border color here
