@@ -193,8 +193,7 @@ class GroceriesService {
   Future<Food?> setPurchasedFood(
       {required Food food, required GroceryContext groceryContext}) async {
     return await ServicesManager.runWithResult<Food?>(() async {
-      final groceryRef = getGroceryReference(
-          groceryContext: groceryContext, isSavedGroceryRef: true);
+      final groceryRef = getGroceryReference(groceryContext: groceryContext);
       DocumentReference foodDoc = groceryRef.doc(food.id);
       foodDoc.update({'isPurchased': !food.isPurchased});
       DocumentSnapshot updatedFood = await foodDoc.get();
