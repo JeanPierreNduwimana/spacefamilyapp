@@ -5,17 +5,15 @@ import 'package:espace_famille/widgets/custom_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
+import 'package:shimmer/shimmer.dart';
 
 class GroceryFoodDetailDialog {
   final Food food;
   final GroceryContext groceryContext;
-  final bool withSaveFoodButton;
   bool enableTextfield = false;
+  bool descriptionLoading = false;
 
-  GroceryFoodDetailDialog(
-      {required this.food,
-      required this.groceryContext,
-      this.withSaveFoodButton = true});
+  GroceryFoodDetailDialog({required this.food, required this.groceryContext});
 
   void show() {
     showModalBottomSheet(
@@ -73,49 +71,45 @@ class GroceryFoodDetailDialog {
                       style: TextStyle(fontSize: 16),
                     ),
                     SizedBox(
-                      height: 30,
-                      width: 30,
-                      child: withSaveFoodButton
-                          ? FutureBuilder(
-                              future: GroceriesService().isFoodExists(
-                                  foodName: food.name,
-                                  groceryContext: groceryContext,
-                                  isSavedGroceryRef: true),
-                              builder: (context, snapshot) {
-                                if (snapshot.connectionState !=
-                                        ConnectionState.done ||
-                                    !snapshot.hasData ||
-                                    isAddingToSavedFood) {
-                                  return WidgetService()
-                                      .loadingCircle(color: Colors.redAccent);
-                                }
+                        height: 30,
+                        width: 30,
+                        child: FutureBuilder(
+                            future: GroceriesService().isFoodExists(
+                                foodName: food.name,
+                                groceryContext: groceryContext,
+                                isSavedGroceryRef: true),
+                            builder: (context, snapshot) {
+                              if (snapshot.connectionState !=
+                                      ConnectionState.done ||
+                                  !snapshot.hasData ||
+                                  isAddingToSavedFood) {
+                                return WidgetService().loadingCircle(
+                                    color: Colors.redAccent, size: 30);
+                              }
 
-                                if (snapshot.hasError) {
-                                  return Center(child: Text('X'));
-                                }
+                              if (snapshot.hasError) {
+                                return Center(child: Text('X'));
+                              }
 
-                                return IconButton(
-                                    onPressed: () async {
-                                      setState(() {
-                                        isAddingToSavedFood = true;
-                                      });
-                                      await GroceriesService()
-                                          .addToSavedFoodList(
-                                              food: food,
-                                              context: context,
-                                              groceryContext: groceryContext);
-                                      setState(() {
-                                        isAddingToSavedFood = false;
-                                      });
-                                    },
-                                    icon: Icon(
-                                        snapshot.data!
-                                            ? Icons.bookmark
-                                            : Icons.bookmark_outline,
-                                        color: Colors.redAccent));
-                              })
-                          : null,
-                    ),
+                              return IconButton(
+                                  onPressed: () async {
+                                    setState(() {
+                                      isAddingToSavedFood = true;
+                                    });
+                                    await GroceriesService().addToSavedFoodList(
+                                        food: food,
+                                        context: context,
+                                        groceryContext: groceryContext);
+                                    setState(() {
+                                      isAddingToSavedFood = false;
+                                    });
+                                  },
+                                  icon: Icon(
+                                      snapshot.data!
+                                          ? Icons.bookmark
+                                          : Icons.bookmark_outline,
+                                      color: Colors.redAccent));
+                            })),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -129,13 +123,28 @@ class GroceryFoodDetailDialog {
 
   Widget _showDescription(StateSetter setstate) {
     FormController.descr_aliment_controller.text = food.description;
-    Function() textfieldSetState = () {
-      if (FormController.descr_aliment_controller != food.description) {}
 
+    textfieldSetState() async {
+      if (FormController.descr_aliment_controller.text != food.description) {
+        FocusScope.of(groceryContext.context).unfocus();
+        setstate(() {
+          descriptionLoading = true;
+        });
+        food.description = FormController.descr_aliment_controller.text;
+        await GroceriesService().updateFood(groceryContext, food);
+      }
       setstate(() {
+        descriptionLoading = false;
         enableTextfield = !enableTextfield;
       });
-    };
+    }
+
+    if (descriptionLoading) {
+      return Shimmer.fromColors(
+          baseColor: Colors.grey.shade300,
+          highlightColor: Colors.grey.shade100,
+          child: Container(color: Colors.red, width: 200, height: 30));
+    }
 
     if (enableTextfield) {
       return TextField(
@@ -144,7 +153,6 @@ class GroceryFoodDetailDialog {
         cursorColor: Colors.redAccent,
         keyboardType: TextInputType.text,
         maxLength: 100,
-        //onTapUpOutside: ,
         onTapOutside: (e) => textfieldSetState(),
         onEditingComplete: textfieldSetState,
         decoration: InputDecoration(
@@ -169,7 +177,7 @@ class GroceryFoodDetailDialog {
     }
 
     return GestureDetector(
-      onTap: textfieldSetState,
+      onLongPress: textfieldSetState,
       child: Text(
         food.description,
         style: TextStyle(

@@ -112,8 +112,11 @@ class GroceriesService {
     });
   }
 
-  Future<void> updateFood(Food food) async {
-    await ServicesManager.run(() async {});
+  Future<void> updateFood(GroceryContext groceryContext, Food food) async {
+    await ServicesManager.run(() async {
+      final groceryRef = getGroceryReference(groceryContext: groceryContext);
+      await groceryRef.doc(food.id).update(food.toJson());
+    });
   }
 
   /// Request for registration of a food
