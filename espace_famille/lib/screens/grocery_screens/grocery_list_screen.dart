@@ -298,10 +298,11 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
               : SizedBox.shrink(),
           GestureDetector(
             onTap: () {
-              quickAddState(() {
+              quickAddActive = !quickAddActive;
+              if (quickAddActive) {
                 secondsRemaining = 20;
-                quickAddActive = true;
-              });
+              }
+              quickAddState(() {});
             },
             child: Container(
               padding: EdgeInsets.all(4),
@@ -315,9 +316,21 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
                         blurRadius: 4,
                         spreadRadius: 6)
                   ]),
-              child: Icon(
-                Icons.add,
-                color: Colors.redAccent,
+              child: AnimatedSwitcher(
+                duration: Duration(milliseconds: 800),
+                transitionBuilder: (child, animation) {
+                  return RotationTransition(
+                    turns: child.key == ValueKey(Icons.add)
+                        ? Tween<double>(begin: 1, end: 0.75).animate(animation)
+                        : Tween<double>(begin: 0.75, end: 1).animate(animation),
+                    child: FadeTransition(opacity: animation, child: child),
+                  );
+                },
+                child: Icon(
+                  quickAddActive ? Icons.close : Icons.add,
+                  key: ValueKey(quickAddActive ? Icons.close : Icons.add),
+                  color: Colors.redAccent,
+                ),
               ),
             ),
           ),
@@ -331,12 +344,6 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
                     padding: const EdgeInsets.all(10),
                     child: Row(
                       children: [
-                        Container(
-                          decoration: BoxDecoration(shape: BoxShape.circle),
-                          child: Text(secondsRemaining.toString(),
-                              style: TextStyle(fontWeight: FontWeight.bold)),
-                        ),
-                        SizedBox(width: 5),
                         Expanded(
                           child: Form(
                             key: groceryFoodNameFormKey,
@@ -345,6 +352,11 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
                               cursorColor: Colors.redAccent,
                               keyboardType: TextInputType.name,
                               maxLength: 48,
+                              onChanged: (a) {
+                                quickAddState(() {
+                                  secondsRemaining = 20;
+                                });
+                              },
                               decoration: InputDecoration(
                                   counterText: '',
                                   hintText: S.of(context).labelFoodName,
