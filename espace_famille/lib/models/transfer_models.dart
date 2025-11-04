@@ -161,12 +161,10 @@ class GroceryContext implements ScreenContext {
   User user;
 }
 
-class GroceryContextMultipleHouseholds extends BaseContext {
-  final List<String> householdIds;
-  final TypeOfGroceryList typeOfGroceryList;
+class ScreenContextMultipleHouseholds extends BaseContext {
+  final List<Household> households;
 
-  GroceryContextMultipleHouseholds(
-      super.user, super.context, this.householdIds, this.typeOfGroceryList);
+  ScreenContextMultipleHouseholds(super.user, super.context, this.households);
 }
 
 ///MOVED MODELS

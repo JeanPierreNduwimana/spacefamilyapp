@@ -26,18 +26,17 @@ class _GroceryTypeListScreenState extends State<GroceryTypeListScreen> {
   @override
   Widget build(BuildContext context) {
     return ScreenManagerMultipleHouseholds(
-        screenToBuild: (user, currentHousehold, households) =>
-            buildBody(user.uid, households));
+        screenToBuild: (screenManager) => buildBody(screenManager));
   }
 
   Future<void> _refreshGroceryScreen() async {
     setState(() {});
   }
 
-  Widget buildBody(String userId, List<Household> households) {
+  Widget buildBody(ScreenContextMultipleHouseholds screenManager) {
     return Scaffold(
       body: FutureBuilder<List<List<Food>>>(
-          future: GroceriesService().getGroceryList(userId, households),
+          future: GroceriesService().getGroceryList(screenManager),
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done ||
                 !snapshot.hasData) {
@@ -57,13 +56,14 @@ class _GroceryTypeListScreenState extends State<GroceryTypeListScreen> {
                 child: ListView.builder(
                     itemCount: snapshot.data!.length,
                     itemBuilder: (_, i) {
-                      final currentHousehold =
-                          i > 0 ? households[i - 1] : households[0];
+                      final currentHousehold = i > 0
+                          ? screenManager.households[i - 1]
+                          : screenManager.households[0];
 
                       return _groceryListInfoCard(
                           i == 0 ? 'My Grocery' : currentHousehold.name,
                           snapshot.data![i].take(3).toList(),
-                          userId,
+                          screenManager.user.uid,
                           currentHousehold.id);
                     }),
               ),
@@ -74,7 +74,7 @@ class _GroceryTypeListScreenState extends State<GroceryTypeListScreen> {
   }
 
   Widget _groceryListInfoCard(String cardTitle, List<Food> groceryList,
-      String userId, String householdId) {
+      String userId, String currentHouseholdId) {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       child: Card(
@@ -131,7 +131,7 @@ class _GroceryTypeListScreenState extends State<GroceryTypeListScreen> {
         } else {
           NavigationService.navigateTo(GroceryListScreen(
               grocetyToStream: GroceriesService()
-                  .streamHouseholdGrocery(userId, householdId),
+                  .streamHouseholdGrocery(userId, currentHouseholdId),
               typeOfGroceryList: TypeOfGroceryList.housholdGrocery));
         }
       },

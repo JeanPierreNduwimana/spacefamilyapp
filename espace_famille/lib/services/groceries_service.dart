@@ -4,7 +4,6 @@ import 'package:espace_famille/services/services_manager.dart';
 import 'package:espace_famille/services/shared_service.dart';
 import 'package:espace_famille/utils/shared_static_values.dart';
 import 'package:espace_famille/widgets/message_display.dart';
-import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/cupertino.dart';
 import '../models/transfer_models.dart';
 
@@ -14,11 +13,11 @@ class GroceriesService {
 
   /// Request of Grocery List
   Future<List<List<Food>>> getGroceryList(
-      String userId, List<Household> households) async {
+      ScreenContextMultipleHouseholds screenManager) async {
     return ServicesManager.runWithResult<List<List<Food>>>(() async {
       List<List<Food>> result = [];
-      result.add(await _getUserGroceryList(userId));
-      for (final household in households) {
+      result.add(await _getUserGroceryList(screenManager.user.uid));
+      for (final household in screenManager.households) {
         result.add(await _getHouseholdGroceryList(household.id));
       }
       return result;
@@ -77,10 +76,11 @@ class GroceriesService {
     });
   }
 
-  Stream<List<Food>> streamHouseholdGrocery(String userId, String householdId) {
+  Stream<List<Food>> streamHouseholdGrocery(
+      String userId, String currentHouseholdId) {
     return _firestore
         .collection(SharedStaticValues.organisationCollectionName)
-        .doc(householdId)
+        .doc(currentHouseholdId)
         .collection('Groceries')
         .snapshots()
         .map((snapshot) {
