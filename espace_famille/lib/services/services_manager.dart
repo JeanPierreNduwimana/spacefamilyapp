@@ -1,6 +1,5 @@
 import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/widgets/message_display.dart';
-import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 

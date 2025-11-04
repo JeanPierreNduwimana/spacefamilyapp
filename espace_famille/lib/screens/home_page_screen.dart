@@ -1,5 +1,3 @@
-import 'package:espace_famille/screens/household_screens/no_household_screen.dart';
-import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
 import 'package:espace_famille/widgets/shimmers_loading_state_handler.dart';
 import 'package:flutter/material.dart';

@@ -1,6 +1,4 @@
 import 'dart:io';
-
-import 'package:espace_famille/utils/helpers.dart';
 import 'package:espace_famille/widgets/image_uploader.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';

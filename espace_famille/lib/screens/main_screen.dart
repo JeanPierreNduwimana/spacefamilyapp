@@ -1,6 +1,3 @@
-import 'package:espace_famille/screens/household_screens/no_household_screen.dart';
-import 'package:espace_famille/screens/screen_manager.dart';
-import 'package:espace_famille/screens/signin_screen.dart';
 import 'package:espace_famille/utils/current_user_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';

@@ -105,14 +105,6 @@ class SavedFood extends FoodModel {
     required super.dateAdded,
     required this.addedToGrocery,
   });
-
-  static DateTime _fromJsonDate(dynamic value) {
-    if (value == null) return DateTime.now();
-    if (value is Timestamp) return value.toDate();
-    if (value is String) return DateTime.parse(value);
-    return value as DateTime;
-  }
-
   factory SavedFood.fromJson(Map<String, dynamic> json) =>
       _$SavedFoodFromJson(json);
   Map<String, dynamic> toJson() => _$SavedFoodToJson(this);
