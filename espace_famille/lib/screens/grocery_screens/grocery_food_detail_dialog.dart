@@ -61,7 +61,14 @@ class GroceryFoodDetailDialog {
                 const SizedBox(height: 8),
                 _showDescription(setState),
                 const SizedBox(height: 16),
-                Center(child: ClickableImageDisplay(imageUrl: food.imgUrl)),
+                Center(
+                    child: ClickableImageDisplay(
+                        imageUrl: food.imgUrl,
+                        onImageSave: (foodImageFile) => GroceriesService()
+                            .updateFoodImage(
+                                food: food,
+                                foodImageFile: foodImageFile,
+                                groceryContext: groceryContext))),
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,

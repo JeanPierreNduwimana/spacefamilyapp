@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:espace_famille/utils/helpers.dart';
 import 'package:espace_famille/widgets/image_uploader.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
@@ -71,7 +72,9 @@ class ClickableImageDisplay extends ImageDisplay {
           if (super.imageUrl != '') {
             _displayImageSizeLarge(context, super.imageUrl);
           } else {
-            _uploadImage(context, onImageSave);
+            if (onImageSave != null) {
+              _uploadImage(context, onImageSave!);
+            }
           }
         },
         child: super.build(context));
@@ -90,12 +93,14 @@ class ClickableImageDisplay extends ImageDisplay {
   }
 
   void _uploadImage(
-      BuildContext context, Future<void> Function(File image)? onImageSave) {
+      BuildContext context, Future<void> Function(File image) onImageSave) {
     ImageUploader.uploadedImage = null;
+    bool uploading = false;
     File? selectedImage;
 
     showDialog(
         context: context,
+        barrierDismissible: false,
         builder: (context) {
           return StatefulBuilder(builder: (context, setState) {
             return Dialog(
@@ -109,7 +114,7 @@ class ClickableImageDisplay extends ImageDisplay {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        'Ajouter un souvenir',
+                        'Ajouter une image',
                         textAlign: TextAlign.center,
                         style: Theme.of(context)
                             .textTheme
@@ -119,7 +124,7 @@ class ClickableImageDisplay extends ImageDisplay {
                       const SizedBox(height: 12),
                       if (ImageUploader.uploadedImage == null) ...[
                         const Text(
-                          'Téléversez une image pour la partager avec toute la famille.',
+                          'Téléversez une image pour pour mieux illustrer aux autres',
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 20),
@@ -127,9 +132,16 @@ class ClickableImageDisplay extends ImageDisplay {
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
                             OutlinedButton(
+                                style: ElevatedButton.styleFrom(
+                                    foregroundColor: Colors.redAccent,
+                                    backgroundColor: Colors.white,
+                                    side: BorderSide(color: Colors.redAccent)),
                                 onPressed: () => Navigator.of(context).pop(),
                                 child: const Text('Annuler')),
                             ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                    foregroundColor: Colors.white,
+                                    backgroundColor: Colors.redAccent),
                                 onPressed: () async {
                                   final file = await ImageUploader.getImage();
                                   if (file != null) {
@@ -161,22 +173,41 @@ class ClickableImageDisplay extends ImageDisplay {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
-                            OutlinedButton(
+                            IconButton(
+                                style: ElevatedButton.styleFrom(
+                                    foregroundColor: Colors.white,
+                                    backgroundColor: Colors.redAccent),
+                                onPressed: () => Navigator.of(context).pop(),
+                                icon: const Icon(
+                                  Icons.close,
+                                  size: 18,
+                                )),
+                            IconButton(
+                              style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.white,
+                                  foregroundColor: Colors.redAccent),
                               onPressed: () {
                                 ImageUploader.removeImage(setState);
                                 selectedImage = null;
                               },
-                              child: const Text('Supprimer l\'image'),
+                              icon: const Icon(Icons.delete_outlined),
                             ),
                             ElevatedButton(
-                              onPressed: selectedImage != null &&
-                                      onImageSave != null
+                              style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.redAccent,
+                                  foregroundColor: Colors.white),
+                              onPressed: selectedImage != null
                                   ? () async {
+                                      setState(() {
+                                        uploading = true;
+                                      });
                                       await onImageSave(selectedImage!);
                                       Navigator.of(context).pop();
                                     }
                                   : null,
-                              child: const Text('Enregistrer'),
+                              child: uploading
+                                  ? WidgetService().loadingCircle(size: 20)
+                                  : Text('Enregistrer'),
                             )
                           ],
                         )

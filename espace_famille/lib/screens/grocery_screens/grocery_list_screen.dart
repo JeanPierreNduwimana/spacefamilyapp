@@ -553,7 +553,14 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
           padding: const EdgeInsets.all(10),
           child: Row(
             children: [
-              ClickableImageDisplay(imageUrl: food.imgUrl),
+              ClickableImageDisplay(
+                imageUrl: food.imgUrl,
+                onImageSave: (foodImageFile) => GroceriesService()
+                    .updateFoodImage(
+                        food: food,
+                        foodImageFile: foodImageFile,
+                        groceryContext: groceryContext),
+              ),
               SizedBox(width: 10),
               Expanded(
                 flex: 2,

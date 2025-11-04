@@ -4,7 +4,6 @@ import 'package:espace_famille/services/services_manager.dart';
 import 'package:espace_famille/services/shared_service.dart';
 import 'package:espace_famille/utils/shared_static_values.dart';
 import 'package:espace_famille/widgets/message_display.dart';
-import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/cupertino.dart';
 import '../models/transfer_models.dart';
 
@@ -110,6 +109,24 @@ class GroceriesService {
 
       food.id = groceryList.doc().id;
       await groceryList.doc(food.id).set(food.toJson());
+    });
+  }
+
+  Future<void> updateFoodImage(
+      {required Food food,
+      required File? foodImageFile,
+      required GroceryContext groceryContext}) async {
+    await ServicesManager.run(() async {
+      String? url;
+      if (foodImageFile != null) {
+        url = await SharedService().uploadImage(
+            SharedStaticValues.storageGroceryImagesPath, foodImageFile);
+      }
+
+      if (url != null) {
+        food.imgUrl = url;
+        await updateFood(groceryContext, food);
+      }
     });
   }
 
