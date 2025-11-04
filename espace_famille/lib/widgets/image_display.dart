@@ -71,7 +71,7 @@ class ClickableImageDisplay extends ImageDisplay {
             _displayImageSizeLarge(context, super.imageUrl);
           } else {
             if (onImageSave != null) {
-              _uploadImage(context, onImageSave!);
+              _uploadImageDialog(context, onImageSave!);
             }
           }
         },
@@ -90,7 +90,7 @@ class ClickableImageDisplay extends ImageDisplay {
         });
   }
 
-  void _uploadImage(
+  void _uploadImageDialog(
       BuildContext context, Future<void> Function(File image) onImageSave) {
     ImageUploader.uploadedImage = null;
     bool uploading = false;
