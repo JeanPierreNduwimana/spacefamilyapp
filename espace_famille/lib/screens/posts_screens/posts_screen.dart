@@ -60,7 +60,7 @@ class _PostsScreenState extends State<PostsScreen> {
 
             if (_isPostsListloading) {
               return Center(
-                child: ShimmersLoadingStateHandler.shimmerPostsScreen(context),
+                child: ShimmerLoadingState.shimmerPostsScreen(context),
               );
             }
 
