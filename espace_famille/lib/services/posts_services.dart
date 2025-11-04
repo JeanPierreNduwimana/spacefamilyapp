@@ -8,7 +8,7 @@ import 'package:espace_famille/models/transfer_models.dart';
 class PostsService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  Future<List<Annonce>> getPosts(String householdId) async {
+  Future<List<Post>> getPosts(String householdId) async {
     final fetchedPosts = await _firestore
         .collection(SharedStaticValues.organisationCollectionName)
         .doc(householdId)
@@ -16,11 +16,11 @@ class PostsService {
         .get();
     return fetchedPosts.docs.map((doc) {
       final data = doc.data();
-      return Annonce.fromJson({...data, 'id': doc.id});
+      return Post.fromJson({...data, 'id': doc.id});
     }).toList();
   }
 
-  Stream<List<Annonce>> streamPosts(String householdId) {
+  Stream<List<Post>> streamPosts(String householdId) {
     return _firestore
         .collection(SharedStaticValues.organisationCollectionName)
         .doc(householdId)
@@ -29,13 +29,13 @@ class PostsService {
         .map((snapshot) {
       return snapshot.docs.map((doc) {
         final data = doc.data();
-        return Annonce.fromJson({...data, 'id': doc.id});
+        return Post.fromJson({...data, 'id': doc.id});
       }).toList()
         ..sort((a, b) => b.date.compareTo(a.date));
     });
   }
 
-  Stream<Annonce> streamSinglePost(String householdId, String postId) {
+  Stream<Post> streamSinglePost(String householdId, String postId) {
     final docRef = _firestore
         .collection(SharedStaticValues.organisationCollectionName)
         .doc(householdId)
@@ -44,14 +44,13 @@ class PostsService {
 
     return docRef.snapshots().map((docSnap) {
       final data = docSnap.data()!;
-      return Annonce.fromJson({
+      return Post.fromJson({
         ...data,
         'id': docSnap.id,
       });
     });
   }
 
-  // Crée une nouvelle annonce
   Future<void> createPost({
     required String content,
     required ScreenContext screenContext,
@@ -73,10 +72,9 @@ class PostsService {
     });
   }
 
-  // Met à jour une annonce existante
   Future<void> updatePost({
     required String householdId,
-    required Annonce post,
+    required Post post,
     required String newContent,
     required String imgUrl,
   }) async {
@@ -150,7 +148,7 @@ class PostsService {
   // Ajoute un commentaire
   Future<void> addComment({
     required ScreenContext screenContext,
-    required String annonceOrCommentId,
+    required String postOrCommentId,
     required String relatedPostId,
     required String content,
     required Function() onSuccess,
@@ -169,7 +167,7 @@ class PostsService {
         'owner': screenContext.user.uid,
         'date': Timestamp.now(),
         'likesCount': 0,
-        'replyingTo': annonceOrCommentId,
+        'replyingTo': postOrCommentId,
         'relatedPostId': relatedPostId
       });
       await batch.commit();
@@ -190,7 +188,7 @@ class PostsService {
 
   Stream<List<Comment>> streamComments(
     String householdId,
-    String annonceOrCommentId,
+    String postOrCommentId,
   ) {
     return _firestore
         .collection(SharedStaticValues.organisationCollectionName)
@@ -219,7 +217,7 @@ class PostsService {
   }
 
   Future<void> deletePost(
-      BuildContext context, Annonce post, String householdId) async {
+      BuildContext context, Post post, String householdId) async {
     await ServicesManager.run(() async {
       await _firestore
           .collection(SharedStaticValues.organisationCollectionName)

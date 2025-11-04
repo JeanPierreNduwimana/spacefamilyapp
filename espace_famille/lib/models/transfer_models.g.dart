@@ -93,7 +93,7 @@ Map<String, dynamic> _$SavedFoodToJson(SavedFood instance) => <String, dynamic>{
       'addedToGrocery': instance.addedToGrocery,
     };
 
-Annonce _$AnnonceFromJson(Map<String, dynamic> json) => Annonce(
+Post _$PostFromJson(Map<String, dynamic> json) => Post(
       json['id'] as String,
       json['owner'] as String,
       json['content'] as String,
@@ -103,7 +103,7 @@ Annonce _$AnnonceFromJson(Map<String, dynamic> json) => Annonce(
       (json['commentCount'] as num).toInt(),
     );
 
-Map<String, dynamic> _$AnnonceToJson(Annonce instance) => <String, dynamic>{
+Map<String, dynamic> _$PostToJson(Post instance) => <String, dynamic>{
       'id': instance.id,
       'owner': instance.owner,
       'content': instance.content,

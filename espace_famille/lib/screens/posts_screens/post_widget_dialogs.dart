@@ -17,11 +17,11 @@ class PostWidgetDialogs {
   File? _uploadedImageFile;
 
   void dialogCreateOrEditPost(
-      BuildContext context, Annonce? annonceToBeEdited, Image? currentImage) {
+      BuildContext context, Post? postToBeEdited, Image? currentImage) {
     final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    bool isEditing = annonceToBeEdited != null;
-    FormController.controllerContenuAnnonce.text =
-        isEditing ? annonceToBeEdited.content : '';
+    bool isEditing = postToBeEdited != null;
+    FormController.controllerPostContent.text =
+        isEditing ? postToBeEdited.content : '';
 
     showModalBottomSheet(
       context: context,
@@ -77,7 +77,7 @@ class PostWidgetDialogs {
                                           context,
                                           isEditing,
                                           screenContext.householdId,
-                                          annonceToBeEdited,
+                                          postToBeEdited,
                                           setState);
                                       setState(() {
                                         isCreateOrEditButtonLoading = false;
@@ -116,7 +116,7 @@ class PostWidgetDialogs {
                           margin: const EdgeInsets.only(top: 12),
                           height: 200,
                           child: TextField(
-                            controller: FormController.controllerContenuAnnonce,
+                            controller: FormController.controllerPostContent,
                             cursorColor: Colors.cyan,
                             keyboardType: TextInputType.multiline,
                             textInputAction: TextInputAction.newline,
@@ -222,7 +222,7 @@ class PostWidgetDialogs {
                                   context,
                                   isEditing,
                                   screenContext.householdId,
-                                  annonceToBeEdited,
+                                  postToBeEdited,
                                   setState);
                               setState(() {
                                 isCreateOrEditButtonLoading = false;
@@ -375,7 +375,7 @@ class PostWidgetDialogs {
                             if (contenu.trim().isNotEmpty) {
                               await PostsService().addComment(
                                   screenContext: screenContext,
-                                  annonceOrCommentId: postOrCommentId,
+                                  postOrCommentId: postOrCommentId,
                                   content: contenu,
                                   onSuccess: () => Navigator.pop(context),
                                   relatedPostId: relatedPostId);
@@ -403,9 +403,9 @@ class PostWidgetDialogs {
       BuildContext context,
       bool isEditing,
       String famId,
-      Annonce? postToBeEdited,
+      Post? postToBeEdited,
       StateSetter setState) async {
-    if (FormController.controllerContenuAnnonce.text.trim() == '') {
+    if (FormController.controllerPostContent.text.trim() == '') {
       MessageDisplay.showDialogMessage(
           context, S.of(context).labelErrorFieldEmpty);
       return;
@@ -427,11 +427,11 @@ class PostWidgetDialogs {
         await PostsService().updatePost(
             householdId: famId,
             post: postToBeEdited!,
-            newContent: FormController.controllerContenuAnnonce.text,
+            newContent: FormController.controllerPostContent.text,
             imgUrl: uploadedImageUrl);
       } else {
         await PostsService().createPost(
-            content: FormController.controllerContenuAnnonce.text,
+            content: FormController.controllerPostContent.text,
             imageUrl: uploadedImageUrl,
             screenContext: screenContext);
       }

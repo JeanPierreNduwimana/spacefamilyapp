@@ -20,7 +20,7 @@ class PostsScreen extends StatefulWidget {
 }
 
 class _PostsScreenState extends State<PostsScreen> {
-  List<Annonce> _postsListToShow = [];
+  List<Post> _postsListToShow = [];
   bool _isPostsListloading = false;
 
   @override
@@ -46,7 +46,7 @@ class _PostsScreenState extends State<PostsScreen> {
       screenToBuild: (screenContext) => Scaffold(
         appBar: SharedAppBar(
             title: S.of(context).appBarHomePageTitle, titleColor: Colors.cyan),
-        body: StreamBuilder<List<Annonce>>(
+        body: StreamBuilder<List<Post>>(
           stream: PostsService().streamPosts(screenContext.householdId),
           builder: (context, snapshot) {
             if (snapshot.hasError) {
@@ -102,12 +102,12 @@ class _PostsScreenState extends State<PostsScreen> {
           final post = _postsListToShow[index];
           return GestureDetector(
             onTap: () => NavigationService.navigateTo(PostCommentsScreen(
-              annonceId: post.id,
+              postId: post.id,
               screenContext: screenContext,
             )),
             child: PostCard(
               isDarkMode: Theme.of(context).brightness == Brightness.dark,
-              annonce: post,
+              post: post,
               screenContext: screenContext,
             ),
           );

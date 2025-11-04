@@ -164,7 +164,7 @@ class ScreenContextMultipleHouseholds extends BaseContext {
 ///MOVED MODELS
 ///
 @JsonSerializable()
-class Annonce {
+class Post {
   String id;
   String owner;
   String content;
@@ -175,13 +175,12 @@ class Annonce {
   String imgUrl;
   int commentCount;
 
-  Annonce(this.id, this.owner, this.content, this.date, this.likesCount,
+  Post(this.id, this.owner, this.content, this.date, this.likesCount,
       this.imgUrl, this.commentCount);
 
   // Ajouter pour la sérialisation si nécessaire
-  factory Annonce.fromJson(Map<String, dynamic> json) =>
-      _$AnnonceFromJson(json);
-  Map<String, dynamic> toJson() => _$AnnonceToJson(this);
+  factory Post.fromJson(Map<String, dynamic> json) => _$PostFromJson(json);
+  Map<String, dynamic> toJson() => _$PostToJson(this);
 }
 
 @JsonSerializable()

@@ -15,13 +15,13 @@ import 'package:espace_famille/widgets/widget_service.dart';
 
 class PostCard extends StatefulWidget {
   final bool isDarkMode;
-  final Annonce annonce;
+  final Post post;
   final ScreenContext screenContext;
   final VoidCallback? onPostDeleted;
   const PostCard(
       {super.key,
       required this.isDarkMode,
-      required this.annonce,
+      required this.post,
       this.onPostDeleted,
       required this.screenContext});
 
@@ -36,8 +36,8 @@ class _PostCardState extends State<PostCard> {
 
   Future<void> _initPostCard() async {
     bool result = await PostsService().isContentLikedByUser(
-        screenContext: widget.screenContext, contentId: widget.annonce.id);
-    final member = await MemberService().getMember(widget.annonce.owner);
+        screenContext: widget.screenContext, contentId: widget.post.id);
+    final member = await MemberService().getMember(widget.post.owner);
 
     if (!mounted) return;
 
@@ -107,17 +107,16 @@ class _PostCardState extends State<PostCard> {
                   ),
                 ],
               ),
-              if (widget.annonce.owner ==
-                  FirebaseAuth.instance.currentUser?.uid)
+              if (widget.post.owner == FirebaseAuth.instance.currentUser?.uid)
                 Row(
                   children: [
                     GestureDetector(
                       onTap: () => PostWidgetDialogs(widget.screenContext)
                           .dialogCreateOrEditPost(
                               context,
-                              widget.annonce,
-                              widget.annonce.imgUrl != ''
-                                  ? Image.network(widget.annonce.imgUrl)
+                              widget.post,
+                              widget.post.imgUrl != ''
+                                  ? Image.network(widget.post.imgUrl)
                                   : null),
                       child: const Icon(Icons.edit, color: Colors.orangeAccent),
                     ),
@@ -130,8 +129,8 @@ class _PostCardState extends State<PostCard> {
                           S.of(context).messageDeletePost,
                         );
                         if (result == true) {
-                          await PostsService().deletePost(context,
-                              widget.annonce, widget.screenContext.householdId);
+                          await PostsService().deletePost(context, widget.post,
+                              widget.screenContext.householdId);
                           widget.onPostDeleted?.call();
                         }
                       },
@@ -146,10 +145,9 @@ class _PostCardState extends State<PostCard> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: Text(widget.annonce.content)),
-              if (widget.annonce.imgUrl != '')
-                ClickableImageDisplay(
-                    imageUrl: widget.annonce.imgUrl, size: 60),
+              Expanded(child: Text(widget.post.content)),
+              if (widget.post.imgUrl != '')
+                ClickableImageDisplay(imageUrl: widget.post.imgUrl, size: 60),
             ],
           ),
           Column(
@@ -172,8 +170,8 @@ class _PostCardState extends State<PostCard> {
                         _likeManagerIsLoading = true;
                       });
                       bool isliked = await PostsService().toggleLikeManager(
-                          contentId: widget.annonce.id,
-                          relatedPostId: widget.annonce.id,
+                          contentId: widget.post.id,
+                          relatedPostId: widget.post.id,
                           contentCollection:
                               SharedStaticValues.postCollectionName,
                           screenContext: widget.screenContext);
@@ -183,7 +181,7 @@ class _PostCardState extends State<PostCard> {
                       });
                     },
                   ),
-                  Text(widget.annonce.likesCount.toString(),
+                  Text(widget.post.likesCount.toString(),
                       style: TextStyle(
                           color: Colors.deepOrange[400], fontSize: 16)),
                   const SizedBox(width: 24),
@@ -194,16 +192,16 @@ class _PostCardState extends State<PostCard> {
                           .dialogReplyComment(
                               context: context,
                               contentDate: Helpers()
-                                  .displayTimeDuration(widget.annonce.date),
-                              contentDescr: widget.annonce.content,
+                                  .displayTimeDuration(widget.post.date),
+                              contentDescr: widget.post.content,
                               memberName: _postOwnerName,
-                              postOrCommentId: widget.annonce.id,
-                              relatedPostId: widget.annonce.id)),
-                  Text(widget.annonce.commentCount.toString(),
+                              postOrCommentId: widget.post.id,
+                              relatedPostId: widget.post.id)),
+                  Text(widget.post.commentCount.toString(),
                       style: TextStyle(color: Colors.cyan[600], fontSize: 16)),
                   const Spacer(),
                   Text(
-                    Helpers().displayTimeDuration(widget.annonce.date),
+                    Helpers().displayTimeDuration(widget.post.date),
                     style: const TextStyle(fontStyle: FontStyle.italic),
                   ),
                 ],

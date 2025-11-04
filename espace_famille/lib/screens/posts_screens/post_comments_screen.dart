@@ -14,10 +14,10 @@ WidgetService _designService = WidgetService();
 bool isloading = false;
 
 class PostCommentsScreen extends StatefulWidget {
-  final String annonceId;
+  final String postId;
   final ScreenContext screenContext;
   const PostCommentsScreen(
-      {super.key, required this.annonceId, required this.screenContext});
+      {super.key, required this.postId, required this.screenContext});
 
   @override
   State<PostCommentsScreen> createState() => _PostCommentsScreenState();
@@ -47,9 +47,9 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
   }
 
   Widget buildBody() {
-    return StreamBuilder<Annonce>(
+    return StreamBuilder<Post>(
       stream: PostsService()
-          .streamSinglePost(widget.screenContext.householdId, widget.annonceId),
+          .streamSinglePost(widget.screenContext.householdId, widget.postId),
       builder: (context, snapshot) {
         final streamedPost = snapshot.data;
         if (snapshot.hasError || streamedPost == null) {
@@ -62,13 +62,13 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
     );
   }
 
-  Widget _buildPostCommentScreen(Annonce streamedPost) {
+  Widget _buildPostCommentScreen(Post streamedPost) {
     final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
     return Column(
       children: [
         PostCard(
-          annonce: streamedPost,
+          post: streamedPost,
           isDarkMode: isDarkMode,
           onPostDeleted: () {
             if (Navigator.canPop(context)) {
@@ -82,8 +82,8 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
         ),
         Expanded(
             child: StreamBuilder<List<Comment>>(
-          stream: PostsService().streamComments(
-              widget.screenContext.householdId, widget.annonceId),
+          stream: PostsService()
+              .streamComments(widget.screenContext.householdId, widget.postId),
           builder: (context, snapshot) {
             if (snapshot.hasError) {
               return _message('Chargement des commentaires... \n \n'
@@ -92,7 +92,7 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
             final streamedComments = snapshot.data ?? [];
 
             _commentsListToShow = streamedComments
-                .where((c) => c.replyingTo == widget.annonceId)
+                .where((c) => c.replyingTo == widget.postId)
                 .toList()
               ..sort((a, b) => a.date.compareTo(b.date));
 
@@ -146,7 +146,7 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
                 final comment = _commentsListToShow[index];
                 return BuildComment(
                   comment: comment,
-                  relatedPostId: widget.annonceId,
+                  relatedPostId: widget.postId,
                   screenContext: widget.screenContext,
                 );
               },
