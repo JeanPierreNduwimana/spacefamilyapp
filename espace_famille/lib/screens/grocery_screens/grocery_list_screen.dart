@@ -14,7 +14,6 @@ import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/services/groceries_service.dart';
 import 'package:flutter/services.dart';
-import 'package:shimmer/shimmer.dart';
 import 'grocery_food_detail_dialog.dart';
 
 class GroceryListScreen extends StatefulWidget {
@@ -35,7 +34,6 @@ bool? _listAscendingByPurchased;
 bool _multipleSelectActivated = false;
 bool _multipleDeleteLoadingState = false;
 bool _multipleValidateLoadingState = false;
-bool _grocerytypeLabelLoading = false;
 List<Food> _selectedFoodList = [];
 Timer? _timer;
 
