@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-
 /*class SquaredButton extends StatelessWidget {
   final Function()? onPressed;
   final Color? foreGroundColor;

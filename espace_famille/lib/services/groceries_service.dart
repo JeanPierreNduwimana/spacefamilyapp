@@ -113,6 +113,24 @@ class GroceriesService {
     });
   }
 
+  Future<void> updateFoodImage(
+      {required Food food,
+      required File? foodImageFile,
+      required GroceryContext groceryContext}) async {
+    await ServicesManager.run(() async {
+      String? url;
+      if (foodImageFile != null) {
+        url = await SharedService().uploadImage(
+            SharedStaticValues.storageGroceryImagesPath, foodImageFile);
+      }
+
+      if (url != null) {
+        food.imgUrl = url;
+        await updateFood(groceryContext, food);
+      }
+    });
+  }
+
   Future<void> updateFood(GroceryContext groceryContext, Food food) async {
     await ServicesManager.run(() async {
       final groceryRef = getGroceryReference(groceryContext: groceryContext);
