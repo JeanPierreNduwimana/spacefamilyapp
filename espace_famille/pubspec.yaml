@@ -10,7 +10,6 @@ dependencies:
     sdk: flutter
 
   cupertino_icons: ^1.0.2
-  flutter_rating_stars: ^1.1.0
   image_picker: ^1.0.8
   carousel_slider: ^5.0.0
   shimmer: ^3.0.0
@@ -46,11 +45,6 @@ flutter:
   assets:
     - assets/images/cat_profile_img.jpg
     - assets/images/naruto.jpg
-    - assets/images/bird.png
-    - assets/images/face_male.png
-    - assets/images/smiley_laughing.png
-    - assets/images/task_list.png
-    - assets/images/horaire.jpg
     - assets/images/google_image_logo.png
     - assets/images/trophy_icon.png
     - assets/images/task_icon.png
