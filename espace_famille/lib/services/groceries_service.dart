@@ -12,7 +12,7 @@ class GroceriesService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   /// Request of Grocery List
-  Future<List<List<Food>>> getGroceryList(
+  Future<List<List<Food>>> getGroceryListByType(
       ScreenContextMultipleHouseholds screenManager) async {
     return ServicesManager.runWithResult<List<List<Food>>>(() async {
       List<List<Food>> result = [];
@@ -24,7 +24,7 @@ class GroceriesService {
     }, defaultValue: []);
   }
 
-  /// this method is called by [getGroceryList] to get user's grocery list
+  /// this method is called by [getGroceryListByType] to get user's grocery list
   Future<List<Food>> _getUserGroceryList(String userId) async {
     QuerySnapshot taskSnapshot = await _firestore
         .collection(SharedStaticValues.membersCollectionName)
@@ -37,7 +37,7 @@ class GroceriesService {
       ..sort((a, b) => b.dateAdded.compareTo(a.dateAdded));
   }
 
-  /// this method is called by [getGroceryList] to get household's grocery list
+  /// this method is called by [getGroceryListByType] to get household's grocery list
   Future<List<Food>> _getHouseholdGroceryList(String householdId) async {
     QuerySnapshot taskSnapshot = await _firestore
         .collection(SharedStaticValues.organisationCollectionName)

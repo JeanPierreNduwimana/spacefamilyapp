@@ -1,7 +1,9 @@
 import 'package:espace_famille/models/transfer_models.dart';
+import 'package:espace_famille/screens/grocery_screens/grocery_list_screen.dart';
 import 'package:espace_famille/screens/household_screens/no_household_screen.dart';
 import 'package:espace_famille/screens/posts_screens/posts_screen.dart';
 import 'package:espace_famille/screens/signin_screen.dart';
+import 'package:espace_famille/services/groceries_service.dart';
 import 'package:espace_famille/utils/current_user_provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -23,7 +25,7 @@ abstract class ScreenManagerBase<TCtx> extends StatefulWidget {
     });
   }
 
-  static Widget? verifyUserOnly(BuildContext context, User? user) {
+  static Widget? verifyUser(BuildContext context, User? user) {
     if (user == null) {
       goToSignInScreen(context);
       return const SizedBox.shrink();
@@ -32,14 +34,9 @@ abstract class ScreenManagerBase<TCtx> extends StatefulWidget {
     return null;
   }
 
-  static Widget? verifyUserAndHousehold(
-      BuildContext context, User? user, String? householdId) {
-    if (user == null) {
-      goToSignInScreen(context);
-      return const SizedBox.shrink();
-    }
+  static Widget? verifyHousehold(BuildContext context, String? householdId) {
     if (householdId == null) {
-      return NoHouseholdScreen(userId: user.uid);
+      return NoHouseholdScreen();
     }
 
     return null;
@@ -57,10 +54,12 @@ class _ScreenManagerState extends State<ScreenManager> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CurrentUserProvider>();
-    final errorWidget = ScreenManagerBase.verifyUserAndHousehold(
-        context, provider.user, provider.householdId);
+    final errorUser = ScreenManagerBase.verifyUser(context, provider.user);
+    final errorHouseHold =
+        ScreenManagerBase.verifyHousehold(context, provider.householdId);
 
-    return errorWidget ??
+    return errorUser ??
+        errorHouseHold ??
         widget.screenToBuild(
           ScreenContext(provider.user!, provider.householdId!, context),
         );
@@ -78,9 +77,8 @@ class _UserOnlyScreenManagerState extends State<UserOnlyScreenManager> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CurrentUserProvider>();
-    final errorWidget =
-        ScreenManagerBase.verifyUserOnly(context, provider.user);
-    return errorWidget ??
+    final errorUser = ScreenManagerBase.verifyUser(context, provider.user);
+    return errorUser ??
         widget.screenToBuild(BaseContext(provider.user!, context));
   }
 }
@@ -89,8 +87,15 @@ class _UserOnlyScreenManagerState extends State<UserOnlyScreenManager> {
 /// in order to display information based on the [currentHouseholdId].
 class ScreenManagerMultipleHouseholds
     extends ScreenManagerBase<ScreenContextMultipleHouseholds> {
+  /// [applyGroceryListCase] : this property is useful when a user does not have a household.
+  /// In that case, it makes sure that the user can still fetch his own groceryList
+  /// without being refered to the [NoHouseholdScreen]
+  final bool applyGroceryListCase;
+
   const ScreenManagerMultipleHouseholds(
-      {super.key, required super.screenToBuild});
+      {super.key,
+      required super.screenToBuild,
+      this.applyGroceryListCase = false});
   @override
   State<ScreenManagerMultipleHouseholds> createState() =>
       _ScreenManagerMultipleHouseholdsState();
@@ -101,11 +106,27 @@ class _ScreenManagerMultipleHouseholdsState
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CurrentUserProvider>();
-    final errorWidget = ScreenManagerBase.verifyUserAndHousehold(
-        context, provider.user, provider.householdId);
 
-    return errorWidget ??
-        widget.screenToBuild(ScreenContextMultipleHouseholds(
-            provider.user!, context, provider.getAllHouseHolds));
+    final erroruser = ScreenManagerBase.verifyUser(context, provider.user);
+    final errorHouseHold =
+        ScreenManagerBase.verifyHousehold(context, provider.householdId);
+
+    if (erroruser != null) {
+      return erroruser;
+    }
+
+    if (errorHouseHold != null && widget.applyGroceryListCase) {
+      return GroceryListScreen(
+          grocetyToStream:
+              GroceriesService().streamUserGrocery(provider.user!.uid),
+          typeOfGroceryList: TypeOfGroceryList.userGrocery);
+    }
+
+    if (errorHouseHold != null) {
+      return errorHouseHold;
+    }
+
+    return widget.screenToBuild(ScreenContextMultipleHouseholds(
+        provider.user!, context, provider.getAllHouseHolds));
   }
 }

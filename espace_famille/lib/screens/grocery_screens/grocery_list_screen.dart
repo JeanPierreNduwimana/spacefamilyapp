@@ -52,89 +52,90 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ScreenManager(
-        screenToBuild: (screenContext) => Scaffold(
-              appBar: _groceryListAppBar(
-                  GroceryContext(screenContext, widget.typeOfGroceryList)),
-              body: _bodyStreamBuilder(
-                  GroceryContext(screenContext, widget.typeOfGroceryList)),
-              bottomNavigationBar:
-                  WidgetService().navigationBar(context, 1, setState),
-              floatingActionButton: _multipleSelectActivated
-                  ? Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        FloatingActionButton.small(
-                          onPressed: () async {
-                            if (!_multipleDeleteLoadingState &&
-                                _selectedFoodList.isNotEmpty) {
-                              setState(() {
-                                _multipleDeleteLoadingState = true;
-                              });
-                              for (final food in _selectedFoodList) {
-                                await GroceriesService().deleteFoodFromGrocery(
-                                    food: food,
-                                    groceryContext: GroceryContext(
-                                      screenContext,
-                                      widget.typeOfGroceryList,
-                                    ));
-                              }
-                              setState(() {
-                                _selectedFoodList = [];
-                                _multipleSelectActivated = false;
-                                _multipleDeleteLoadingState = false;
-                              });
-                            }
-                          },
-                          backgroundColor: Colors.redAccent.shade200,
-                          child: _multipleDeleteLoadingState
-                              ? WidgetService().loadingCircle()
-                              : Icon(Icons.delete, color: Colors.white),
-                        ),
-                        SizedBox(width: 24),
-                        FloatingActionButton.small(
-                          onPressed: () async {
-                            if (!_multipleValidateLoadingState &&
-                                _selectedFoodList.isNotEmpty) {
-                              setState(() {
-                                _multipleValidateLoadingState = true;
-                              });
-                              for (final food in _selectedFoodList) {
-                                await GroceriesService().setPurchasedFood(
-                                    food: food,
-                                    groceryContext: GroceryContext(
-                                        screenContext,
-                                        widget.typeOfGroceryList));
-                              }
-                              setState(() {
-                                _selectedFoodList = [];
-                                _multipleSelectActivated = false;
-                                _multipleValidateLoadingState = false;
-                              });
-                            }
-                          },
-                          backgroundColor: Colors.green.shade200,
-                          child: _multipleDeleteLoadingState
-                              ? WidgetService().loadingCircle()
-                              : Icon(Icons.check_circle, color: Colors.white),
-                        ),
-                        SizedBox(width: 24),
-                        FloatingActionButton.small(
-                            backgroundColor: Colors.white,
-                            foregroundColor: Colors.redAccent,
-                            child: Icon(Icons.cancel_outlined),
-                            onPressed: () {
-                              setState(() {
-                                _selectedFoodList = [];
-                                _multipleSelectActivated = false;
-                              });
-                            })
-                      ],
-                    )
-                  : null,
-              floatingActionButtonLocation:
-                  FloatingActionButtonLocation.centerFloat,
-            ));
+    if (widget.typeOfGroceryList == TypeOfGroceryList.userGrocery) {
+      return UserOnlyScreenManager(
+          screenToBuild: (baseContext) => buildScafford(GroceryContext(
+              ScreenContext(baseContext.user, baseContext.user.uid, context),
+              widget.typeOfGroceryList)));
+    } else {
+      return ScreenManager(
+          screenToBuild: (screenContext) => buildScafford(
+              GroceryContext(screenContext, widget.typeOfGroceryList)));
+    }
+  }
+
+  Widget buildScafford(GroceryContext groceryContext) {
+    return Scaffold(
+      appBar: _groceryListAppBar(groceryContext),
+      body: _bodyStreamBuilder(groceryContext),
+      bottomNavigationBar: WidgetService().navigationBar(context, 1, setState),
+      floatingActionButton: _multipleSelectActivated
+          ? Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                FloatingActionButton.small(
+                  onPressed: () async {
+                    if (!_multipleDeleteLoadingState &&
+                        _selectedFoodList.isNotEmpty) {
+                      setState(() {
+                        _multipleDeleteLoadingState = true;
+                      });
+                      for (final food in _selectedFoodList) {
+                        await GroceriesService().deleteFoodFromGrocery(
+                            food: food, groceryContext: groceryContext);
+                      }
+                      setState(() {
+                        _selectedFoodList = [];
+                        _multipleSelectActivated = false;
+                        _multipleDeleteLoadingState = false;
+                      });
+                    }
+                  },
+                  backgroundColor: Colors.redAccent.shade200,
+                  child: _multipleDeleteLoadingState
+                      ? WidgetService().loadingCircle()
+                      : Icon(Icons.delete, color: Colors.white),
+                ),
+                SizedBox(width: 24),
+                FloatingActionButton.small(
+                  onPressed: () async {
+                    if (!_multipleValidateLoadingState &&
+                        _selectedFoodList.isNotEmpty) {
+                      setState(() {
+                        _multipleValidateLoadingState = true;
+                      });
+                      for (final food in _selectedFoodList) {
+                        await GroceriesService().setPurchasedFood(
+                            food: food, groceryContext: groceryContext);
+                      }
+                      setState(() {
+                        _selectedFoodList = [];
+                        _multipleSelectActivated = false;
+                        _multipleValidateLoadingState = false;
+                      });
+                    }
+                  },
+                  backgroundColor: Colors.green.shade200,
+                  child: _multipleDeleteLoadingState
+                      ? WidgetService().loadingCircle()
+                      : Icon(Icons.check_circle, color: Colors.white),
+                ),
+                SizedBox(width: 24),
+                FloatingActionButton.small(
+                    backgroundColor: Colors.white,
+                    foregroundColor: Colors.redAccent,
+                    child: Icon(Icons.cancel_outlined),
+                    onPressed: () {
+                      setState(() {
+                        _selectedFoodList = [];
+                        _multipleSelectActivated = false;
+                      });
+                    })
+              ],
+            )
+          : null,
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+    );
   }
 
   Widget _bodyStreamBuilder(GroceryContext groceryContext) {

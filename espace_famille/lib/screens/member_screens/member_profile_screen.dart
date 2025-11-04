@@ -18,7 +18,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ScreenManager(
+    return UserOnlyScreenManager(
       screenToBuild: (screenContext) {
         _ensureMemberFuture(screenContext.user.uid);
 

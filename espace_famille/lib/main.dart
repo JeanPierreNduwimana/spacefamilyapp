@@ -1,5 +1,5 @@
 import 'package:espace_famille/screens/app_options_screen.dart';
-import 'package:espace_famille/screens/grocery_screens/grocery_type_list_screen.dart';
+import 'package:espace_famille/screens/grocery_screens/grocery_list_by_type_screen.dart';
 import 'package:espace_famille/screens/home_page_screen.dart';
 import 'package:espace_famille/screens/posts_screens/posts_screen.dart';
 import 'package:espace_famille/screens/signin_screen.dart';
@@ -53,7 +53,7 @@ class MyApp extends StatelessWidget {
       home: const MainScreen(),
       routes: {
         '/accfam': (context) => const PostsScreen(),
-        '/liste_epicerie': (context) => const GroceryTypeListScreen(),
+        '/liste_epicerie': (context) => const GroceryListByTypeScreen(),
         '/connexion': (context) => const SignInScreen(),
         '/inscription': (context) => const SignUpScreen(),
         '/acceuil': (context) => const HomePageScreen(),

@@ -129,6 +129,8 @@ class BaseContext {
 }
 
 class ScreenContext extends BaseContext {
+  /// [householdId] : this property can have also user.uid as a householdId in cases
+  /// when we want to fetch user's grocery list.
   String householdId;
   ScreenContext(super.user, this.householdId, super.context);
 }

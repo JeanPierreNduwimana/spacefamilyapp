@@ -15,18 +15,20 @@ import 'package:flutter/material.dart';
 ///  those types are showed using [_groceryListInfoCard]
 /// *
 
-class GroceryTypeListScreen extends StatefulWidget {
-  const GroceryTypeListScreen({super.key});
+class GroceryListByTypeScreen extends StatefulWidget {
+  const GroceryListByTypeScreen({super.key});
 
   @override
-  State<GroceryTypeListScreen> createState() => _GroceryTypeListScreenState();
+  State<GroceryListByTypeScreen> createState() =>
+      _GroceryListByTypeScreenState();
 }
 
-class _GroceryTypeListScreenState extends State<GroceryTypeListScreen> {
+class _GroceryListByTypeScreenState extends State<GroceryListByTypeScreen> {
   @override
   Widget build(BuildContext context) {
     return ScreenManagerMultipleHouseholds(
-        screenToBuild: (screenManager) => buildBody(screenManager));
+        screenToBuild: (screenManager) => buildBody(screenManager),
+        applyGroceryListCase: true);
   }
 
   Future<void> _refreshGroceryScreen() async {
@@ -36,7 +38,7 @@ class _GroceryTypeListScreenState extends State<GroceryTypeListScreen> {
   Widget buildBody(ScreenContextMultipleHouseholds screenManager) {
     return Scaffold(
       body: FutureBuilder<List<List<Food>>>(
-          future: GroceriesService().getGroceryList(screenManager),
+          future: GroceriesService().getGroceryListByType(screenManager),
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done ||
                 !snapshot.hasData) {

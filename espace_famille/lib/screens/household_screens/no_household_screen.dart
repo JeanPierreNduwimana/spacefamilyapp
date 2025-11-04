@@ -1,4 +1,6 @@
+import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/screens/home_page_screen.dart';
+import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/services/household_service.dart';
 import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
@@ -6,8 +8,7 @@ import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
 
 class NoHouseholdScreen extends StatefulWidget {
-  final String userId;
-  const NoHouseholdScreen({super.key, required this.userId});
+  const NoHouseholdScreen({super.key});
 
   @override
   State<NoHouseholdScreen> createState() => _NoHouseholdScreenState();
@@ -19,14 +20,17 @@ bool _showFailedErrorMessage = false;
 class _NoHouseholdScreenState extends State<NoHouseholdScreen> {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: SharedAppBar(title: '', titleColor: Colors.cyan),
-      body: _buidBody(),
-      bottomNavigationBar: WidgetService().navigationBar(context, 2, setState),
-    );
+    return UserOnlyScreenManager(screenToBuild: (baseContext) {
+      return Scaffold(
+        appBar: SharedAppBar(title: '', titleColor: Colors.cyan),
+        body: _buidBody(baseContext),
+        bottomNavigationBar:
+            WidgetService().navigationBar(context, 2, setState),
+      );
+    });
   }
 
-  Widget _buidBody() {
+  Widget _buidBody(BaseContext baseContext) {
     return SingleChildScrollView(
       child: Padding(
         padding: const EdgeInsets.all(24.0),
@@ -74,7 +78,7 @@ class _NoHouseholdScreenState extends State<NoHouseholdScreen> {
                   setState(() {
                     _showFailedErrorMessage = false;
                   });
-                  _dialogJoinOrganizationDialog();
+                  _dialogJoinOrganizationDialog(baseContext);
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.transparent,
@@ -213,7 +217,7 @@ class _NoHouseholdScreenState extends State<NoHouseholdScreen> {
   }
 
   // Dialog to join an organization using a code
-  void _dialogJoinOrganizationDialog() {
+  void _dialogJoinOrganizationDialog(BaseContext baseContext) {
     final TextEditingController orgCodeController = TextEditingController();
     showDialog(
         context: context,
@@ -283,7 +287,7 @@ class _NoHouseholdScreenState extends State<NoHouseholdScreen> {
                       if (organizationCode.isNotEmpty) {
                         final isResultSucceded = await HouseholdService()
                             .joinHouseholdWithCode(
-                                organizationCode, widget.userId);
+                                organizationCode, baseContext.user.uid);
                         dialogSetState(() {
                           _isLoadingOkButton = false;
                         });

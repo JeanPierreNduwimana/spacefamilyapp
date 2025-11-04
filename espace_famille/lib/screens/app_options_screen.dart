@@ -1,6 +1,5 @@
 import 'package:espace_famille/screens/about_us_screen.dart';
 import 'package:espace_famille/screens/household_screens/no_household_screen.dart';
-import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/screens/signin_screen.dart';
 import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
@@ -26,59 +25,55 @@ class _AppOptionsScreenState extends State<AppOptionsScreen> {
   @override
   Widget build(BuildContext context) {
     final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    final currentUserProvider = context.watch<CurrentUserProvider>();
 
-    return UserOnlyScreenManager(screenToBuild: (screenManager) {
-      return Scaffold(
-        appBar: SharedAppBar(
-            title: 'Profile',
-            showProfileAction: false,
-            titleColor: Colors.cyan),
-        body: ListView(
-          children: [
-            _buildListTile(
-              context,
-              SizedBox(
-                height: 38,
-                width: 38,
-                child: ClipOval(
-                  child: Image.asset(
-                    'assets/images/cat_profile_img.jpg',
-                    semanticLabel: 'Image du profil',
-                    fit: BoxFit.cover,
-                  ),
+    return Scaffold(
+      appBar: SharedAppBar(
+          title: 'Profile', showProfileAction: false, titleColor: Colors.cyan),
+      body: ListView(
+        children: [
+          _buildListTile(
+            context,
+            SizedBox(
+              height: 38,
+              width: 38,
+              child: ClipOval(
+                child: Image.asset(
+                  'assets/images/cat_profile_img.jpg',
+                  semanticLabel: 'Image du profil',
+                  fit: BoxFit.cover,
                 ),
               ),
-              S.of(context).appOptionProfile,
-              Colors.cyan,
-              () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => const MemberProfileScreen()),
-                );
-              },
             ),
-            _buildListTile(
-              context,
-              SizedBox(
-                height: 36,
-                width: 36,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: Image.asset(
-                    'assets/images/cat_profile_img.jpg',
-                    semanticLabel: 'Image du profil',
-                    fit: BoxFit.cover,
-                  ),
+            S.of(context).appOptionProfile,
+            Colors.cyan,
+            () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (context) => const MemberProfileScreen()),
+              );
+            },
+          ),
+          _buildListTile(
+            context,
+            SizedBox(
+              height: 36,
+              width: 36,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: Image.asset(
+                  'assets/images/cat_profile_img.jpg',
+                  semanticLabel: 'Image du profil',
+                  fit: BoxFit.cover,
                 ),
               ),
-              S.of(context).appOptionFamily,
-              Colors.cyan,
-              () async {
-                if (orgExist) {
-                } else {
-                  /* bool? result =
+            ),
+            S.of(context).appOptionFamily,
+            Colors.cyan,
+            () async {
+              if (orgExist) {
+              } else {
+                /* bool? result =
                         await _designService.dialogJoinorCreatFam(context);
                     if (result != null) {
                       if (result) {
@@ -87,70 +82,67 @@ class _AppOptionsScreenState extends State<AppOptionsScreen> {
                         _designService.dialogCreateOrganizationDialog(context);
                       }
                     } */
-                  NavigationService.navigateTo(
-                      NoHouseholdScreen(userId: currentUserProvider.user!.uid));
-                }
-                /* Navigator.push(
+                NavigationService.navigateTo(NoHouseholdScreen());
+              }
+              /* Navigator.push(
                     context,
                     MaterialPageRoute(builder: (context) => const PageProfile()),
                   ); */
-              },
-            ),
-            _buildListTile(
-              context,
-              const Icon(Icons.notifications, color: Colors.green),
-              S.of(context).appOptionNotifications,
-              Colors.green,
-              () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => const NotificationsScreen()),
-                );
-              },
-            ),
-            _buildListTile(
-              context,
-              const Icon(Icons.settings, color: Colors.cyan),
-              S.of(context).appOptionEditProfile,
-              Colors.cyan,
-              () {
-                Navigator.pushNamed(context, '/edit_profile');
+            },
+          ),
+          _buildListTile(
+            context,
+            const Icon(Icons.notifications, color: Colors.green),
+            S.of(context).appOptionNotifications,
+            Colors.green,
+            () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (context) => const NotificationsScreen()),
+              );
+            },
+          ),
+          _buildListTile(
+            context,
+            const Icon(Icons.settings, color: Colors.cyan),
+            S.of(context).appOptionEditProfile,
+            Colors.cyan,
+            () {
+              Navigator.pushNamed(context, '/edit_profile');
 
-                /*Navigator.push(
+              /*Navigator.push(
                     context,
                     MaterialPageRoute(builder: (context) => ParametersPage()),
                   );*/
-              },
-            ),
-            _buildListTile(
-              context,
-              const Icon(Icons.exit_to_app, color: Colors.redAccent),
-              S.of(context).appOptionDeconnexion,
-              Colors.redAccent,
-              () {
-                _showLogoutDialog(context);
-              },
-            ),
-            _buildListTile(
-              context,
-              const Icon(Icons.info, color: Colors.blueAccent),
-              S.of(context).appOptionAboutUs,
-              Colors.blueAccent,
-              () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => const AboutUsScreen()),
-                );
-              },
-            ),
-          ],
-        ),
-        bottomNavigationBar: _designService.navigationBar(context, 0, setState),
-        backgroundColor: !isDarkMode ? Colors.white : null,
-      );
-    });
+            },
+          ),
+          _buildListTile(
+            context,
+            const Icon(Icons.exit_to_app, color: Colors.redAccent),
+            S.of(context).appOptionDeconnexion,
+            Colors.redAccent,
+            () {
+              _showLogoutDialog(context);
+            },
+          ),
+          _buildListTile(
+            context,
+            const Icon(Icons.info, color: Colors.blueAccent),
+            S.of(context).appOptionAboutUs,
+            Colors.blueAccent,
+            () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const AboutUsScreen()),
+              );
+            },
+          ),
+        ],
+      ),
+      bottomNavigationBar: _designService.navigationBar(context, 0, setState),
+      backgroundColor: !isDarkMode ? Colors.white : null,
+    );
   }
 
   Widget _buildListTile(BuildContext context, Widget? icon, String title,
