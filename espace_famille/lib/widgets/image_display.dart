@@ -174,8 +174,12 @@ class ClickableImageDisplay extends ImageDisplay {
                             IconButton(
                                 style: ElevatedButton.styleFrom(
                                     foregroundColor: Colors.white,
-                                    backgroundColor: Colors.redAccent),
-                                onPressed: () => Navigator.of(context).pop(),
+                                    backgroundColor: uploading
+                                        ? Colors.grey
+                                        : Colors.redAccent),
+                                onPressed: () => uploading
+                                    ? null
+                                    : Navigator.of(context).pop(),
                                 icon: const Icon(
                                   Icons.close,
                                   size: 18,
@@ -183,15 +187,20 @@ class ClickableImageDisplay extends ImageDisplay {
                             IconButton(
                               style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.white,
-                                  foregroundColor: Colors.redAccent),
+                                  foregroundColor: uploading
+                                      ? Colors.grey
+                                      : Colors.redAccent),
                               onPressed: () {
-                                ImageUploader.removeImage(setState);
-                                selectedImage = null;
+                                if (!uploading) {
+                                  ImageUploader.removeImage(setState);
+                                  selectedImage = null;
+                                }
                               },
                               icon: const Icon(Icons.delete_outlined),
                             ),
                             ElevatedButton(
                               style: ElevatedButton.styleFrom(
+                                  fixedSize: Size(120, 6),
                                   backgroundColor: Colors.redAccent,
                                   foregroundColor: Colors.white),
                               onPressed: selectedImage != null
