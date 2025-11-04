@@ -1,12 +1,11 @@
 import 'dart:io';
 import 'package:espace_famille/generated/l10n.dart';
 import 'package:espace_famille/models/transfer_models.dart';
-import 'package:espace_famille/screens/grocery_screens/grocery_food_detail_dialog.dart';
 import 'package:espace_famille/services/groceries_service.dart';
 import 'package:espace_famille/utils/error_handling_service.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
-import 'package:espace_famille/utils/shared_helpers.dart';
-import 'package:espace_famille/widgets/custom_network_image.dart';
+import 'package:espace_famille/widgets/image_display.dart';
+import 'package:espace_famille/widgets/image_uploader.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -21,13 +20,13 @@ class GroceryAddFoodDialog {
   GroceryAddFoodDialog({required this.context, required this.groceryContext});
 
   File? _imageToUpload;
-  Image? _uploadedImage;
+  //Image? _uploadedImage;
   final _foodNameFormKey = GlobalKey<FormState>();
   bool _addFoodButtonLoadingState = false;
   List<SavedFood> _savedFoodList = [];
 
   void show() {
-    _uploadedImage = null;
+    ImageUploader.uploadedImage = null;
     FormController.nom_aliment_controller.text = '';
     FormController.descr_aliment_controller.text = '';
     FormController.quantite_aliment_controller.text = '';
@@ -222,12 +221,12 @@ class GroceryAddFoodDialog {
                 width: 2.0, // Border width
               ))),
         ),
-        _uploadedImage != null
+        ImageUploader.uploadedImage != null
             ? Container(
                 height: 120,
                 width: 120,
                 margin: const EdgeInsets.only(bottom: 8),
-                child: _uploadedImage!)
+                child: ImageUploader.uploadedImage!)
             : const SizedBox(),
         ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -236,11 +235,11 @@ class GroceryAddFoodDialog {
                 elevation: 0,
                 side: BorderSide(width: 1, color: Colors.red.withOpacity(0.2))),
             onPressed: () async {
-              var result = await SharedHelpers().getImage();
+              var result = await ImageUploader.getImage();
               if (result != null) {
                 setState(() {
                   _imageToUpload = result;
-                  _uploadedImage = Image.file(
+                  ImageUploader.uploadedImage = Image.file(
                     result,
                     fit: BoxFit.cover,
                   );
@@ -255,13 +254,13 @@ class GroceryAddFoodDialog {
                 Text(S.of(context).buttonUploadImage)
               ],
             )),
-        _uploadedImage != null
+        ImageUploader.uploadedImage != null
             ? ElevatedButton(
                 style: ElevatedButton.styleFrom(
                     foregroundColor: Colors.redAccent,
                     backgroundColor: Colors.red.shade50),
                 onPressed: () {
-                  SharedHelpers().removeImage(setState);
+                  ImageUploader.removeImage(setState);
                 },
                 child: Row(
                   children: [
@@ -365,8 +364,7 @@ class GroceryAddFoodDialog {
                           color: Colors.redAccent))),
               ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: CustomNetworkImage(
-                      imageUrl: _savedFoodList[index].imgUrl)),
+                  child: ImageDisplay(imageUrl: _savedFoodList[index].imgUrl)),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(

@@ -4,8 +4,9 @@ import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/services/shared_service.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
-import 'package:espace_famille/utils/shared_helpers.dart';
 import 'package:espace_famille/utils/shared_static_values.dart';
+import 'package:espace_famille/widgets/image_uploader.dart';
+import 'package:espace_famille/widgets/message_display.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
 
@@ -13,8 +14,7 @@ class PostWidgetDialogs {
   final ScreenContext screenContext;
   PostWidgetDialogs(this.screenContext);
 
-  final SharedHelpers _sharedHeplers = SharedHelpers();
-  File? _uploadedImage;
+  File? _uploadedImageFile;
 
   void dialogCreateOrEditPost(
       BuildContext context, Annonce? annonceToBeEdited, Image? currentImage) {
@@ -147,10 +147,10 @@ class PostWidgetDialogs {
                                   : Colors.cyan.shade50,
                             ),
                             onPressed: () async {
-                              File? result = await _sharedHeplers.getImage();
+                              File? result = await ImageUploader.getImage();
                               if (result != null) {
                                 setState(() {
-                                  _uploadedImage = result;
+                                  _uploadedImageFile = result;
                                 });
                               }
                             },
@@ -168,15 +168,15 @@ class PostWidgetDialogs {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            (_uploadedImage != null || currentImage != null)
+                            (_uploadedImageFile != null || currentImage != null)
                                 ? Container(
                                     margin: const EdgeInsets.symmetric(
                                         vertical: 12),
                                     height: 200,
                                     width: 200,
-                                    child: _uploadedImage != null
+                                    child: _uploadedImageFile != null
                                         ? Image.file(
-                                            _uploadedImage!,
+                                            _uploadedImageFile!,
                                             fit: BoxFit.cover,
                                           )
                                         : currentImage,
@@ -184,14 +184,14 @@ class PostWidgetDialogs {
                                 : const SizedBox(height: 12)
                           ],
                         ),
-                        _uploadedImage != null
+                        _uploadedImageFile != null
                             ? ElevatedButton(
                                 style: ElevatedButton.styleFrom(
                                     foregroundColor: Colors.redAccent,
                                     backgroundColor: Colors.red.shade50),
                                 onPressed: () {
                                   setState(() {
-                                    _uploadedImage = null;
+                                    _uploadedImageFile = null;
                                   });
                                 },
                                 child: Row(
@@ -406,7 +406,7 @@ class PostWidgetDialogs {
       Annonce? postToBeEdited,
       StateSetter setState) async {
     if (FormController.controllerContenuAnnonce.text.trim() == '') {
-      WidgetService.showDialogMessage(
+      MessageDisplay.showDialogMessage(
           context, S.of(context).labelErrorFieldEmpty);
       return;
     }
@@ -417,9 +417,10 @@ class PostWidgetDialogs {
 
     try {
       String uploadedImageUrl = '';
-      if (_uploadedImage != null) {
+      if (_uploadedImageFile != null) {
         uploadedImageUrl = await SharedService().uploadImage(
-                SharedStaticValues.storagePostsImagesPath, _uploadedImage!) ??
+                SharedStaticValues.storagePostsImagesPath,
+                _uploadedImageFile!) ??
             '';
       }
       if (isEditing) {
@@ -437,11 +438,11 @@ class PostWidgetDialogs {
 
       FormController().clearAllControllers();
       setState(() {
-        _uploadedImage = null;
+        _uploadedImageFile = null;
       });
       Navigator.pop(context);
     } catch (e) {
-      WidgetService.showDialogMessage(context, 'Error: ${e.toString()}');
+      MessageDisplay.showDialogMessage(context, 'Error: ${e.toString()}');
     }
   }
 }

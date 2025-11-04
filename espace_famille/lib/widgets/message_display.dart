@@ -1,0 +1,150 @@
+import 'package:espace_famille/generated/l10n.dart';
+import 'package:flutter/material.dart';
+
+class MessageDisplay {
+  static bool showDialogMessageEnabled = false;
+
+  static Future<bool?> showYesOrNoDialog(
+      BuildContext context, String message) async {
+    final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
+    return showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: !isDarkMode ? Colors.white : null,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: !isDarkMode
+                  ? [
+                      BoxShadow(
+                        color: Colors.grey.withOpacity(0.2),
+                        blurRadius: 10,
+                        offset: const Offset(0, 5),
+                      ),
+                    ]
+                  : null,
+            ),
+            height: 200,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                    color: !isDarkMode ? Colors.black87 : null,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    ElevatedButton(
+                      onPressed: () => Navigator.of(context).pop(true),
+                      style: ElevatedButton.styleFrom(
+                        foregroundColor: Colors.white,
+                        backgroundColor:
+                            isDarkMode ? Colors.cyan.shade900 : Colors.cyan,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 20, vertical: 10),
+                      ),
+                      child: Text(S.of(context).labelYes,
+                          style: const TextStyle(fontSize: 16)),
+                    ),
+                    ElevatedButton(
+                      onPressed: () => Navigator.of(context).pop(false),
+                      style: ElevatedButton.styleFrom(
+                        foregroundColor: Colors.redAccent,
+                        backgroundColor: !isDarkMode ? Colors.white : null,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 20, vertical: 10),
+                      ),
+                      child: Text(S.of(context).labelNon,
+                          style: const TextStyle(fontSize: 16)),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  static void showDialogMessage(BuildContext context, String message) {
+    // prevents that if the dialog is already open, not open another one.
+    if (showDialogMessageEnabled) {
+      return;
+    }
+
+    showDialogMessageEnabled = true;
+
+    final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
+    showDialog(
+      context: context,
+      useSafeArea: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: !isDarkMode
+              ? Colors.white
+              : null, // Set background color to white
+          title: Align(
+            alignment: Alignment.centerLeft,
+            child: Icon(
+              Icons.info,
+            ),
+          ),
+          content: Text(
+            message,
+            style: TextStyle(
+                color: isDarkMode
+                    ? Colors.white
+                    : Colors.black), // Cyan text color for the message
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () {
+                showDialogMessageEnabled = false;
+                Navigator.of(context).pop();
+              },
+              child: const Text(
+                'OK',
+                style: TextStyle(
+                    color: Colors.cyan), // Cyan text color for the button
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  static ScaffoldFeatureController<SnackBar, SnackBarClosedReason>
+      showSnackBarMessage(
+          {required String message,
+          required BuildContext buildContext,
+          int? duration}) {
+    return ScaffoldMessenger.of(buildContext).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: Duration(seconds: duration ?? 3),
+      ),
+    );
+  }
+}

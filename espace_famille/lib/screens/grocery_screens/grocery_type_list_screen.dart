@@ -4,8 +4,8 @@ import 'package:espace_famille/screens/grocery_screens/grocery_list_screen.dart'
 import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/services/groceries_service.dart';
 import 'package:espace_famille/utils/navigation_service.dart';
-import 'package:espace_famille/utils/shared_helpers.dart';
-import 'package:espace_famille/widgets/custom_network_image.dart';
+import 'package:espace_famille/utils/helpers.dart';
+import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
 
@@ -149,7 +149,7 @@ class _GroceryTypeListScreenState extends State<GroceryTypeListScreen> {
       ),
       child: Row(
         children: [
-          CustomNetworkImage(imageUrl: food.imgUrl, size: 40),
+          ImageDisplay(imageUrl: food.imgUrl, size: 40),
           const SizedBox(width: 12),
           Expanded(
             flex: 2,
@@ -161,7 +161,7 @@ class _GroceryTypeListScreenState extends State<GroceryTypeListScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
-                Text(SharedHelpers().displayTimeDuration(food.dateAdded)),
+                Text(Helpers().displayTimeDuration(food.dateAdded)),
               ],
             ),
           ),

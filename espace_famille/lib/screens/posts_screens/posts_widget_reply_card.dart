@@ -1,6 +1,6 @@
 import 'package:espace_famille/services/member_service.dart';
 import 'package:espace_famille/services/posts_services.dart';
-import 'package:espace_famille/utils/shared_helpers.dart';
+import 'package:espace_famille/utils/helpers.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
 import '../../models/transfer_models.dart';
@@ -86,7 +86,7 @@ class _BuildReplyState extends State<BuildReply> {
           ),
         ],
       ),
-      trailing: Text(SharedHelpers().formatDate(widget.reply.date)),
+      trailing: Text(Helpers().formatDate(widget.reply.date)),
     );
   }
 }

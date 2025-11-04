@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:espace_famille/services/services_manager.dart';
 import 'package:espace_famille/services/shared_service.dart';
 import 'package:espace_famille/utils/shared_static_values.dart';
+import 'package:espace_famille/widgets/message_display.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/cupertino.dart';
 import '../models/transfer_models.dart';
@@ -159,7 +160,7 @@ class GroceriesService {
           isSavedGroceryRef: true);
 
       if (isFoodAlreadySaved) {
-        WidgetService.showDialogMessage(context,
+        MessageDisplay.showDialogMessage(context,
             'This food is already saved 🍎\nTo delete it, go to saved food');
         return;
       }

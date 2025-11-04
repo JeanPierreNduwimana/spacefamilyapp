@@ -1,3 +1,4 @@
+import 'package:espace_famille/widgets/message_display.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
 import 'package:flutter/material.dart';
 import '../widgets/widget_service.dart';
@@ -77,7 +78,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   direction: DismissDirection.horizontal,
                   confirmDismiss: (direction) async {
                     if (notification['important']) {
-                      bool? result = await _designService.dialogYesorNo(
+                      bool? result = await MessageDisplay.showYesOrNoDialog(
                           context, 'Notification importante! \n Le supprimer?');
                       if (result != null) {
                         return result;

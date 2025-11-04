@@ -4,8 +4,9 @@ import 'package:espace_famille/screens/grocery_screens/grocery_add_food_dialog.d
 import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/utils/error_handling_service.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
-import 'package:espace_famille/utils/shared_helpers.dart';
-import 'package:espace_famille/widgets/custom_network_image.dart';
+import 'package:espace_famille/utils/helpers.dart';
+import 'package:espace_famille/widgets/image_display.dart';
+import 'package:espace_famille/widgets/message_display.dart';
 import 'package:espace_famille/widgets/shimmers_loading_state_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:espace_famille/generated/l10n.dart';
@@ -26,8 +27,6 @@ class GroceryListScreen extends StatefulWidget {
   @override
   State<GroceryListScreen> createState() => _GroceryListScreenState();
 }
-
-WidgetService _designService = WidgetService();
 
 bool _isGroceriesLoading = false;
 bool _listIsDescendingByDate = false;
@@ -60,7 +59,7 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
               body: _bodyStreamBuilder(
                   GroceryContext(screenContext, widget.typeOfGroceryList)),
               bottomNavigationBar:
-                  _designService.navigationBar(context, 1, setState),
+                  WidgetService().navigationBar(context, 1, setState),
               floatingActionButton: _multipleSelectActivated
                   ? Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -516,7 +515,7 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
             return false;
           } else if (direction == DismissDirection.endToStart) {
             // Action quand l'utilisateur glisse vers la gauche
-            bool? result = await _designService.dialogYesorNo(
+            bool? result = await MessageDisplay.showYesOrNoDialog(
                 context, 'Supprimer cette aliment');
             if (result != null && result) {
               return true;
@@ -554,7 +553,7 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
           padding: const EdgeInsets.all(10),
           child: Row(
             children: [
-              CustomNetworkImage(imageUrl: food.imgUrl),
+              ClickableImageDisplay(imageUrl: food.imgUrl),
               SizedBox(width: 10),
               Expanded(
                 flex: 2,
@@ -570,14 +569,13 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        CustomNetworkImage(
+                        ImageDisplay(
                           imageUrl: food.imgUrl,
                           size: 20,
                           ovalShaped: true,
                         ),
                         const SizedBox(width: 8),
-                        Text(SharedHelpers()
-                            .displayTimeDuration(food.dateAdded)),
+                        Text(Helpers().displayTimeDuration(food.dateAdded)),
                       ],
                     ),
                   ],
@@ -668,7 +666,7 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
                 setState(() {});
               },
             ),
-            CustomNetworkImage(imageUrl: food.imgUrl),
+            ImageDisplay(imageUrl: food.imgUrl),
             SizedBox(width: 10),
             Expanded(
               flex: 2,
@@ -684,13 +682,13 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      CustomNetworkImage(
+                      ImageDisplay(
                         imageUrl: food.imgUrl,
                         size: 20,
                         ovalShaped: true,
                       ),
                       const SizedBox(width: 8),
-                      Text(SharedHelpers().displayTimeDuration(food.dateAdded)),
+                      Text(Helpers().displayTimeDuration(food.dateAdded)),
                     ],
                   ),
                 ],
@@ -861,11 +859,11 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
   }
 
   List<Food> _sortFoodList(List<Food> groceryList) {
-    groceryList = SharedHelpers().sortThisList(groceryList,
+    groceryList = Helpers().sortThisList(groceryList,
         sortBy: (g) => g.dateAdded, ascending: _listIsDescendingByDate);
 
     if (_listAscendingByPurchased != null) {
-      groceryList = SharedHelpers().sortThisList(groceryList,
+      groceryList = Helpers().sortThisList(groceryList,
           sortBy: (g) => g.isPurchased, ascending: _listAscendingByPurchased!);
     }
 

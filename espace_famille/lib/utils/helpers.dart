@@ -1,68 +1,10 @@
-import 'dart:io';
-import 'dart:math';
 import 'package:espace_famille/generated/l10n.dart';
-import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 
-class SharedHelpers {
-  SharedHelpers();
-  Image? uploadedImage;
-
-  //region Ici se trouve les méthodes utilisé par les widgets dans cette classe
-  Future<File?> getImage() async {
-    ImagePicker picker = ImagePicker();
-    XFile? pickedImage = await picker.pickImage(source: ImageSource.gallery);
-    String? imagePath = pickedImage!.path;
-
-    if (imagePath != "") {
-      return File(imagePath);
-    }
-
-    return null;
-  }
-
-  void removeImage(StateSetter setState) {
-    uploadedImage = null;
-    setState(() {});
-  }
-
-  ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showMessage(
-      {required String message,
-      required BuildContext buildContext,
-      int? duration}) {
-    return ScaffoldMessenger.of(buildContext).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        duration: Duration(seconds: duration ?? 3),
-      ),
-    );
-  }
-
-  //verification booléen de longueur maximale des description des tache
-  String maximumString(String descrTache, int max) {
-    if (descrTache.length > max) {
-      String stringAEnvoyer = '';
-      int index = 0;
-      while (index < max) {
-        stringAEnvoyer += descrTache[index];
-        index++;
-      }
-      return ('$stringAEnvoyer...');
-    } else {
-      return descrTache;
-    }
-  }
-
-  String randomDefaultProfileImage() {
-    //les images par default sont nommé de 1 à 5 .jpg
-    //Donc on retourne un chiffre aléatoire correspondant à un image
-    int imageName = Random().nextInt(4) + 1;
-    return 'assets/images/default_profile_pictures/$imageName.jpg';
-  }
+class Helpers {
+  Helpers();
 
   String formatDate(DateTime date) {
     try {
-      //final date = DateTime.parse(dateString);
       return '${date.day}/${date.month}/${date.year}';
     } catch (e) {
       return 'date error';

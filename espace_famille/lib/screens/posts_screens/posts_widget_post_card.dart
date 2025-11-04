@@ -4,12 +4,13 @@ import 'package:espace_famille/screens/posts_screens/post_widget_dialogs.dart';
 import 'package:espace_famille/services/member_service.dart';
 import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/utils/shared_static_values.dart';
-import 'package:espace_famille/widgets/custom_network_image.dart';
+import 'package:espace_famille/widgets/image_display.dart';
+import 'package:espace_famille/widgets/message_display.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:espace_famille/generated/l10n.dart';
 import 'package:espace_famille/services/posts_services.dart';
-import 'package:espace_famille/utils/shared_helpers.dart';
+import 'package:espace_famille/utils/helpers.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 
 class PostCard extends StatefulWidget {
@@ -124,7 +125,7 @@ class _PostCardState extends State<PostCard> {
                     GestureDetector(
                       onTap: () async {
                         final bool? result =
-                            await WidgetService().dialogYesorNo(
+                            await MessageDisplay.showYesOrNoDialog(
                           context,
                           S.of(context).messageDeletePost,
                         );
@@ -147,11 +148,8 @@ class _PostCardState extends State<PostCard> {
             children: [
               Expanded(child: Text(widget.annonce.content)),
               if (widget.annonce.imgUrl != '')
-                GestureDetector(
-                    onTap: () => WidgetService()
-                        .dialogAfficherImage(context, widget.annonce.imgUrl),
-                    child: CustomNetworkImage(
-                        imageUrl: widget.annonce.imgUrl, size: 60)),
+                ClickableImageDisplay(
+                    imageUrl: widget.annonce.imgUrl, size: 60),
             ],
           ),
           Column(
@@ -195,7 +193,7 @@ class _PostCardState extends State<PostCard> {
                       onPressed: () => PostWidgetDialogs(widget.screenContext)
                           .dialogReplyComment(
                               context: context,
-                              contentDate: SharedHelpers()
+                              contentDate: Helpers()
                                   .displayTimeDuration(widget.annonce.date),
                               contentDescr: widget.annonce.content,
                               memberName: _postOwnerName,
@@ -205,7 +203,7 @@ class _PostCardState extends State<PostCard> {
                       style: TextStyle(color: Colors.cyan[600], fontSize: 16)),
                   const Spacer(),
                   Text(
-                    SharedHelpers().displayTimeDuration(widget.annonce.date),
+                    Helpers().displayTimeDuration(widget.annonce.date),
                     style: const TextStyle(fontStyle: FontStyle.italic),
                   ),
                 ],

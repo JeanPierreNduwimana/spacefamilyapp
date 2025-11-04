@@ -3,7 +3,7 @@ import 'package:espace_famille/screens/posts_screens/post_widget_dialogs.dart';
 import 'package:espace_famille/screens/posts_screens/posts_widget_reply_card.dart';
 import 'package:espace_famille/services/member_service.dart';
 import 'package:espace_famille/services/posts_services.dart';
-import 'package:espace_famille/utils/shared_helpers.dart';
+import 'package:espace_famille/utils/helpers.dart';
 import 'package:espace_famille/utils/shared_static_values.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
@@ -111,7 +111,7 @@ class _BuildCommentState extends State<BuildComment> {
               ),
             ],
           ),
-          trailing: Text(SharedHelpers().formatDate(widget.comment.date)),
+          trailing: Text(Helpers().formatDate(widget.comment.date)),
         ),
         if (widget.comment.showReplies && widget.comment.replies.isNotEmpty)
           Padding(
@@ -141,8 +141,7 @@ class _BuildCommentState extends State<BuildComment> {
                         postOrCommentId: widget.comment.id,
                         memberName: _commentOwnerName,
                         contentDescr: widget.comment.content,
-                        contentDate:
-                            SharedHelpers().formatDate(widget.comment.date),
+                        contentDate: Helpers().formatDate(widget.comment.date),
                         context: context,
                         relatedPostId: widget.relatedPostId),
               ),
