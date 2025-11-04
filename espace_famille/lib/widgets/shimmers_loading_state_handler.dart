@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
-class ShimmersLoadingStateHandler extends StatelessWidget {
+class ShimmerLoadingState extends StatelessWidget {
   final bool loadingTriggerValue;
   final ShimmerToShow shimmerToShow;
   final Widget Function() widgetToShow;
-  const ShimmersLoadingStateHandler(
+  const ShimmerLoadingState(
       {super.key,
       required this.loadingTriggerValue,
       required this.shimmerToShow,
@@ -112,6 +112,14 @@ class ShimmersLoadingStateHandler extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  static Widget generate({required Widget child}) {
+    return Shimmer.fromColors(
+        baseColor: Colors.grey.shade300,
+        highlightColor: Colors.grey.shade100,
+        enabled: true,
+        child: child);
   }
 
   static Widget shimmerPostsScreen(BuildContext context) {

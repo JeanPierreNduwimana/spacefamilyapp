@@ -64,7 +64,7 @@ class _HomePageScreenState extends State<HomePageScreen> {
       body: RefreshIndicator(
         onRefresh: pageRefresh,
         color: Colors.cyan,
-        child: ShimmersLoadingStateHandler(
+        child: ShimmerLoadingState(
             loadingTriggerValue: isloading,
             shimmerToShow: ShimmerToShow.homePageShimmer,
             widgetToShow: () => buildBody()),

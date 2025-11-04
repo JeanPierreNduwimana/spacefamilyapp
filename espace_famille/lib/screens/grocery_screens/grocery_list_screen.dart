@@ -1,7 +1,7 @@
 import 'dart:async';
-
 import 'package:espace_famille/screens/grocery_screens/grocery_add_food_dialog.dart';
 import 'package:espace_famille/screens/screen_manager.dart';
+import 'package:espace_famille/services/household_service.dart';
 import 'package:espace_famille/utils/error_handling_service.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
 import 'package:espace_famille/utils/helpers.dart';
@@ -14,6 +14,7 @@ import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/services/groceries_service.dart';
 import 'package:flutter/services.dart';
+import 'package:shimmer/shimmer.dart';
 import 'grocery_food_detail_dialog.dart';
 
 class GroceryListScreen extends StatefulWidget {
@@ -34,15 +35,11 @@ bool? _listAscendingByPurchased;
 bool _multipleSelectActivated = false;
 bool _multipleDeleteLoadingState = false;
 bool _multipleValidateLoadingState = false;
+bool _grocerytypeLabelLoading = false;
 List<Food> _selectedFoodList = [];
 Timer? _timer;
 
 class _GroceryListScreenState extends State<GroceryListScreen> {
-  @override
-  void initState() {
-    super.initState();
-  }
-
   @override
   void dispose() {
     _timer?.cancel();
@@ -152,8 +149,7 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
 
           if (_isGroceriesLoading) {
             return Center(
-              child:
-                  ShimmersLoadingStateHandler.shimmerGroceriesScreen(context),
+              child: ShimmerLoadingState.shimmerGroceriesScreen(context),
             );
           }
 
@@ -744,13 +740,44 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
-            child: Text(
-              S.of(context).appBarGroceriePageTitle,
-              style: const TextStyle(
-                color: Colors.redAccent,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  S.of(context).appBarGroceriePageTitle,
+                  style: const TextStyle(
+                    color: Colors.redAccent,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                FutureBuilder(
+                    future: HouseholdService()
+                        .getHouseldById(groceryContext.householdId),
+                    builder: (context, snapshot) {
+                      if (widget.typeOfGroceryList ==
+                          TypeOfGroceryList.userGrocery) {
+                        return groceryTypeLabel("for me");
+                      }
+
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return ShimmerLoadingState.generate(
+                            child: Text('TextToShimmer'));
+                      }
+
+                      if (snapshot.hasError) {
+                        return SizedBox.shrink();
+                      }
+
+                      final household = snapshot.data;
+
+                      if (household == null) {
+                        return SizedBox.shrink();
+                      }
+
+                      return groceryTypeLabel(household.name);
+                    }),
+              ],
             ),
           ),
           Row(
@@ -876,5 +903,23 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
     }
 
     return groceryList;
+  }
+
+  Widget groceryTypeLabel(String label) {
+    return Row(
+      children: [
+        Icon(
+          Icons.fastfood,
+          color: Colors.redAccent,
+          size: 12,
+        ),
+        SizedBox(width: 4),
+        Text(label,
+            style: const TextStyle(
+                color: Colors.redAccent,
+                fontSize: 12,
+                overflow: TextOverflow.ellipsis)),
+      ],
+    );
   }
 }

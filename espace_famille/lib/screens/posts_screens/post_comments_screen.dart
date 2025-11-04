@@ -37,7 +37,7 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: SharedAppBar(title: 'Commentaires', titleColor: Colors.cyan),
-      body: ShimmersLoadingStateHandler(
+      body: ShimmerLoadingState(
         loadingTriggerValue: isloading,
         shimmerToShow: ShimmerToShow.postCommentsShimmer,
         widgetToShow: () => buildBody(),
