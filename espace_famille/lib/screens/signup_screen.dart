@@ -4,6 +4,7 @@ import 'package:espace_famille/utils/error_handling_service.dart';
 import 'package:espace_famille/services/shared_service.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
 import 'package:espace_famille/utils/shared_helpers.dart';
+import 'package:espace_famille/widgets/date_picker.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
 import 'package:flutter/material.dart';
 import '../generated/l10n.dart';
@@ -78,8 +79,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       validator: (value) => ErrorHandling()
                           .errorEmptyField(FormController.dateController.text),
                       onTap: () async {
-                        String date = await SharedHelpers()
-                            .getDatepicker(context, Colors.cyan, false);
+                        String date =
+                            await DatePicker.open(context, Colors.cyan, false);
                         if (date != "") {
                           FormController.dateController.text = date;
                         }
