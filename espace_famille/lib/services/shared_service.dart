@@ -78,8 +78,27 @@ class SharedService {
     });
   }
 
-  Future<List<Household>> getUserhouseholds(String userId) async {
+  Future<List<Household>> getUserhouseholds(
+      {required String userId, bool includeUser = false}) async {
     return await ServicesManager.runWithResult<List<Household>>(() async {
+      List<Household> houseHolds = [];
+
+      if (includeUser) {
+        final userDoc = await FirebaseFirestore.instance
+            .collection('Members')
+            .doc(userId)
+            .get();
+
+        if (userDoc.data() != null) {
+          Member member =
+              Member.fromJson({...userDoc.data()!, 'id': userDoc.id});
+          houseHolds.add(
+              Household(member.id, member.username, '', member.profileImgUrl));
+        } else {
+          return houseHolds;
+        }
+      }
+
       final querySnapshot = await FirebaseFirestore.instance
           .collection('Members')
           .doc(userId)
@@ -87,10 +106,8 @@ class SharedService {
           .get();
 
       if (querySnapshot.docs.isEmpty) {
-        return [];
+        return houseHolds;
       }
-
-      List<Household> houseHoldIds = [];
 
       for (final querysnap in querySnapshot.docs) {
         final houseHoldSnap = await FirebaseFirestore.instance
@@ -100,12 +117,12 @@ class SharedService {
         final householdData = houseHoldSnap.data();
 
         if (householdData != null) {
-          houseHoldIds.add(
+          houseHolds.add(
               Household.fromJson({...householdData, 'id': houseHoldSnap.id}));
         }
       }
 
-      return houseHoldIds;
+      return houseHolds;
     }, defaultValue: []);
   }
 

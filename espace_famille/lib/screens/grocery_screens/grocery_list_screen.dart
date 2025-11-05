@@ -1,10 +1,11 @@
 import 'dart:async';
 import 'package:espace_famille/screens/grocery_screens/grocery_add_food_dialog.dart';
+import 'package:espace_famille/screens/household_screens/no_household_screen.dart';
 import 'package:espace_famille/screens/screen_manager.dart';
-import 'package:espace_famille/services/household_service.dart';
 import 'package:espace_famille/utils/error_handling_service.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
 import 'package:espace_famille/utils/helpers.dart';
+import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/message_display.dart';
 import 'package:espace_famille/widgets/shimmers_loading_state_handler.dart';
@@ -17,12 +18,12 @@ import 'package:flutter/services.dart';
 import 'grocery_food_detail_dialog.dart';
 
 class GroceryListScreen extends StatefulWidget {
-  final Stream<List<Food>> grocetyToStream;
-  final TypeOfGroceryList typeOfGroceryList;
+  final List<GroceryListByType> groceryListByType;
+  final GroceryListByType currentGroceryList;
   const GroceryListScreen(
       {super.key,
-      required this.grocetyToStream,
-      required this.typeOfGroceryList});
+      required this.groceryListByType,
+      required this.currentGroceryList});
 
   @override
   State<GroceryListScreen> createState() => _GroceryListScreenState();
@@ -36,8 +37,15 @@ bool _multipleDeleteLoadingState = false;
 bool _multipleValidateLoadingState = false;
 List<Food> _selectedFoodList = [];
 Timer? _timer;
+GroceryListByType? _groceryListToSwitchTo;
 
 class _GroceryListScreenState extends State<GroceryListScreen> {
+  @override
+  void initState() {
+    super.initState();
+    _groceryListToSwitchTo = null;
+  }
+
   @override
   void dispose() {
     _timer?.cancel();
@@ -47,22 +55,31 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.typeOfGroceryList == TypeOfGroceryList.userGrocery) {
+    final groceryListToShow =
+        _groceryListToSwitchTo ?? widget.currentGroceryList;
+
+    if (groceryListToShow.isUserGrocery) {
       return UserOnlyScreenManager(
-          screenToBuild: (baseContext) => buildScafford(GroceryContext(
-              ScreenContext(baseContext.user, baseContext.user.uid, context),
-              widget.typeOfGroceryList)));
+          screenToBuild: (baseContext) => buildScafford(
+              GroceryContext(
+                  ScreenContext(
+                      baseContext.user, baseContext.user.uid, context),
+                  groceryListToShow.typeOfGroceryList),
+              groceryListToShow));
     } else {
       return ScreenManager(
           screenToBuild: (screenContext) => buildScafford(
-              GroceryContext(screenContext, widget.typeOfGroceryList)));
+              GroceryContext(
+                  screenContext, groceryListToShow.typeOfGroceryList),
+              groceryListToShow));
     }
   }
 
-  Widget buildScafford(GroceryContext groceryContext) {
+  Widget buildScafford(
+      GroceryContext groceryContext, GroceryListByType groceryToShow) {
     return Scaffold(
-      appBar: _groceryListAppBar(groceryContext),
-      body: _bodyStreamBuilder(groceryContext),
+      appBar: _groceryListAppBar(groceryContext, groceryToShow),
+      body: _bodyStreamBuilder(groceryContext, groceryToShow),
       bottomNavigationBar: WidgetService().navigationBar(context, 1, setState),
       floatingActionButton: _multipleSelectActivated
           ? Row(
@@ -133,9 +150,10 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
     );
   }
 
-  Widget _bodyStreamBuilder(GroceryContext groceryContext) {
+  Widget _bodyStreamBuilder(
+      GroceryContext groceryContext, GroceryListByType groceryToShow) {
     return StreamBuilder<List<Food>>(
-        stream: widget.grocetyToStream,
+        stream: groceryToShow.groceryToStream,
         builder: (context, snapshot) {
           _isGroceriesLoading =
               snapshot.connectionState == ConnectionState.waiting;
@@ -730,7 +748,8 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
     );
   }
 
-  PreferredSizeWidget _groceryListAppBar(GroceryContext groceryContext) {
+  PreferredSizeWidget _groceryListAppBar(
+      GroceryContext groceryContext, GroceryListByType groceryToShow) {
     return AppBar(
       leading: null,
       automaticallyImplyLeading: false,
@@ -738,44 +757,79 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  S.of(context).appBarGroceriePageTitle,
-                  style: const TextStyle(
-                    color: Colors.redAccent,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
+            child: PopupMenuButton<String>(
+              onSelected: (selected) {
+                if (selected == 'joinHousehold') {
+                  NavigationService.navigateTo(NoHouseholdScreen());
+                } else {
+                  _groceryListToSwitchTo = widget.groceryListByType.firstWhere(
+                      (g) => g.householdOrUserId == selected, orElse: () {
+                    return widget.currentGroceryList;
+                  });
+
+                  setState(() {});
+                }
+              },
+              itemBuilder: (context) {
+                List<PopupMenuEntry<String>> entries = [];
+                for (var groceryList in widget.groceryListByType) {
+                  entries.add(PopupMenuItem(
+                    value: groceryList.householdOrUserId,
+                    child: Row(
+                      children: [
+                        ImageDisplay(
+                          imageUrl: groceryList.relatedImgUrl,
+                          ovalShaped: true,
+                          size: 24,
+                        ),
+                        SizedBox(width: 10),
+                        Text(groceryList.groceryTitleName)
+                      ],
+                    ),
+                  ));
+                }
+
+                //adding the last popUpMenu option
+                entries.add(PopupMenuItem(
+                  value: 'joinHousehold',
+                  child: Row(
+                    children: [
+                      Icon(Icons.join_full, color: Colors.cyan),
+                      SizedBox(width: 10),
+                      Text(
+                        'Join a household',
+                        style: TextStyle(color: Colors.cyan),
+                      )
+                    ],
                   ),
-                ),
-                FutureBuilder(
-                    future: HouseholdService()
-                        .getHouseldById(groceryContext.householdId),
-                    builder: (context, snapshot) {
-                      if (widget.typeOfGroceryList ==
-                          TypeOfGroceryList.userGrocery) {
-                        return groceryTypeLabel("for me");
-                      }
-
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return ShimmerLoadingState.generate(
-                            child: Text('TextToShimmer'));
-                      }
-
-                      if (snapshot.hasError) {
-                        return SizedBox.shrink();
-                      }
-
-                      final household = snapshot.data;
-
-                      if (household == null) {
-                        return SizedBox.shrink();
-                      }
-
-                      return groceryTypeLabel(household.name);
-                    }),
-              ],
+                ));
+                return entries;
+              },
+              icon: Row(
+                children: [
+                  Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          S.of(context).appBarGroceriePageTitle,
+                          style: const TextStyle(
+                            color: Colors.redAccent,
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Builder(builder: (_) {
+                          if (groceryToShow.isUserGrocery) {
+                            return groceryTypeLabel("for me");
+                          } else {
+                            return groceryTypeLabel(
+                                groceryToShow.groceryTitleName);
+                          }
+                        }),
+                      ]),
+                  Icon(Icons.arrow_drop_down)
+                ],
+              ),
             ),
           ),
           Row(

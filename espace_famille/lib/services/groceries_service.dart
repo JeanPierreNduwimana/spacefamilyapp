@@ -12,13 +12,33 @@ class GroceriesService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   /// Request of Grocery List
-  Future<List<List<Food>>> getGroceryListByType(
+  Future<List<GroceryListByType>> getGroceryListByType(
       ScreenContextMultipleHouseholds screenManager) async {
-    return ServicesManager.runWithResult<List<List<Food>>>(() async {
-      List<List<Food>> result = [];
-      result.add(await _getUserGroceryList(screenManager.user.uid));
-      for (final household in screenManager.households) {
-        result.add(await _getHouseholdGroceryList(household.id));
+    return ServicesManager.runWithResult<List<GroceryListByType>>(() async {
+      List<GroceryListByType> result = [];
+
+      for (int i = 0; i < screenManager.households.length; i++) {
+        var household = screenManager.households[i];
+
+        if (i == 0) {
+          result.add(GroceryListByType(
+              householdOrUserId: household.id,
+              groceryTitleName: "My Grocery",
+              isUserGrocery: true,
+              groceryList: await _getUserGroceryList(household.id),
+              groceryToStream: streamUserGrocery(screenManager.user.uid),
+              typeOfGroceryList: TypeOfGroceryList.userGrocery,
+              relatedImgUrl: household.imgUrl));
+        } else {
+          result.add(GroceryListByType(
+              householdOrUserId: household.id,
+              groceryTitleName: household.name,
+              groceryList: await _getHouseholdGroceryList(household.id),
+              groceryToStream:
+                  streamHouseholdGrocery(screenManager.user.uid, household.id),
+              typeOfGroceryList: TypeOfGroceryList.housholdGrocery,
+              relatedImgUrl: household.imgUrl));
+        }
       }
       return result;
     }, defaultValue: []);

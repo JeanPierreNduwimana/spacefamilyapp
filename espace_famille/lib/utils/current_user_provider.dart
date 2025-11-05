@@ -6,18 +6,21 @@ import 'package:flutter/cupertino.dart';
 class CurrentUserProvider with ChangeNotifier {
   User? _user;
   List<Household> _households = [];
+  List<Household> _householdsUserIncluded = [];
   String? _lastSelectedhouseholdId;
   bool _initialWaiting = true;
 
   String? get householdId => _getHouseholdId();
   User? get user => _user;
   bool get initialWaiting => _initialWaiting;
+  List<Household> get getAllHouseHoldsUserIncluded => _householdsUserIncluded;
   List<Household> get getAllHouseHolds => _households;
 
   CurrentUserProvider() {
     FirebaseAuth.instance.authStateChanges().listen((user) {
       if (user == null) {
         _user = null;
+        _householdsUserIncluded = [];
         _households = [];
         notifyListeners();
       } else {
@@ -29,7 +32,9 @@ class CurrentUserProvider with ChangeNotifier {
 
   Future<void> setCurrentUser(User user) async {
     _user = user;
-    _households = await SharedService().getUserhouseholds(user.uid);
+    _households = await SharedService().getUserhouseholds(userId: user.uid);
+    _householdsUserIncluded = await SharedService()
+        .getUserhouseholds(userId: user.uid, includeUser: true);
     _lastSelectedhouseholdId =
         await SharedService().getLastSelectedHouseholdId(user.uid);
     notifyListeners();

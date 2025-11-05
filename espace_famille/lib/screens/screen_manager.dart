@@ -116,17 +116,25 @@ class _ScreenManagerMultipleHouseholdsState
     }
 
     if (errorHouseHold != null && widget.applyGroceryListCase) {
-      return GroceryListScreen(
-          grocetyToStream:
+      final groceryListByType = GroceryListByType(
+          householdOrUserId: provider.user!.uid,
+          groceryTitleName: "My Grocery",
+          isUserGrocery: true,
+          groceryList: [],
+          groceryToStream:
               GroceriesService().streamUserGrocery(provider.user!.uid),
-          typeOfGroceryList: TypeOfGroceryList.userGrocery);
-    }
+          typeOfGroceryList: TypeOfGroceryList.userGrocery,
+          relatedImgUrl: '');
 
-    if (errorHouseHold != null) {
+      return GroceryListScreen(
+        groceryListByType: [groceryListByType],
+        currentGroceryList: groceryListByType,
+      );
+    } else if (errorHouseHold != null) {
       return errorHouseHold;
     }
 
     return widget.screenToBuild(ScreenContextMultipleHouseholds(
-        provider.user!, context, provider.getAllHouseHolds));
+        provider.user!, context, provider.getAllHouseHoldsUserIncluded));
   }
 }

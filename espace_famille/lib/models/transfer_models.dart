@@ -212,11 +212,30 @@ class Household {
   String id;
   String name;
   String code;
-  Household(this.id, this.name, this.code);
+  String imgUrl;
+  Household(this.id, this.name, this.code, this.imgUrl);
 
   factory Household.fromJson(Map<String, dynamic> json) =>
       _$HouseholdFromJson(json);
   Map<String, dynamic> toJson() => _$HouseholdToJson(this);
+}
+
+class GroceryListByType {
+  final String householdOrUserId;
+  final String groceryTitleName;
+  final String relatedImgUrl;
+  final List<Food> groceryList;
+  final bool isUserGrocery;
+  final Stream<List<Food>> groceryToStream;
+  final TypeOfGroceryList typeOfGroceryList;
+  GroceryListByType(
+      {required this.householdOrUserId,
+      required this.groceryTitleName,
+      required this.relatedImgUrl,
+      required this.groceryList,
+      this.isUserGrocery = false,
+      required this.groceryToStream,
+      required this.typeOfGroceryList});
 }
 
 class Profile {

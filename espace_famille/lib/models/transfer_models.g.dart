@@ -135,10 +135,12 @@ Household _$HouseholdFromJson(Map<String, dynamic> json) => Household(
       json['id'] as String,
       json['name'] as String,
       json['code'] as String,
+      json['imgUrl'] as String,
     );
 
 Map<String, dynamic> _$HouseholdToJson(Household instance) => <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
       'code': instance.code,
+      'imgUrl': instance.imgUrl,
     };

@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:espace_famille/widgets/image_uploader.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 
 class ImageDisplay extends StatelessWidget {
@@ -66,8 +67,10 @@ class ClickableImageDisplay extends ImageDisplay {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-        onTap: () {
-          if (super.imageUrl != '') {
+        onTap: () async {
+          final result = await isImageValid(super.imageUrl);
+
+          if (super.imageUrl != '' && result) {
             _displayImageSizeLarge(context, super.imageUrl);
           } else {
             if (onImageSave != null) {
@@ -224,5 +227,15 @@ class ClickableImageDisplay extends ImageDisplay {
                 ));
           });
         });
+  }
+
+  Future<bool> isImageValid(String path) async {
+    try {
+      final ref = FirebaseStorage.instance.ref(path);
+      await ref.getDownloadURL();
+      return true; // Le fichier existe
+    } catch (e) {
+      return false; // Fichier introuvable ou erreur
+    }
   }
 }

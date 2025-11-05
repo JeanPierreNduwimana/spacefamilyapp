@@ -37,7 +37,7 @@ class _GroceryListByTypeScreenState extends State<GroceryListByTypeScreen> {
 
   Widget buildBody(ScreenContextMultipleHouseholds screenManager) {
     return Scaffold(
-      body: FutureBuilder<List<List<Food>>>(
+      body: FutureBuilder<List<GroceryListByType>>(
           future: GroceriesService().getGroceryListByType(screenManager),
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done ||
@@ -58,15 +58,9 @@ class _GroceryListByTypeScreenState extends State<GroceryListByTypeScreen> {
                 child: ListView.builder(
                     itemCount: snapshot.data!.length,
                     itemBuilder: (_, i) {
-                      final currentHousehold = i > 0
-                          ? screenManager.households[i - 1]
-                          : screenManager.households[0];
-
                       return _groceryListInfoCard(
-                          i == 0 ? 'My Grocery' : currentHousehold.name,
-                          snapshot.data![i].take(3).toList(),
-                          screenManager.user.uid,
-                          currentHousehold.id);
+                          groceryListByType: snapshot.data!,
+                          currentGroceryListByType: snapshot.data![i]);
                     }),
               ),
             );
@@ -75,8 +69,9 @@ class _GroceryListByTypeScreenState extends State<GroceryListByTypeScreen> {
     );
   }
 
-  Widget _groceryListInfoCard(String cardTitle, List<Food> groceryList,
-      String userId, String currentHouseholdId) {
+  Widget _groceryListInfoCard(
+      {required List<GroceryListByType> groceryListByType,
+      required GroceryListByType currentGroceryListByType}) {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       child: Card(
@@ -95,20 +90,21 @@ class _GroceryListByTypeScreenState extends State<GroceryListByTypeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      cardTitle,
+                      currentGroceryListByType.groceryTitleName,
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    groceryList.isNotEmpty
+                    currentGroceryListByType.groceryList.isNotEmpty
                         ? Column(
                             children: [
                               const SizedBox(height: 12),
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 spacing: 12,
-                                children: groceryList
+                                children: currentGroceryListByType.groceryList
+                                    .take(3)
                                     .map((element) => _buildFoodCard(element))
                                     .toList(),
                               )
@@ -125,16 +121,16 @@ class _GroceryListByTypeScreenState extends State<GroceryListByTypeScreen> {
         ),
       ),
       onTap: () {
-        if (cardTitle == 'My Grocery') {
+        if (currentGroceryListByType.groceryTitleName == 'My Grocery') {
           NavigationService.navigateTo(GroceryListScreen(
-            grocetyToStream: GroceriesService().streamUserGrocery(userId),
-            typeOfGroceryList: TypeOfGroceryList.userGrocery,
+            groceryListByType: groceryListByType,
+            currentGroceryList: currentGroceryListByType,
           ));
         } else {
           NavigationService.navigateTo(GroceryListScreen(
-              grocetyToStream: GroceriesService()
-                  .streamHouseholdGrocery(userId, currentHouseholdId),
-              typeOfGroceryList: TypeOfGroceryList.housholdGrocery));
+            groceryListByType: groceryListByType,
+            currentGroceryList: currentGroceryListByType,
+          ));
         }
       },
     );
