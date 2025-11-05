@@ -4,7 +4,6 @@ import 'package:espace_famille/utils/error_handling_service.dart';
 import 'package:espace_famille/services/shared_service.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
 import 'package:espace_famille/widgets/date_picker.dart';
-import 'package:espace_famille/widgets/shared_app_bar.dart';
 import 'package:flutter/material.dart';
 import '../generated/l10n.dart';
 
@@ -16,6 +15,7 @@ class SignUpScreen extends StatefulWidget {
 }
 
 bool isLoading = false;
+Color _primaryColor = Colors.cyan;
 
 class _SignUpScreenState extends State<SignUpScreen> {
   final _signUpFormKey = GlobalKey<FormState>();
@@ -24,10 +24,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: SharedAppBar(
-          title: S.of(context).labelRegisterPageTitle,
-          showProfileAction: false,
-          titleColor: Colors.cyan),
       body: buildBody(),
     );
   }
@@ -37,305 +33,287 @@ class _SignUpScreenState extends State<SignUpScreen> {
     final bool isDarkMode = theme.brightness == Brightness.dark;
 
     return Container(
+      alignment: Alignment.center,
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: isDarkMode
-              ? [theme.scaffoldBackgroundColor, theme.scaffoldBackgroundColor]
-              : [Colors.cyan.shade50, Colors.white],
+          colors: [Colors.cyan.shade50, Colors.white],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ),
       ),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(vertical: 32),
         child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Card(
-                color: isDarkMode
-                    ? theme.colorScheme.surface
-                    : Colors.white,
-                elevation: isDarkMode ? 3 : 10,
-                shadowColor: Colors.cyan.withOpacity(0.2),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(28),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 24, vertical: 32),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Align(
-                        alignment: Alignment.center,
-                        child: CircleAvatar(
-                          radius: 32,
-                          backgroundColor: Colors.cyan.withOpacity(0.15),
-                          child: const Icon(
-                            Icons.person_add_alt_1_outlined,
-                            color: Colors.cyan,
-                            size: 32,
-                          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Card(
+              color: Colors.white,
+              elevation: 10,
+              shadowColor: _primaryColor.withOpacity(0.2),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(28),
+              ),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Align(
+                      alignment: Alignment.center,
+                      child: CircleAvatar(
+                        radius: 32,
+                        backgroundColor: _primaryColor.withOpacity(0.15),
+                        child: Icon(
+                          Icons.person_add_alt_1_outlined,
+                          color: _primaryColor,
+                          size: 32,
                         ),
                       ),
-                      const SizedBox(height: 16),
-                      Text(
-                        S.of(context).labelRegisterPageTitle,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      S.of(context).labelRegisterPageTitle,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        S.of(context).buttonCreateAccont,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.textTheme.bodyMedium?.color
-                              ?.withOpacity(0.7),
-                        ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      S.of(context).buttonCreateAccont,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color:
+                            theme.textTheme.bodyMedium?.color?.withOpacity(0.7),
                       ),
-                      const SizedBox(height: 24),
-                      Form(
-                        key: _signUpFormKey,
-                        child: Column(
-                          children: [
-                            TextFormField(
-                              controller:
-                                  FormController.username_controller,
-                              keyboardType: TextInputType.name,
-                              cursorColor: Colors.cyan,
-                              maxLength: 16,
-                              decoration: _buildInputDecoration(
-                                label: S.of(context).labelUsername,
-                                icon: Icons.person_outline,
-                              ).copyWith(counterText: ''),
-                              validator: (value) => ErrorHandling()
-                                  .errorUsernameController(FormController
-                                      .username_controller.text),
-                            ),
-                            const SizedBox(height: 16),
-                            TextFormField(
-                              controller: FormController.dateController,
-                              readOnly: true,
-                              cursorColor: Colors.cyan,
-                              decoration: _buildInputDecoration(
-                                label: S
-                                    .of(context)
-                                    .labelRegisterPageBirthDate,
-                                icon: Icons.cake_outlined,
-                                suffix: const Icon(
-                                  Icons.calendar_today_outlined,
-                                  color: Colors.cyan,
-                                ),
-                              ),
-                              validator: (value) => ErrorHandling().errorEmptyField(
-                                  FormController.dateController.text),
-                              onTap: () async {
-                                FocusScope.of(context).requestFocus(FocusNode());
-                                String date = await DatePicker.open(
-                                    context, Colors.cyan, false);
-                                if (date != "") {
-                                  FormController.dateController.text = date;
-                                }
-                              },
-                            ),
-                            const SizedBox(height: 16),
-                            TextFormField(
-                              controller:
-                                  FormController.password_controller,
-                              obscureText: !_isPasswordVisible,
-                              cursorColor: Colors.cyan,
-                              keyboardType: TextInputType.visiblePassword,
-                              decoration: _buildInputDecoration(
-                                label: S.of(context).labelPassword,
-                                icon: Icons.lock_outline,
-                                suffix: IconButton(
-                                  onPressed: () {
-                                    setState(() {
-                                      _isPasswordVisible =
-                                          !_isPasswordVisible;
-                                    });
-                                  },
-                                  icon: Icon(
-                                    _isPasswordVisible
-                                        ? Icons.visibility_off_outlined
-                                        : Icons.visibility_outlined,
-                                    color: Colors.cyan,
-                                  ),
-                                ),
-                              ),
-                              validator: (value) => ErrorHandling()
-                                  .errorpasswordController(
-                                      FormController
-                                          .password_controller.text,
-                                      FormController.passwordConfirm_controller
-                                          .text),
-                            ),
-                            const SizedBox(height: 16),
-                            TextFormField(
-                              controller:
-                                  FormController.passwordConfirm_controller,
-                              obscureText: !_isConfirmPasswordVisible,
-                              cursorColor: Colors.cyan,
-                              keyboardType: TextInputType.visiblePassword,
-                              decoration: _buildInputDecoration(
-                                label: S.of(context).labelPasswordConfirm,
-                                icon: Icons.verified_user_outlined,
-                                suffix: IconButton(
-                                  onPressed: () {
-                                    setState(() {
-                                      _isConfirmPasswordVisible =
-                                          !_isConfirmPasswordVisible;
-                                    });
-                                  },
-                                  icon: Icon(
-                                    _isConfirmPasswordVisible
-                                        ? Icons.visibility_off_outlined
-                                        : Icons.visibility_outlined,
-                                    color: Colors.cyan,
-                                  ),
-                                ),
-                              ),
-                              validator: (value) => ErrorHandling()
-                                  .errorpasswordController(
-                                      FormController
-                                          .password_controller.text,
-                                      FormController.passwordConfirm_controller
-                                          .text),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 32),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                    ),
+                    const SizedBox(height: 24),
+                    Form(
+                      key: _signUpFormKey,
+                      child: Column(
                         children: [
-                          ElevatedButton(
-                            onPressed: () {
-                              if (!isLoading) {
-                                buttonSignInResquest();
-                              }
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.cyan,
-                              foregroundColor: Colors.white,
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 16),
-                              textStyle: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                            ),
-                            child: isLoading
-                                ? const SizedBox(
-                                    height: 20,
-                                    width: 20,
-                                    child: CircularProgressIndicator(
-                                      color: Colors.white,
-                                      strokeWidth: 2.5,
-                                    ),
-                                  )
-                                : Text(S.of(context).buttonCreateAccont),
+                          TextFormField(
+                            controller: FormController.username_controller,
+                            keyboardType: TextInputType.name,
+                            cursorColor: _primaryColor,
+                            maxLength: 16,
+                            decoration: _buildInputDecoration(
+                              label: S.of(context).labelUsername,
+                              icon: Icons.person_outline,
+                            ).copyWith(counterText: ''),
+                            validator: (value) => ErrorHandling()
+                                .errorUsernameController(
+                                    FormController.username_controller.text),
                           ),
                           const SizedBox(height: 16),
-                          OutlinedButton(
-                            onPressed: () async {},
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: Colors.cyan,
-                              backgroundColor: isDarkMode
-                                  ? Colors.black87
-                                  : Colors.white,
-                              side: BorderSide(
-                                color: Colors.cyan.withOpacity(0.4),
-                              ),
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 16),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
+                          TextFormField(
+                            controller: FormController.dateController,
+                            readOnly: true,
+                            cursorColor: _primaryColor,
+                            decoration: _buildInputDecoration(
+                              label: S.of(context).labelRegisterPageBirthDate,
+                              icon: Icons.cake_outlined,
+                              suffix: Icon(
+                                Icons.calendar_today_outlined,
+                                color: _primaryColor,
                               ),
                             ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    S.of(context).labelRegisterWith,
-                                    textAlign: TextAlign.center,
-                                  ),
+                            validator: (value) => ErrorHandling()
+                                .errorEmptyField(
+                                    FormController.dateController.text),
+                            onTap: () async {
+                              FocusScope.of(context).requestFocus(FocusNode());
+                              String date = await DatePicker.open(
+                                  context, _primaryColor, false);
+                              if (date != "") {
+                                FormController.dateController.text = date;
+                              }
+                            },
+                          ),
+                          const SizedBox(height: 16),
+                          TextFormField(
+                            controller: FormController.password_controller,
+                            obscureText: !_isPasswordVisible,
+                            cursorColor: _primaryColor,
+                            keyboardType: TextInputType.visiblePassword,
+                            decoration: _buildInputDecoration(
+                              label: S.of(context).labelPassword,
+                              icon: Icons.lock_outline,
+                              suffix: IconButton(
+                                onPressed: () {
+                                  setState(() {
+                                    _isPasswordVisible = !_isPasswordVisible;
+                                  });
+                                },
+                                icon: Icon(
+                                  _isPasswordVisible
+                                      ? Icons.visibility_off_outlined
+                                      : Icons.visibility_outlined,
+                                  color: _primaryColor,
                                 ),
-                                const SizedBox(width: 12),
-                                SizedBox(
-                                  height: 20,
-                                  child: Image.asset(
-                                    'assets/images/google_image_logo.png',
-                                  ),
+                              ),
+                            ),
+                            validator: (value) => ErrorHandling()
+                                .errorpasswordController(
+                                    FormController.password_controller.text,
+                                    FormController
+                                        .passwordConfirm_controller.text),
+                          ),
+                          const SizedBox(height: 16),
+                          TextFormField(
+                            controller:
+                                FormController.passwordConfirm_controller,
+                            obscureText: !_isConfirmPasswordVisible,
+                            cursorColor: _primaryColor,
+                            keyboardType: TextInputType.visiblePassword,
+                            decoration: _buildInputDecoration(
+                              label: S.of(context).labelPasswordConfirm,
+                              icon: Icons.verified_user_outlined,
+                              suffix: IconButton(
+                                onPressed: () {
+                                  setState(() {
+                                    _isConfirmPasswordVisible =
+                                        !_isConfirmPasswordVisible;
+                                  });
+                                },
+                                icon: Icon(
+                                  _isConfirmPasswordVisible
+                                      ? Icons.visibility_off_outlined
+                                      : Icons.visibility_outlined,
+                                  color: _primaryColor,
                                 ),
-                              ],
+                              ),
+                            ),
+                            validator: (value) => ErrorHandling()
+                                .errorpasswordController(
+                                    FormController.password_controller.text,
+                                    FormController
+                                        .passwordConfirm_controller.text),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ElevatedButton(
+                          onPressed: () {
+                            if (!isLoading) {
+                              buttonSignInResquest();
+                            }
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _primaryColor,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            textStyle: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
                             ),
                           ),
-                          const SizedBox(height: 24),
-                          Row(
+                          child: isLoading
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2.5,
+                                  ),
+                                )
+                              : Text(S.of(context).buttonCreateAccont),
+                        ),
+                        const SizedBox(height: 16),
+                        OutlinedButton(
+                          onPressed: () async {},
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: _primaryColor,
+                            backgroundColor:
+                                isDarkMode ? Colors.black87 : Colors.white,
+                            side: BorderSide(
+                              color: _primaryColor.withOpacity(0.4),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Expanded(
-                                child: Divider(
-                                  thickness: 1,
-                                  color: Colors.cyan.withOpacity(0.2),
+                              Flexible(
+                                child: Text(
+                                  S.of(context).labelRegisterWith,
+                                  textAlign: TextAlign.center,
                                 ),
                               ),
-                              const SizedBox(width: 16),
-                              Text(
-                                S.of(context).labelOr,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: theme.textTheme.bodyMedium?.color
-                                      ?.withOpacity(0.7),
-                                ),
-                              ),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: Divider(
-                                  thickness: 1,
-                                  color: Colors.cyan.withOpacity(0.2),
+                              const SizedBox(width: 12),
+                              SizedBox(
+                                height: 20,
+                                child: Image.asset(
+                                  'assets/images/google_image_logo.png',
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 16),
-                          TextButton(
-                            onPressed: () async {
-                              FormController().clearAllControllers();
-                              Navigator.pushAndRemoveUntil(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) =>
-                                        const SignInScreen()),
-                                (Route<dynamic> route) => false,
-                              );
-                            },
-                            style: TextButton.styleFrom(
-                              foregroundColor: Colors.cyan,
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 12),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                        ),
+                        const SizedBox(height: 24),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Divider(
+                                thickness: 1,
+                                color: _primaryColor.withOpacity(0.2),
                               ),
                             ),
-                            child: Text(
-                              S.of(context).buttonConnexion,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
+                            const SizedBox(width: 16),
+                            Text(
+                              S.of(context).labelOr,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.textTheme.bodyMedium?.color
+                                    ?.withOpacity(0.7),
                               ),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Divider(
+                                thickness: 1,
+                                color: _primaryColor.withOpacity(0.2),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        TextButton(
+                          onPressed: () async {
+                            FormController().clearAllControllers();
+                            Navigator.pushAndRemoveUntil(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) => const SignInScreen()),
+                              (Route<dynamic> route) => false,
+                            );
+                          },
+                          style: TextButton.styleFrom(
+                            foregroundColor: _primaryColor,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                        ],
-                      ),
-                    ],
-                  ),
+                          child: Text(
+                            S.of(context).buttonConnexion,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -355,21 +333,22 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
     return InputDecoration(
       labelText: label,
+      labelStyle: TextStyle(color: _primaryColor),
       hintText: label,
-      prefixIcon: Icon(icon, color: Colors.cyan),
+      prefixIcon: Icon(icon, color: _primaryColor),
       suffixIcon: suffix,
       filled: true,
-      fillColor:
-          isDarkMode ? Colors.white.withOpacity(0.05) : Colors.cyan.withOpacity(0.08),
-      contentPadding:
-          const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
+      fillColor: isDarkMode
+          ? Colors.white.withOpacity(0.05)
+          : _primaryColor.withOpacity(0.08),
+      contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: Colors.cyan.withOpacity(0.3)),
+        borderSide: BorderSide(color: _primaryColor.withOpacity(0.3)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Colors.cyan, width: 2),
+        borderSide: BorderSide(color: _primaryColor, width: 2),
       ),
     );
   }

@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:espace_famille/screens/grocery_screens/grocery_add_food_dialog.dart';
 import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/utils/error_handling_service.dart';
