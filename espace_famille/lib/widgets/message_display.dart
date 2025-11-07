@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:espace_famille/generated/l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -86,20 +88,21 @@ class MessageDisplay {
     );
   }
 
-  static void showDialogMessage(BuildContext context, String message) {
+  static Future<BuildContext?> showDialogMessage(
+      BuildContext context, String message) async {
     // prevents that if the dialog is already open, not open another one.
     if (showDialogMessageEnabled) {
-      return;
+      return null;
     }
-
     showDialogMessageEnabled = true;
 
     final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final completer = Completer<BuildContext?>();
 
     showDialog(
       context: context,
-      useSafeArea: false,
       builder: (BuildContext context) {
+        completer.complete(context);
         return AlertDialog(
           backgroundColor: !isDarkMode
               ? Colors.white
@@ -112,10 +115,7 @@ class MessageDisplay {
           ),
           content: Text(
             message,
-            style: TextStyle(
-                color: isDarkMode
-                    ? Colors.white
-                    : Colors.black), // Cyan text color for the message
+            style: TextStyle(color: isDarkMode ? Colors.white : Colors.black),
           ),
           actions: <Widget>[
             TextButton(
@@ -125,14 +125,15 @@ class MessageDisplay {
               },
               child: const Text(
                 'OK',
-                style: TextStyle(
-                    color: Colors.cyan), // Cyan text color for the button
+                style: TextStyle(color: Colors.cyan),
               ),
             ),
           ],
         );
       },
     );
+
+    return completer.future;
   }
 
   static ScaffoldFeatureController<SnackBar, SnackBarClosedReason>

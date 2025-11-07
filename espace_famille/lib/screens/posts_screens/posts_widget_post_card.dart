@@ -4,7 +4,7 @@ import 'package:espace_famille/screens/posts_screens/post_widget_dialogs.dart';
 import 'package:espace_famille/services/member_service.dart';
 import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/utils/shared_static_values.dart';
-import 'package:espace_famille/widgets/image_display.dart';
+import 'package:espace_famille/widgets/clickable_image_display.dart';
 import 'package:espace_famille/widgets/message_display.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';

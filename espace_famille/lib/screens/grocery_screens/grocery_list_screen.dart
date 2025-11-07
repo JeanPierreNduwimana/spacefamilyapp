@@ -16,6 +16,7 @@ import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/services/groceries_service.dart';
 import 'package:flutter/services.dart';
 import 'grocery_food_detail_dialog.dart';
+import 'package:espace_famille/widgets/clickable_image_display.dart';
 
 class GroceryListScreen extends StatefulWidget {
   final List<GroceryListByType> groceryListByType;
