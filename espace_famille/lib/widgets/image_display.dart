@@ -72,10 +72,8 @@ class ClickableImageDisplay extends ImageDisplay {
 
           if (super.imageUrl != '' && result) {
             _displayImageSizeLarge(context, super.imageUrl);
-          } else {
-            if (onImageSave != null) {
-              _uploadImageDialog(context, onImageSave!);
-            }
+          } else if (onImageSave != null) {
+            _uploadImageDialog(context, onImageSave!);
           }
         },
         child: super.build(context));
@@ -229,10 +227,9 @@ class ClickableImageDisplay extends ImageDisplay {
         });
   }
 
-  Future<bool> isImageValid(String path) async {
+  Future<bool> isImageValid(String url) async {
     try {
-      final ref = FirebaseStorage.instance.ref(path);
-      await ref.getDownloadURL();
+      await FirebaseStorage.instance.refFromURL(url).getDownloadURL();
       return true; // Le fichier existe
     } catch (e) {
       return false; // Fichier introuvable ou erreur
