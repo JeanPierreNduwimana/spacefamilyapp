@@ -66,8 +66,9 @@ class _ScreenManagerState extends State<ScreenManager> {
   }
 }
 
-/// [ScreenManager] is a class that behaves as a wrapper and provider to screens by providing the [BaseContext] *
 class UserOnlyScreenManager extends ScreenManagerBase<BaseContext> {
+  /// [UserOnlyScreenManager] is a class that behaves as a wrapper and provider to screens by providing the [BaseContext]
+  /// to the screens that don't need to use the [Household] class.
   const UserOnlyScreenManager({super.key, required super.screenToBuild});
   @override
   State<UserOnlyScreenManager> createState() => _UserOnlyScreenManagerState();
@@ -83,26 +84,16 @@ class _UserOnlyScreenManagerState extends State<UserOnlyScreenManager> {
   }
 }
 
-/// This class is for sreens (ex: [PostsScreen]) that needs all households that a user is part of
-/// in order to display information based on the [currentHouseholdId].
-class ScreenManagerMultipleHouseholds
+class GroceryScreenManager
     extends ScreenManagerBase<ScreenContextMultipleHouseholds> {
-  /// [applyGroceryListCase] : this property is useful when a user does not have a household.
-  /// In that case, it makes sure that the user can still fetch his own groceryList
-  /// without being refered to the [NoHouseholdScreen]
-  final bool applyGroceryListCase;
-
-  const ScreenManagerMultipleHouseholds(
-      {super.key,
-      required super.screenToBuild,
-      this.applyGroceryListCase = false});
+  const GroceryScreenManager({super.key, required super.screenToBuild});
   @override
-  State<ScreenManagerMultipleHouseholds> createState() =>
+  State<GroceryScreenManager> createState() =>
       _ScreenManagerMultipleHouseholdsState();
 }
 
 class _ScreenManagerMultipleHouseholdsState
-    extends State<ScreenManagerMultipleHouseholds> {
+    extends State<GroceryScreenManager> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CurrentUserProvider>();
@@ -115,7 +106,7 @@ class _ScreenManagerMultipleHouseholdsState
       return erroruser;
     }
 
-    if (errorHouseHold != null && widget.applyGroceryListCase) {
+    if (errorHouseHold != null) {
       final groceryListByType = GroceryListByType(
           householdOrUserId: provider.user!.uid,
           groceryTitleName: "My Grocery",
@@ -130,11 +121,32 @@ class _ScreenManagerMultipleHouseholdsState
         groceryListByType: [groceryListByType],
         currentGroceryList: groceryListByType,
       );
-    } else if (errorHouseHold != null) {
-      return errorHouseHold;
     }
 
     return widget.screenToBuild(ScreenContextMultipleHouseholds(
         provider.user!, context, provider.getAllHouseHoldsUserIncluded));
+  }
+}
+
+class PostsScreenManager
+    extends ScreenManagerBase<ScreenContextMultipleHouseholds> {
+  const PostsScreenManager({super.key, required super.screenToBuild});
+  @override
+  State<PostsScreenManager> createState() => _PostsScreenManagerState();
+}
+
+class _PostsScreenManagerState extends State<PostsScreenManager> {
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<CurrentUserProvider>();
+
+    final erroruser = ScreenManagerBase.verifyUser(context, provider.user);
+    final errorHouseHold =
+        ScreenManagerBase.verifyHousehold(context, provider.householdId);
+
+    return erroruser ??
+        errorHouseHold ??
+        widget.screenToBuild(ScreenContextMultipleHouseholds(
+            provider.user!, context, provider.getAllHouseHolds));
   }
 }

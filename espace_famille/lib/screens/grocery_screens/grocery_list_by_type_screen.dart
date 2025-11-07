@@ -26,9 +26,8 @@ class GroceryListByTypeScreen extends StatefulWidget {
 class _GroceryListByTypeScreenState extends State<GroceryListByTypeScreen> {
   @override
   Widget build(BuildContext context) {
-    return ScreenManagerMultipleHouseholds(
-        screenToBuild: (screenManager) => buildBody(screenManager),
-        applyGroceryListCase: true);
+    return GroceryScreenManager(
+        screenToBuild: (screenManager) => buildBody(screenManager));
   }
 
   Future<void> _refreshGroceryScreen() async {
