@@ -11,6 +11,14 @@ class GroceriesService {
   GroceriesService();
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
+  void _checkConnection(bool connectionState) {
+    if (connectionState) {
+      _firestore.enableNetwork();
+    } else {
+      _firestore.disableNetwork();
+    }
+  }
+
   /// Request of Grocery List
   Future<List<GroceryListByType>> getGroceryListByType(
       ScreenContextMultipleHouseholds screenManager) async {
@@ -25,7 +33,8 @@ class GroceriesService {
               householdOrUserId: household.id,
               groceryTitleName: "My Grocery",
               isUserGrocery: true,
-              groceryList: await _getUserGroceryList(household.id),
+              groceryList: await _getUserGroceryList(
+                  household.id, screenManager.connectionCheck),
               groceryToStream: streamUserGrocery(screenManager.user.uid),
               typeOfGroceryList: TypeOfGroceryList.userGrocery,
               relatedImgUrl: household.imgUrl));
@@ -33,7 +42,8 @@ class GroceriesService {
           result.add(GroceryListByType(
               householdOrUserId: household.id,
               groceryTitleName: household.name,
-              groceryList: await _getHouseholdGroceryList(household.id),
+              groceryList: await _getHouseholdGroceryList(
+                  household.id, screenManager.connectionCheck),
               groceryToStream:
                   streamHouseholdGrocery(screenManager.user.uid, household.id),
               typeOfGroceryList: TypeOfGroceryList.housholdGrocery,
@@ -45,7 +55,10 @@ class GroceriesService {
   }
 
   /// this method is called by [getGroceryListByType] to get user's grocery list
-  Future<List<Food>> _getUserGroceryList(String userId) async {
+  Future<List<Food>> _getUserGroceryList(
+      String userId, bool connectionState) async {
+    _checkConnection(connectionState);
+
     QuerySnapshot taskSnapshot = await _firestore
         .collection(SharedStaticValues.membersCollectionName)
         .doc(userId)
@@ -58,7 +71,9 @@ class GroceriesService {
   }
 
   /// this method is called by [getGroceryListByType] to get household's grocery list
-  Future<List<Food>> _getHouseholdGroceryList(String householdId) async {
+  Future<List<Food>> _getHouseholdGroceryList(
+      String householdId, bool connectionState) async {
+    _checkConnection(connectionState);
     QuerySnapshot taskSnapshot = await _firestore
         .collection(SharedStaticValues.organisationCollectionName)
         .doc(householdId)

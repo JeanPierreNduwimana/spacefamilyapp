@@ -124,15 +124,17 @@ class TimestampConverter implements JsonConverter<DateTime, Timestamp> {
 class BaseContext {
   final User user;
   final BuildContext context;
+  final bool connectionCheck;
 
-  BaseContext(this.user, this.context);
+  BaseContext(this.user, this.context, this.connectionCheck);
 }
 
 class ScreenContext extends BaseContext {
   /// [householdId] : this property can have also user.uid as a householdId in cases
   /// when we want to fetch user's grocery list.
   String householdId;
-  ScreenContext(super.user, this.householdId, super.context);
+  ScreenContext(
+      super.user, this.householdId, super.context, super.connectionCheck);
 }
 
 class GroceryContext implements ScreenContext {
@@ -143,7 +145,8 @@ class GroceryContext implements ScreenContext {
     this.typeOfGroceryList,
   )   : householdId = screenContext.householdId,
         context = screenContext.context,
-        user = screenContext.user;
+        user = screenContext.user,
+        connectionCheck = screenContext.connectionCheck;
 
   @override
   String householdId;
@@ -153,12 +156,16 @@ class GroceryContext implements ScreenContext {
 
   @override
   User user;
+
+  @override
+  bool connectionCheck;
 }
 
 class ScreenContextMultipleHouseholds extends BaseContext {
   final List<Household> households;
 
-  ScreenContextMultipleHouseholds(super.user, super.context, this.households);
+  ScreenContextMultipleHouseholds(
+      super.user, super.context, super.connectionCheck, this.households);
 }
 
 ///MOVED MODELS

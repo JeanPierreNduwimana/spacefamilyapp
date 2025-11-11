@@ -8,49 +8,27 @@ import 'image_uploader.dart';
 
 class ClickableImageDisplay extends ImageDisplay {
   final Future<void> Function(File image)? onImageSave;
+  final bool connectionState;
 
   const ClickableImageDisplay(
-      {super.key, required super.imageUrl, super.size, this.onImageSave});
+      {super.key,
+      required super.imageUrl,
+      required this.connectionState,
+      super.size,
+      this.onImageSave});
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
         onTap: () async {
-          final image = super.imageUrl;
-
-          // Case without image : redirect to upload
-          if (image.isEmpty && onImageSave != null) {
-            _uploadImageDialog(context, onImageSave!);
-            return;
-          }
-
-          // show loading dialog during image verification
-          final messageDialogContext = await MessageDisplay.showDialogMessage(
-              context, 'Vérification de l’image…');
-
-          bool isValid = false;
-          try {
-            // timeout of 15 seconds to prevent infinite loading
-            isValid = await _isImageValid(image)
-                .timeout(const Duration(seconds: 5), onTimeout: () => false);
-          } catch (_) {
-            isValid = false;
-          }
-
-          // closing the loading dialog
-          if (messageDialogContext != null) {
-            Navigator.of(messageDialogContext).pop();
-          }
-
-          // displaying the appropriate dialog depending on the result
-          if (isValid) {
-            _displayImageSizeLarge(context);
-          } else if (onImageSave != null) {
-            _uploadImageDialog(context, onImageSave!);
+          if (connectionState) {
+            // As we have network, we check the image before rendering.
+            _displayImageSizeLargeVerifyBefore(context);
           } else {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Image introuvable.')),
-            );
+            // As we don't have network, we rendre the image directly,
+            // Minor errors may happen, as the user is offline.
+            // Ex: Trying to render an image no longer on server or unavailable
+            _displayImageSizeLarge(context);
           }
         },
         child: super.build(context));
@@ -66,6 +44,42 @@ class ClickableImageDisplay extends ImageDisplay {
               ),
               child: super.renderImage());
         });
+  }
+
+  void _displayImageSizeLargeVerifyBefore(BuildContext context) async {
+    final image = super.imageUrl;
+
+    // Case without image : redirect to upload
+    if (image.isEmpty && onImageSave != null) {
+      _uploadImageDialog(context, onImageSave!);
+      return;
+    }
+
+    // show loading dialog during image verification
+    final messageDialogContext = await MessageDisplay.showDialogMessage(
+        context, 'Vérification de l’image…');
+
+    bool isValid = false;
+    isValid = await _isImageValid(image);
+
+    // closing the loading dialog
+    if (messageDialogContext != null) {
+      Navigator.of(messageDialogContext).pop();
+    }
+
+    // displaying the appropriate dialog depending on the result
+    if (isValid) {
+      _displayImageSizeLarge(context);
+    } else if (onImageSave != null) {
+      final getResult = await MessageDisplay.showYesOrNoDialog(context,
+          'There was an error with this image \n Would you like to replace it?');
+
+      final result = getResult ?? false;
+
+      if (result) {
+        _uploadImageDialog(context, onImageSave!);
+      }
+    }
   }
 
   void _uploadImageDialog(

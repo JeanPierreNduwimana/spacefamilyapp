@@ -1,10 +1,10 @@
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/screens/grocery_screens/grocery_list_screen.dart';
 import 'package:espace_famille/screens/household_screens/no_household_screen.dart';
-import 'package:espace_famille/screens/posts_screens/posts_screen.dart';
 import 'package:espace_famille/screens/signin_screen.dart';
 import 'package:espace_famille/services/groceries_service.dart';
 import 'package:espace_famille/utils/current_user_provider.dart';
+import 'package:espace_famille/widgets/message_display.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -61,7 +61,8 @@ class _ScreenManagerState extends State<ScreenManager> {
     return errorUser ??
         errorHouseHold ??
         widget.screenToBuild(
-          ScreenContext(provider.user!, provider.householdId!, context),
+          ScreenContext(provider.user!, provider.householdId!, context,
+              provider.connectionCheck),
         );
   }
 }
@@ -80,7 +81,8 @@ class _UserOnlyScreenManagerState extends State<UserOnlyScreenManager> {
     final provider = context.watch<CurrentUserProvider>();
     final errorUser = ScreenManagerBase.verifyUser(context, provider.user);
     return errorUser ??
-        widget.screenToBuild(BaseContext(provider.user!, context));
+        widget.screenToBuild(
+            BaseContext(provider.user!, context, provider.connectionCheck));
   }
 }
 
@@ -124,7 +126,10 @@ class _ScreenManagerMultipleHouseholdsState
     }
 
     return widget.screenToBuild(ScreenContextMultipleHouseholds(
-        provider.user!, context, provider.getAllHouseHoldsUserIncluded));
+        provider.user!,
+        context,
+        provider.connectionCheck,
+        provider.getAllHouseHoldsUserIncluded));
   }
 }
 
@@ -146,7 +151,7 @@ class _PostsScreenManagerState extends State<PostsScreenManager> {
 
     return erroruser ??
         errorHouseHold ??
-        widget.screenToBuild(ScreenContextMultipleHouseholds(
-            provider.user!, context, provider.getAllHouseHolds));
+        widget.screenToBuild(ScreenContextMultipleHouseholds(provider.user!,
+            context, provider.connectionCheck, provider.getAllHouseHolds));
   }
 }

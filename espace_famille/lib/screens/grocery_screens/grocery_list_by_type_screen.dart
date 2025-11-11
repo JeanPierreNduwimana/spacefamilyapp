@@ -6,6 +6,7 @@ import 'package:espace_famille/services/groceries_service.dart';
 import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/utils/helpers.dart';
 import 'package:espace_famille/widgets/image_display.dart';
+import 'package:espace_famille/widgets/message_display.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
 
@@ -65,6 +66,9 @@ class _GroceryListByTypeScreenState extends State<GroceryListByTypeScreen> {
             );
           }),
       bottomNavigationBar: WidgetService().navigationBar(context, 1, setState),
+      floatingActionButton: !screenManager.connectionCheck
+          ? MessageDisplay.displayMessageWithFAB('You are in offline mode')
+          : null,
     );
   }
 

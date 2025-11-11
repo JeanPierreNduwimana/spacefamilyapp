@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/widgets/message_display.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -82,5 +85,29 @@ class ServicesManager {
       default:
         return e.message ?? e.code;
     }
+  }
+
+  /// Retourne `true` si l'appareil est connecté à Internet (réseau OK + internet OK).
+  /// Retourne `false` si pas de connexion du tout, ou si le réseau est connecté mais que l'Internet ne répond pas.
+  static Future<bool> verifyConnection() async {
+    final List<ConnectivityResult> connectivityResults =
+        await Connectivity().checkConnectivity();
+
+    // if no network connection
+    if (connectivityResults.contains(ConnectivityResult.none)) {
+      return false;
+    }
+
+    // Attempts to contact a reliable server to verify actual internet access
+    try {
+      final result = await InternetAddress.lookup('google.com');
+      if (result.isNotEmpty && result.first.rawAddress.isNotEmpty) {
+        return true; // Network OK
+      }
+    } on SocketException catch (_) {
+      return false; // No acces to Network
+    }
+
+    return false; // Par défaut, pas d'accès Internet
   }
 }

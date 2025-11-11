@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:espace_famille/generated/l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -141,10 +140,30 @@ class MessageDisplay {
           {required String message,
           required BuildContext buildContext,
           int? duration}) {
+    final messenger = ScaffoldMessenger.of(buildContext);
+
     return ScaffoldMessenger.of(buildContext).showSnackBar(
       SnackBar(
         content: Text(message),
         duration: Duration(seconds: duration ?? 3),
+        action: SnackBarAction(
+            label: 'Ok', onPressed: () => messenger.hideCurrentSnackBar()),
+      ),
+    );
+  }
+
+  static Widget displayMessageWithFAB(String message) {
+    return SizedBox(
+      width: double.infinity, // prend toute la largeur disponible
+      child: FloatingActionButton.extended(
+        backgroundColor: Colors.grey.shade100,
+        foregroundColor: Colors.black,
+        onPressed: null,
+        label: Text(
+          message,
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+        icon: const Icon(Icons.info),
       ),
     );
   }

@@ -63,8 +63,8 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
       return UserOnlyScreenManager(
           screenToBuild: (baseContext) => buildScafford(
               GroceryContext(
-                  ScreenContext(
-                      baseContext.user, baseContext.user.uid, context),
+                  ScreenContext(baseContext.user, baseContext.user.uid, context,
+                      baseContext.connectionCheck),
                   groceryListToShow.typeOfGroceryList),
               groceryListToShow));
     } else {
@@ -574,6 +574,7 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
                         food: food,
                         foodImageFile: foodImageFile,
                         groceryContext: groceryContext),
+                connectionState: groceryContext.connectionCheck,
               ),
               SizedBox(width: 10),
               Expanded(

@@ -68,7 +68,8 @@ class GroceryFoodDetailDialog {
                             .updateFoodImage(
                                 food: food,
                                 foodImageFile: foodImageFile,
-                                groceryContext: groceryContext))),
+                                groceryContext: groceryContext),
+                        connectionState: groceryContext.connectionCheck)),
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,

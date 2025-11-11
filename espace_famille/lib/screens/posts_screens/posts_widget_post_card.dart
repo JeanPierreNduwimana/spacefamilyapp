@@ -147,7 +147,10 @@ class _PostCardState extends State<PostCard> {
             children: [
               Expanded(child: Text(widget.post.content)),
               if (widget.post.imgUrl != '')
-                ClickableImageDisplay(imageUrl: widget.post.imgUrl, size: 60),
+                ClickableImageDisplay(
+                    imageUrl: widget.post.imgUrl,
+                    size: 60,
+                    connectionState: widget.screenContext.connectionCheck),
             ],
           ),
           Column(
