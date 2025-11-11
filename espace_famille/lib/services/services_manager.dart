@@ -59,6 +59,8 @@ class ServicesManager {
         return "Mot de passe trop faible";
       case "invalid-credential":
         return "Vos identifiants sont incorrects";
+      case "network-request-failed":
+        return "Erreur de connection.\nVeuillez verifier votre réseau.";
       default:
         return "Erreur d'authentification: ${e.message}";
     }
