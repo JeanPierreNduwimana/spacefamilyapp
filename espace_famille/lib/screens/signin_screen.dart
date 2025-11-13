@@ -2,7 +2,7 @@ import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/services/shared_service.dart';
 import 'package:flutter/material.dart';
 import '../generated/l10n.dart';
-import '../utils/error_handling_service.dart';
+import '../utils/error_handling.dart';
 import '../utils/form_controllers.dart';
 
 const Color _accentColor = Color(0xFF008DA8);
@@ -119,9 +119,10 @@ class _SignInScreenState extends State<SignInScreen> {
                                     label: S.of(context).labelUsername,
                                     icon: Icons.person_outline,
                                   ).copyWith(counterText: ''),
-                                  validator: (value) => ErrorHandling()
-                                      .errorUsernameController(FormController
-                                          .username_controller.text),
+                                  validator: (value) =>
+                                      ErrorHandling.errorUsernameController(
+                                          FormController
+                                              .username_controller.text),
                                 ),
                                 const SizedBox(height: 16),
                                 TextFormField(
@@ -148,9 +149,10 @@ class _SignInScreenState extends State<SignInScreen> {
                                       ),
                                     ),
                                   ),
-                                  validator: (value) => ErrorHandling()
-                                      .errorEmptyField(FormController
-                                          .password_controller.text),
+                                  validator: (value) =>
+                                      ErrorHandling.errorEmptyField(
+                                          FormController
+                                              .password_controller.text),
                                 ),
                               ],
                             ),

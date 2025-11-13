@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:espace_famille/screens/grocery_screens/grocery_add_food_dialog.dart';
 import 'package:espace_famille/screens/household_screens/no_household_screen.dart';
 import 'package:espace_famille/screens/screen_manager.dart';
-import 'package:espace_famille/utils/error_handling_service.dart';
+import 'package:espace_famille/utils/error_handling.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
 import 'package:espace_famille/utils/helpers.dart';
 import 'package:espace_famille/utils/navigation_service.dart';
@@ -378,8 +378,8 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
                                     color: Colors.cyan,
                                     width: 2.0,
                                   ))),
-                              validator: (value) => ErrorHandling()
-                                  .errorEmptyField(FormController
+                              validator: (value) =>
+                                  ErrorHandling.errorEmptyField(FormController
                                       .nom_aliment_controller.text),
                             ),
                           ),

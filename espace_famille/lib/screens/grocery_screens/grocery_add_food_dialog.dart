@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:espace_famille/generated/l10n.dart';
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/services/groceries_service.dart';
-import 'package:espace_famille/utils/error_handling_service.dart';
+import 'package:espace_famille/utils/error_handling.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/image_uploader.dart';
@@ -135,8 +135,8 @@ class GroceryAddFoodDialog {
                   color: Colors.cyan,
                   width: 2.0,
                 ))),
-            validator: (value) => ErrorHandling()
-                .errorEmptyField(FormController.nom_aliment_controller.text),
+            validator: (value) => ErrorHandling.errorEmptyField(
+                FormController.nom_aliment_controller.text),
           ),
         ),
         Row(

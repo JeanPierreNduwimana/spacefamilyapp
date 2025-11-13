@@ -1,6 +1,6 @@
 import 'package:espace_famille/screens/signin_screen.dart';
 import 'package:espace_famille/models/transfer_models.dart';
-import 'package:espace_famille/utils/error_handling_service.dart';
+import 'package:espace_famille/utils/error_handling.dart';
 import 'package:espace_famille/services/shared_service.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
 import 'package:espace_famille/widgets/date_picker.dart';
@@ -121,9 +121,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                     label: S.of(context).labelUsername,
                                     icon: Icons.person_outline,
                                   ).copyWith(counterText: ''),
-                                  validator: (value) => ErrorHandling()
-                                      .errorUsernameController(FormController
-                                          .username_controller.text),
+                                  validator: (value) =>
+                                      ErrorHandling.errorUsernameController(
+                                          FormController
+                                              .username_controller.text),
                                 ),
                                 const SizedBox(height: 16),
                                 TextFormField(
@@ -140,8 +141,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                       color: _accentColor,
                                     ),
                                   ),
-                                  validator: (value) => ErrorHandling()
-                                      .errorEmptyField(
+                                  validator: (value) =>
+                                      ErrorHandling.errorEmptyField(
                                           FormController.dateController.text),
                                   onTap: () async {
                                     FocusScope.of(context)
@@ -178,8 +179,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                       ),
                                     ),
                                   ),
-                                  validator: (value) => ErrorHandling()
-                                      .errorpasswordController(
+                                  validator: (value) =>
+                                      ErrorHandling.errorpasswordController(
                                           FormController
                                               .password_controller.text,
                                           FormController
@@ -210,8 +211,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                       ),
                                     ),
                                   ),
-                                  validator: (value) => ErrorHandling()
-                                      .errorpasswordController(
+                                  validator: (value) =>
+                                      ErrorHandling.errorpasswordController(
                                           FormController
                                               .password_controller.text,
                                           FormController
