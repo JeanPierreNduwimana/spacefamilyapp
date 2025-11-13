@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:espace_famille/services/shared_service.dart';
-import 'package:espace_famille/services/services_manager.dart';
+import 'package:espace_famille/services/request_handler.dart';
 import 'package:espace_famille/utils/shared_static_values.dart';
 import 'package:flutter/material.dart';
 import 'package:espace_famille/models/transfer_models.dart';
@@ -56,7 +56,7 @@ class PostsService {
     required ScreenContext screenContext,
     String? imageUrl,
   }) async {
-    await ServicesManager.run(() async {
+    await RequestHandler.run(() async {
       await _firestore
           .collection(SharedStaticValues.organisationCollectionName)
           .doc(screenContext.householdId)
@@ -88,7 +88,7 @@ class PostsService {
       post.imgUrl = imgUrl;
     }
 
-    await ServicesManager.run(() async {
+    await RequestHandler.run(() async {
       await _firestore
           .collection(SharedStaticValues.organisationCollectionName)
           .doc(householdId)
@@ -119,7 +119,7 @@ class PostsService {
         .collection(contentCollection)
         .doc(contentId);
 
-    final result = await ServicesManager.runWithResult<bool>(() async {
+    final result = await RequestHandler.runWithResult<bool>(() async {
       return await _firestore.runTransaction<bool>((transaction) async {
         final likeSnap = await transaction.get(likeRef);
         if (likeSnap.exists) {
@@ -155,7 +155,7 @@ class PostsService {
   }) async {
     final batch = _firestore.batch();
 
-    await ServicesManager.run(() async {
+    await RequestHandler.run(() async {
       // Ajouter le commentaire
       final commentRef = _firestore
           .collection(SharedStaticValues.organisationCollectionName)
@@ -176,7 +176,7 @@ class PostsService {
   }
 
   Future<void> increaseCommentCount(String postId, String householdId) async {
-    await ServicesManager.run(() async {
+    await RequestHandler.run(() async {
       await _firestore
           .collection(SharedStaticValues.organisationCollectionName)
           .doc(householdId)
@@ -205,7 +205,7 @@ class PostsService {
 
   Future<bool> isContentLikedByUser(
       {required ScreenContext screenContext, required String contentId}) async {
-    return await ServicesManager.runWithResult<bool>(() async {
+    return await RequestHandler.runWithResult<bool>(() async {
       final likeref = _firestore
           .collection(SharedStaticValues.organisationCollectionName)
           .doc(screenContext.householdId)
@@ -218,7 +218,7 @@ class PostsService {
 
   Future<void> deletePost(
       BuildContext context, Post post, String householdId) async {
-    await ServicesManager.run(() async {
+    await RequestHandler.run(() async {
       await _firestore
           .collection(SharedStaticValues.organisationCollectionName)
           .doc(householdId)

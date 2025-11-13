@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:espace_famille/models/transfer_models.dart';
-import 'package:espace_famille/services/services_manager.dart';
+import 'package:espace_famille/services/request_handler.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
 import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/utils/shared_static_values.dart';
@@ -21,7 +21,7 @@ class SharedService {
     //1: Concatenation qui crée un email d'authentification pour l'utilisateur
     String email = '${signUpRequest.username.trim()}@espacefamille.com';
 
-    final member = await ServicesManager.runWithResult<Member?>(() async {
+    final member = await RequestHandler.runWithResult<Member?>(() async {
       // Requête d'authentification
       final userCredential = await FirebaseAuth.instance
           .createUserWithEmailAndPassword(
@@ -37,7 +37,7 @@ class SharedService {
     }, defaultValue: null);
 
     if (member != null) {
-      final success = await ServicesManager.runWithResult<bool>(() async {
+      final success = await RequestHandler.runWithResult<bool>(() async {
         await _db.collection('Members').doc(member.id).set(member.toJson());
         return true; // succès
       }, defaultValue: false);
@@ -56,7 +56,7 @@ class SharedService {
     // Concatenation qui crée un email d'authentification pour l'utilisateur
     String logInEmail = '${logInRequest.username.trim()}@espacefamille.com';
 
-    final result = await ServicesManager.runWithResult(() async {
+    final result = await RequestHandler.runWithResult(() async {
       // Requête d'authentification
       return await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: logInEmail,
@@ -73,14 +73,14 @@ class SharedService {
 
   /// Déconnection
   Future<void> signOut() async {
-    await ServicesManager.run(() async {
+    await RequestHandler.run(() async {
       await auth.signOut();
     });
   }
 
   Future<List<Household>> getUserhouseholds(
       {required String userId, bool includeUser = false}) async {
-    return await ServicesManager.runWithResult<List<Household>>(() async {
+    return await RequestHandler.runWithResult<List<Household>>(() async {
       List<Household> houseHolds = [];
 
       if (includeUser) {
@@ -127,7 +127,7 @@ class SharedService {
   }
 
   Future<String?> getLastSelectedHouseholdId(String userId) {
-    return ServicesManager.runWithResult(() async {
+    return RequestHandler.runWithResult(() async {
       final doc = await FirebaseFirestore.instance
           .collection('Members')
           .doc(userId)
@@ -146,7 +146,7 @@ class SharedService {
     final fileName = DateTime.now().millisecondsSinceEpoch.toString();
     final ref = FirebaseStorage.instance.ref().child('$path/$fileName.jpg');
 
-    final url = await ServicesManager.runWithResult<String?>(() async {
+    final url = await RequestHandler.runWithResult<String?>(() async {
       // Upload du fichier
       await ref.putFile(imageFile);
 
@@ -161,7 +161,7 @@ class SharedService {
 
   Future<void> deleteImage(String url) async {
     final ref = FirebaseStorage.instance.refFromURL(url);
-    await ServicesManager.run(() async {
+    await RequestHandler.run(() async {
       await ref.delete();
     });
   }

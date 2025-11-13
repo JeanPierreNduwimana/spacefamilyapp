@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:espace_famille/services/services_manager.dart';
+import 'package:espace_famille/services/request_handler.dart';
 import 'package:espace_famille/services/shared_service.dart';
 import 'package:espace_famille/utils/shared_static_values.dart';
 import 'package:espace_famille/widgets/message_display.dart';
@@ -22,7 +22,7 @@ class GroceriesService {
   /// Request of Grocery List
   Future<List<GroceryListByType>> getGroceryListByType(
       ScreenContextMultipleHouseholds screenManager) async {
-    return ServicesManager.runWithResult<List<GroceryListByType>>(() async {
+    return RequestHandler.runWithResult<List<GroceryListByType>>(() async {
       List<GroceryListByType> result = [];
 
       for (int i = 0; i < screenManager.households.length; i++) {
@@ -131,7 +131,7 @@ class GroceriesService {
       {required Food food,
       required File? foodImageFile,
       required GroceryContext groceryContext}) async {
-    await ServicesManager.run(() async {
+    await RequestHandler.run(() async {
       String? url;
       if (foodImageFile != null) {
         url = await SharedService().uploadImage(
@@ -152,7 +152,7 @@ class GroceriesService {
       {required Food food,
       required File? foodImageFile,
       required GroceryContext groceryContext}) async {
-    await ServicesManager.run(() async {
+    await RequestHandler.run(() async {
       String? url;
       if (foodImageFile != null) {
         url = await SharedService().uploadImage(
@@ -167,7 +167,7 @@ class GroceriesService {
   }
 
   Future<void> updateFood(GroceryContext groceryContext, Food food) async {
-    await ServicesManager.run(() async {
+    await RequestHandler.run(() async {
       final groceryRef = getGroceryReference(groceryContext: groceryContext);
       await groceryRef.doc(food.id).update(food.toJson());
     });
@@ -177,7 +177,7 @@ class GroceriesService {
   Future<void> addSavedFoodToGrocery(
       {required SavedFood savedFood,
       required GroceryContext groceryContext}) async {
-    await ServicesManager.run(() async {
+    await RequestHandler.run(() async {
       CollectionReference groceryList =
           getGroceryReference(groceryContext: groceryContext);
       String foodDocId = groceryList.doc().id;
@@ -203,7 +203,7 @@ class GroceriesService {
       {required Food food,
       required GroceryContext groceryContext,
       required BuildContext context}) async {
-    return await ServicesManager.run(() async {
+    return await RequestHandler.run(() async {
       CollectionReference groceryList = getGroceryReference(
           groceryContext: groceryContext, isSavedGroceryRef: true);
 
@@ -246,7 +246,7 @@ class GroceriesService {
   /// Query that changes the status of a food (purchased / not purchased)
   Future<Food?> setPurchasedFood(
       {required Food food, required GroceryContext groceryContext}) async {
-    return await ServicesManager.runWithResult<Food?>(() async {
+    return await RequestHandler.runWithResult<Food?>(() async {
       final groceryRef = getGroceryReference(groceryContext: groceryContext);
       DocumentReference foodDoc = groceryRef.doc(food.id);
       foodDoc.update({'isPurchased': !food.isPurchased});
@@ -259,7 +259,7 @@ class GroceriesService {
   /// Query that deletes a food item in the grocery store
   Future<void> deleteFoodFromGrocery(
       {required Food food, required GroceryContext groceryContext}) async {
-    await ServicesManager.run(() async {
+    await RequestHandler.run(() async {
       final groceryRef = getGroceryReference(groceryContext: groceryContext);
       await groceryRef.doc(food.id).delete();
       if (food.imgUrl != '') {
@@ -291,7 +291,7 @@ class GroceriesService {
   Future<void> deletesavedFood(
       {required SavedFood savedfood,
       required GroceryContext groceryContext}) async {
-    await ServicesManager.run(() async {
+    await RequestHandler.run(() async {
       final groceryRef = getGroceryReference(
           groceryContext: groceryContext, isSavedGroceryRef: true);
       await groceryRef.doc(savedfood.id).delete();

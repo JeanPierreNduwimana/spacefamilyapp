@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:espace_famille/models/transfer_models.dart';
-import 'package:espace_famille/services/services_manager.dart';
+import 'package:espace_famille/services/request_handler.dart';
 import 'package:espace_famille/utils/shared_static_values.dart';
 
 class MemberService {
@@ -10,7 +10,7 @@ class MemberService {
   Future<Member?> getMember(String userId) async {
     if (userId.isEmpty) return null;
 
-    return await ServicesManager.runWithResult<Member?>(() async {
+    return await RequestHandler.runWithResult<Member?>(() async {
       final doc = await _firestore
           .collection(SharedStaticValues.membersCollectionName)
           .doc(userId)
