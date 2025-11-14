@@ -1,11 +1,10 @@
 import 'dart:async';
-
 import 'package:espace_famille/models/transfer_models.dart';
+import 'package:espace_famille/services/member_service.dart';
 import 'package:espace_famille/services/shared_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
-
-import '../services/network_monitor.dart';
+import 'package:espace_famille/services/network_monitor.dart';
 
 class CurrentUserProvider with ChangeNotifier {
   ///Subscriptions
@@ -13,14 +12,14 @@ class CurrentUserProvider with ChangeNotifier {
   StreamSubscription<bool>? _netSub;
 
   ///Context properties
-  User? _user;
-  User? get user => _user;
+  Member? _member;
+  Member? get member => _member;
   List<Household> _households = [];
-  String? get householdId => _getHouseholdId();
+  Household? get household => _getHousehold();
   List<Household> _householdsUserIncluded = [];
   List<Household> get getAllHouseHoldsUserIncluded => _householdsUserIncluded;
   List<Household> get getAllHouseHolds => _households;
-  String? _lastSelectedhouseholdId;
+  Household? _lastSelectedhousehold;
   bool _initialWaiting = true;
   bool get initialWaiting => _initialWaiting;
 
@@ -32,7 +31,7 @@ class CurrentUserProvider with ChangeNotifier {
   CurrentUserProvider() {
     _authSub = FirebaseAuth.instance.authStateChanges().listen((user) {
       if (user == null) {
-        _user = null;
+        _member = null;
         _householdsUserIncluded = [];
         _households = [];
         notifyListeners();
@@ -58,12 +57,12 @@ class CurrentUserProvider with ChangeNotifier {
   }
 
   Future<void> setCurrentUser(User user) async {
-    _user = user;
+    _member = await MemberService().getMember(user.uid);
     _households = await SharedService().getUserhouseholds(userId: user.uid);
+    // [_householdsUserIncluded] is a property used to display household groceries
+    // at the sametime as user's household.
     _householdsUserIncluded = await SharedService()
         .getUserhouseholds(userId: user.uid, includeUser: true);
-    _lastSelectedhouseholdId =
-        await SharedService().getLastSelectedHouseholdId(user.uid);
     notifyListeners();
   }
 
@@ -71,15 +70,10 @@ class CurrentUserProvider with ChangeNotifier {
     await FirebaseAuth.instance.signOut();
   }
 
-  String? _getHouseholdId() {
+  Household? _getHousehold() {
     if (_households.isEmpty) {
       return null;
     }
-
-    if (_lastSelectedhouseholdId == null) {
-      return _households.first.id;
-    }
-
-    return _lastSelectedhouseholdId;
+    return _households.first;
   }
 }

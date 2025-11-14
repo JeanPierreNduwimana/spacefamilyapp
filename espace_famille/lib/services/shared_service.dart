@@ -31,7 +31,7 @@ class SharedService {
         // Instantiation d'un membre relié à l'utilisateur
         String memberId = userCredential.user!.uid;
         return Member(DateFormat('d/M/yyyy').parse(signUpRequest.birthday), 5,
-            '', memberId, '', '', signUpRequest.username);
+            memberId, '', '', signUpRequest.username);
       }
       return null;
     }, defaultValue: null);
@@ -124,18 +124,6 @@ class SharedService {
 
       return houseHolds;
     }, defaultValue: []);
-  }
-
-  Future<String?> getLastSelectedHouseholdId(String userId) {
-    return RequestHandler.runWithResult(() async {
-      final doc = await FirebaseFirestore.instance
-          .collection('Members')
-          .doc(userId)
-          .get();
-      if (doc.exists) {
-        Member.fromJson({...doc.data()!, 'id': doc.id});
-      }
-    }, defaultValue: null);
   }
 
   Future<String?> uploadImage(

@@ -20,7 +20,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
   Widget build(BuildContext context) {
     return UserOnlyScreenManager(
       screenToBuild: (screenContext) {
-        _ensureMemberFuture(screenContext.user.uid);
+        _ensureMemberFuture(screenContext.member.id);
 
         final theme = Theme.of(context);
         final bool isDarkMode = theme.brightness == Brightness.dark;
@@ -322,9 +322,9 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
           child: _buildMiniInfoCard(
             icon: Icons.house_rounded,
             title: 'Dernier foyer',
-            value: member.lastHouseholdSelected.isEmpty
+            value: (member.lastHouseholdSelected == null)
                 ? 'À découvrir'
-                : member.lastHouseholdSelected,
+                : member.lastHouseholdSelected!.name,
             isDarkMode: isDarkMode,
           ),
         ),

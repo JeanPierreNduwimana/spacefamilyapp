@@ -1,3 +1,4 @@
+import 'package:espace_famille/models/context_models.dart';
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/screens/posts_screens/posts_screen.dart';
 import 'package:espace_famille/screens/posts_screens/posts_widget_comment_card.dart';
@@ -49,7 +50,7 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
   Widget buildBody() {
     return StreamBuilder<Post>(
       stream: PostsService()
-          .streamSinglePost(widget.screenContext.householdId, widget.postId),
+          .streamSinglePost(widget.screenContext.household.id, widget.postId),
       builder: (context, snapshot) {
         final streamedPost = snapshot.data;
         if (snapshot.hasError || streamedPost == null) {
@@ -83,7 +84,7 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
         Expanded(
             child: StreamBuilder<List<Comment>>(
           stream: PostsService()
-              .streamComments(widget.screenContext.householdId, widget.postId),
+              .streamComments(widget.screenContext.household.id, widget.postId),
           builder: (context, snapshot) {
             if (snapshot.hasError) {
               return _message('Chargement des commentaires... \n \n'

@@ -9,6 +9,7 @@ import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/message_display.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
+import 'package:espace_famille/models/context_models.dart';
 
 /// This class shows a liste of types of groceries
 ///  the first type is is the user's grocery

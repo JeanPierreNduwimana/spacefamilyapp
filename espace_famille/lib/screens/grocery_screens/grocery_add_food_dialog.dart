@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:espace_famille/generated/l10n.dart';
+import 'package:espace_famille/models/context_models.dart';
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/services/groceries_service.dart';
 import 'package:espace_famille/utils/error_handling.dart';
@@ -463,9 +464,6 @@ class GroceryAddFoodDialog {
   Future<void> addFoodButton(BuildContext context) async {
     if (_foodNameFormKey.currentState!.validate()) {
       try {
-        Member member = Member(DateTime.now(), 5, 'A1AU6adC6H9d3777lIO1',
-            'KkWXYpXzoPYhKVfwmAn56duScUr2', '', '', '');
-
         final stringQuantity = FormController.quantite_aliment_controller.text;
         int quantity = 0;
         if (stringQuantity != '') {
@@ -473,7 +471,7 @@ class GroceryAddFoodDialog {
         }
 
         Food food = Food(
-            addedBy: member.id,
+            addedBy: groceryContext.member.id,
             dateAdded: DateTime.now().toUtc(),
             description: FormController.descr_aliment_controller.text,
             id: '', //this field is treated later in GroceryService

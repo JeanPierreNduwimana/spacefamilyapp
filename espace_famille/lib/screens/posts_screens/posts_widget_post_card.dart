@@ -12,6 +12,7 @@ import 'package:espace_famille/generated/l10n.dart';
 import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/utils/helpers.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
+import 'package:espace_famille/models/context_models.dart';
 
 class PostCard extends StatefulWidget {
   final bool isDarkMode;
@@ -130,7 +131,7 @@ class _PostCardState extends State<PostCard> {
                         );
                         if (result == true) {
                           await PostsService().deletePost(context, widget.post,
-                              widget.screenContext.householdId);
+                              widget.screenContext.household.id);
                           widget.onPostDeleted?.call();
                         }
                       },

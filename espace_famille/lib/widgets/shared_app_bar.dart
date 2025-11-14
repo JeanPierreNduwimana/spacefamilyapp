@@ -4,11 +4,14 @@ class SharedAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final bool showProfileAction;
   final Color titleColor;
-  const SharedAppBar(
-      {super.key,
-      required this.title,
-      this.showProfileAction = true,
-      required this.titleColor});
+  final Widget? widgetTitle;
+  const SharedAppBar({
+    super.key,
+    this.title = "",
+    this.showProfileAction = true,
+    required this.titleColor,
+    this.widgetTitle,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -19,14 +22,7 @@ class SharedAppBar extends StatelessWidget implements PreferredSizeWidget {
       title: Row(
         children: [
           const Expanded(child: SizedBox()),
-          Text(
-            title,
-            style: TextStyle(
-              color: titleColor,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+          widgetTitle ?? _getTitle(),
           Expanded(
             child: Row(
               children: [
@@ -48,11 +44,22 @@ class SharedAppBar extends StatelessWidget implements PreferredSizeWidget {
                           ),
                         ),
                       )
-                    : const SizedBox.shrink()
+                    : const SizedBox.shrink(),
               ],
             ),
-          )
+          ),
         ],
+      ),
+    );
+  }
+
+  Widget _getTitle() {
+    return Text(
+      title,
+      style: TextStyle(
+        color: titleColor,
+        fontSize: 20,
+        fontWeight: FontWeight.bold,
       ),
     );
   }

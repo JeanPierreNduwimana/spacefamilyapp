@@ -1,15 +1,17 @@
+import 'package:espace_famille/models/context_models.dart';
 import 'package:espace_famille/models/transfer_models.dart';
+import 'package:espace_famille/screens/household_screens/no_household_screen.dart';
 import 'package:espace_famille/screens/posts_screens/post_comments_screen.dart';
 import 'package:espace_famille/screens/posts_screens/post_widget_dialogs.dart';
 import 'package:espace_famille/screens/posts_screens/posts_widget_post_card.dart';
 import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/utils/navigation_service.dart';
+import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
 import 'package:espace_famille/widgets/shimmers_loading_state_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:espace_famille/generated/l10n.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 
 class PostsScreen extends StatefulWidget {
@@ -42,57 +44,63 @@ class _PostsScreenState extends State<PostsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ScreenManager(
-      screenToBuild: (screenContext) => Scaffold(
-        appBar: SharedAppBar(
-            title: S.of(context).appBarHomePageTitle, titleColor: Colors.cyan),
-        body: StreamBuilder<List<Post>>(
-          stream: PostsService().streamPosts(screenContext.householdId),
-          builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return Center(child: Text('Erreur: ${snapshot.error}'));
-            }
-
-            _isPostsListloading =
-                snapshot.connectionState == ConnectionState.waiting;
-
-            _postsListToShow = snapshot.data ?? [];
-
-            if (_isPostsListloading) {
-              return Center(
-                child: ShimmerLoadingState.shimmerPostsScreen(context),
-              );
-            }
-
-            if (_postsListToShow.isEmpty) {
-              return const Center(child: Text('Aucun produit trouvé.'));
-            }
-
-            return buildBody(screenContext);
-          },
-        ),
-        bottomNavigationBar:
-            WidgetService().navigationBar(context, 2, setState),
-        floatingActionButton: FloatingActionButton(
-          backgroundColor:
-              _isPostsListloading ? Colors.grey : Colors.cyan.shade400,
-          foregroundColor: Colors.white,
-          onPressed: () {
-            if (!_isPostsListloading) {
-              PostWidgetDialogs(screenContext).dialogCreateOrEditPost(
-                context,
-                null,
-                null,
-              );
-            }
-          },
-          child: const Icon(Icons.add),
-        ),
-      ),
+    return PostsScreenManager(
+      screenToBuild: (screenContext) {
+        screenContext.currentHousehold ??= screenContext.households[0];
+        return Scaffold(
+          appBar: _getAppBar(screenContext),
+          body: _widgetStreamBuilder(screenContext),
+          bottomNavigationBar: WidgetService().navigationBar(
+            context,
+            2,
+            setState,
+          ),
+          floatingActionButton: FloatingActionButton(
+            backgroundColor: _isPostsListloading
+                ? Colors.grey
+                : Colors.cyan.shade400,
+            foregroundColor: Colors.white,
+            onPressed: () {
+              if (!_isPostsListloading) {
+                PostWidgetDialogs(
+                  ScreenContext.getFrom(screenContext),
+                ).dialogCreateOrEditPost(context, null, null);
+              }
+            },
+            child: const Icon(Icons.add),
+          ),
+        );
+      },
     );
   }
 
-  Widget buildBody(ScreenContext screenContext) {
+  Widget _widgetStreamBuilder(ScreenContextMultipleHouseholds screenContext) {
+    return StreamBuilder<List<Post>>(
+      stream: PostsService().streamPosts(screenContext.currentHousehold!.id),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Center(child: Text('Erreur: ${snapshot.error}'));
+        }
+
+        _isPostsListloading =
+            snapshot.connectionState == ConnectionState.waiting;
+
+        _postsListToShow = snapshot.data ?? [];
+
+        if (_isPostsListloading) {
+          return Center(child: ShimmerLoadingState.shimmerPostsScreen(context));
+        }
+
+        if (_postsListToShow.isEmpty) {
+          return const Center(child: Text('Aucun produit trouvé.'));
+        }
+
+        return buildBody(screenContext);
+      },
+    );
+  }
+
+  Widget buildBody(ScreenContextMultipleHouseholds screenContext) {
     return RefreshIndicator(
       onRefresh: _onRefresh,
       color: Colors.cyan,
@@ -101,17 +109,96 @@ class _PostsScreenState extends State<PostsScreen> {
         itemBuilder: (BuildContext context, int index) {
           final post = _postsListToShow[index];
           return GestureDetector(
-            onTap: () => NavigationService.navigateTo(PostCommentsScreen(
-              postId: post.id,
-              screenContext: screenContext,
-            )),
+            onTap: () => NavigationService.navigateTo(
+              PostCommentsScreen(
+                postId: post.id,
+                screenContext: ScreenContext.getFrom(screenContext),
+              ),
+            ),
             child: PostCard(
               isDarkMode: Theme.of(context).brightness == Brightness.dark,
               post: post,
-              screenContext: screenContext,
+              screenContext: ScreenContext.getFrom(screenContext),
             ),
           );
         },
+      ),
+    );
+  }
+
+  PreferredSizeWidget _getAppBar(
+    ScreenContextMultipleHouseholds screenContext,
+  ) {
+    return SharedAppBar(
+      titleColor: Colors.cyan,
+      widgetTitle: PopupMenuButton<Household>(
+        onSelected: (selected) {
+          if (screenContext.currentHousehold! != selected) {
+            setState(() {
+              screenContext.currentHousehold = selected;
+            });
+          }
+        },
+        itemBuilder: (context) {
+          List<PopupMenuEntry<Household>> entries = [];
+          for (var household in screenContext.households) {
+            entries.add(
+              PopupMenuItem(
+                value: household,
+                child: Row(
+                  children: [
+                    ImageDisplay(
+                      imageUrl: household.imgUrl,
+                      ovalShaped: true,
+                      size: 24,
+                    ),
+                    SizedBox(width: 10),
+                    Text(household.name),
+                  ],
+                ),
+              ),
+            );
+          }
+
+          //adding the last popUpMenu option
+          entries.add(
+            PopupMenuItem(
+              onTap: () {
+                NavigationService.navigateTo(NoHouseholdScreen());
+              },
+              child: Row(
+                children: [
+                  Icon(Icons.join_full, color: Colors.cyan),
+                  SizedBox(width: 10),
+                  Text(
+                    'Join a household',
+                    style: TextStyle(color: Colors.cyan),
+                  ),
+                ],
+              ),
+            ),
+          );
+          return entries;
+        },
+        icon: Row(
+          children: [
+            ImageDisplay(
+              imageUrl: screenContext.currentHousehold!.imgUrl,
+              ovalShaped: true,
+              size: 24,
+            ),
+            SizedBox(width: 6),
+            Text(
+              'Family Space',
+              style: TextStyle(
+                color: Colors.cyan,
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Icon(Icons.arrow_drop_down),
+          ],
+        ),
       ),
     );
   }

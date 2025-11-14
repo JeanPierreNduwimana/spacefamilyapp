@@ -17,6 +17,7 @@ import 'package:espace_famille/services/groceries_service.dart';
 import 'package:flutter/services.dart';
 import 'grocery_food_detail_dialog.dart';
 import 'package:espace_famille/widgets/clickable_image_display.dart';
+import 'package:espace_famille/models/context_models.dart';
 
 class GroceryListScreen extends StatefulWidget {
   final List<GroceryListByType> groceryListByType;
@@ -63,8 +64,14 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
       return UserOnlyScreenManager(
           screenToBuild: (baseContext) => buildScafford(
               GroceryContext(
-                  ScreenContext(baseContext.user, baseContext.user.uid, context,
-                      baseContext.connectionCheck),
+                  ScreenContext(
+                      member: baseContext.member,
+                      // We use userId as householdId to show user's grocery list
+                      // Can be improved if there is a better way to solve this case
+                      household: Household(
+                          baseContext.member.id, 'name', 'code', 'imgUrl'),
+                      context: context,
+                      connectionCheck: baseContext.connectionCheck),
                   groceryListToShow.typeOfGroceryList),
               groceryListToShow));
     } else {
@@ -460,7 +467,7 @@ class _GroceryListScreenState extends State<GroceryListScreen> {
                                 quickAddLoadingState = true;
                               });
                               final foodToAdd = Food(
-                                  addedBy: groceryContext.user.uid,
+                                  addedBy: groceryContext.member.id,
                                   dateAdded: DateTime.now(),
                                   description: '',
                                   imgUrl: '',

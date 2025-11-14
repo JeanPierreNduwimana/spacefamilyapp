@@ -1,7 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:espace_famille/services/groceries_service.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:json_annotation/json_annotation.dart';
 part 'transfer_models.g.dart';
 
@@ -36,13 +34,14 @@ class LogInRequest {
 
 @JsonSerializable()
 class Member {
-  Member(this.anniversary, this.avgStars, this.lastHouseholdSelected, this.id,
-      this.profileDescr, this.profileImgUrl, this.username);
+  Member(this.anniversary, this.avgStars, this.id, this.profileDescr,
+      this.profileImgUrl, this.username);
 
   @TimestampConverter()
   DateTime anniversary;
   double avgStars;
-  String lastHouseholdSelected;
+  @JsonKey(includeFromJson: false)
+  Household? lastHouseholdSelected;
   String id;
   String profileDescr;
   String profileImgUrl;
@@ -119,53 +118,6 @@ class TimestampConverter implements JsonConverter<DateTime, Timestamp> {
 
   @override
   Timestamp toJson(DateTime date) => Timestamp.fromDate(date);
-}
-
-class BaseContext {
-  final User user;
-  final BuildContext context;
-  final bool connectionCheck;
-
-  BaseContext(this.user, this.context, this.connectionCheck);
-}
-
-class ScreenContext extends BaseContext {
-  /// [householdId] : this property can have also user.uid as a householdId in cases
-  /// when we want to fetch user's grocery list.
-  String householdId;
-  ScreenContext(
-      super.user, this.householdId, super.context, super.connectionCheck);
-}
-
-class GroceryContext implements ScreenContext {
-  final TypeOfGroceryList typeOfGroceryList;
-
-  GroceryContext(
-    ScreenContext screenContext,
-    this.typeOfGroceryList,
-  )   : householdId = screenContext.householdId,
-        context = screenContext.context,
-        user = screenContext.user,
-        connectionCheck = screenContext.connectionCheck;
-
-  @override
-  String householdId;
-
-  @override
-  BuildContext context;
-
-  @override
-  User user;
-
-  @override
-  bool connectionCheck;
-}
-
-class ScreenContextMultipleHouseholds extends BaseContext {
-  final List<Household> households;
-
-  ScreenContextMultipleHouseholds(
-      super.user, super.context, super.connectionCheck, this.households);
 }
 
 ///MOVED MODELS

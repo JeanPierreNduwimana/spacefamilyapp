@@ -6,6 +6,7 @@ import 'package:espace_famille/utils/shared_static_values.dart';
 import 'package:espace_famille/widgets/message_display.dart';
 import 'package:flutter/cupertino.dart';
 import '../models/transfer_models.dart';
+import 'package:espace_famille/models/context_models.dart';
 
 class GroceriesService {
   GroceriesService();
@@ -35,7 +36,7 @@ class GroceriesService {
               isUserGrocery: true,
               groceryList: await _getUserGroceryList(
                   household.id, screenManager.connectionCheck),
-              groceryToStream: streamUserGrocery(screenManager.user.uid),
+              groceryToStream: streamUserGrocery(screenManager.member.id),
               typeOfGroceryList: TypeOfGroceryList.userGrocery,
               relatedImgUrl: household.imgUrl));
         } else {
@@ -45,7 +46,7 @@ class GroceriesService {
               groceryList: await _getHouseholdGroceryList(
                   household.id, screenManager.connectionCheck),
               groceryToStream:
-                  streamHouseholdGrocery(screenManager.user.uid, household.id),
+                  streamHouseholdGrocery(screenManager.member.id, household.id),
               typeOfGroceryList: TypeOfGroceryList.housholdGrocery,
               relatedImgUrl: household.imgUrl));
         }
@@ -182,7 +183,7 @@ class GroceriesService {
           getGroceryReference(groceryContext: groceryContext);
       String foodDocId = groceryList.doc().id;
       Food foodToAdd = Food(
-          addedBy: groceryContext.user.uid,
+          addedBy: groceryContext.member.id,
           dateAdded: DateTime.now(),
           description: '',
           imgUrl: savedFood.imgUrl,
@@ -303,12 +304,12 @@ class GroceriesService {
     if (groceryContext.typeOfGroceryList == TypeOfGroceryList.housholdGrocery) {
       return _firestore
           .collection(SharedStaticValues.organisationCollectionName)
-          .doc(groceryContext.householdId)
+          .doc(groceryContext.household.id)
           .collection(isSavedGroceryRef ? 'SavedGroceries' : 'Groceries');
     } else {
       return _firestore
           .collection(SharedStaticValues.membersCollectionName)
-          .doc(groceryContext.user.uid)
+          .doc(groceryContext.member.id)
           .collection(isSavedGroceryRef ? 'SavedGroceries' : 'Groceries');
     }
   }

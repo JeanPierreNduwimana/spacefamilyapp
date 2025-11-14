@@ -4,6 +4,7 @@ import 'package:espace_famille/services/request_handler.dart';
 import 'package:espace_famille/utils/shared_static_values.dart';
 import 'package:flutter/material.dart';
 import 'package:espace_famille/models/transfer_models.dart';
+import 'package:espace_famille/models/context_models.dart';
 
 class PostsService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -59,14 +60,14 @@ class PostsService {
     await RequestHandler.run(() async {
       await _firestore
           .collection(SharedStaticValues.organisationCollectionName)
-          .doc(screenContext.householdId)
+          .doc(screenContext.household.id)
           .collection(SharedStaticValues.postCollectionName)
           .add({
         'content': content,
         'date': Timestamp.now(),
         'likesCount': 0,
         'commentCount': 0,
-        'owner': screenContext.user.uid,
+        'owner': screenContext.member.id,
         'imgUrl': imageUrl ?? '',
       });
     });
@@ -107,15 +108,15 @@ class PostsService {
   }) async {
     final likesCollection = _firestore
         .collection(SharedStaticValues.organisationCollectionName)
-        .doc(screenContext.householdId)
+        .doc(screenContext.household.id)
         .collection('LikesManager');
 
     final likeRef =
-        likesCollection.doc('${contentId}_${screenContext.user.uid}');
+        likesCollection.doc('${contentId}_${screenContext.member.id}');
 
     final contentRef = _firestore
         .collection(SharedStaticValues.organisationCollectionName)
-        .doc(screenContext.householdId)
+        .doc(screenContext.household.id)
         .collection(contentCollection)
         .doc(contentId);
 
@@ -131,7 +132,7 @@ class PostsService {
         } else {
           transaction.set(likeRef, {
             'contentId': contentId,
-            'memberId': screenContext.user.uid,
+            'memberId': screenContext.member.id,
             'relatedPostId': relatedPostId
           });
           transaction.update(contentRef, {
@@ -159,12 +160,12 @@ class PostsService {
       // Ajouter le commentaire
       final commentRef = _firestore
           .collection(SharedStaticValues.organisationCollectionName)
-          .doc(screenContext.householdId)
+          .doc(screenContext.household.id)
           .collection('Comments')
           .doc();
       batch.set(commentRef, {
         'content': content,
-        'owner': screenContext.user.uid,
+        'owner': screenContext.member.id,
         'date': Timestamp.now(),
         'likesCount': 0,
         'replyingTo': postOrCommentId,
@@ -208,9 +209,9 @@ class PostsService {
     return await RequestHandler.runWithResult<bool>(() async {
       final likeref = _firestore
           .collection(SharedStaticValues.organisationCollectionName)
-          .doc(screenContext.householdId)
+          .doc(screenContext.household.id)
           .collection('LikesManager')
-          .doc('${contentId}_${screenContext.user.uid}');
+          .doc('${contentId}_${screenContext.member.id}');
       final like = await likeref.get();
       return like.exists;
     }, defaultValue: false);

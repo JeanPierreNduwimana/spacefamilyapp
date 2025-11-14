@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:espace_famille/generated/l10n.dart';
+import 'package:espace_famille/models/context_models.dart';
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/services/shared_service.dart';
@@ -76,7 +77,7 @@ class PostWidgetDialogs {
                                       await _dialogCreatePostActionButton(
                                           context,
                                           isEditing,
-                                          screenContext.householdId,
+                                          screenContext.household.id,
                                           postToBeEdited,
                                           setState);
                                       setState(() {
@@ -221,7 +222,7 @@ class PostWidgetDialogs {
                               await _dialogCreatePostActionButton(
                                   context,
                                   isEditing,
-                                  screenContext.householdId,
+                                  screenContext.household.id,
                                   postToBeEdited,
                                   setState);
                               setState(() {
@@ -380,7 +381,7 @@ class PostWidgetDialogs {
                                   onSuccess: () => Navigator.pop(context),
                                   relatedPostId: relatedPostId);
                               await PostsService().increaseCommentCount(
-                                  relatedPostId, screenContext.householdId);
+                                  relatedPostId, screenContext.household.id);
                             }
 
                             FormController().clearAllControllers();
