@@ -15,8 +15,6 @@ class SignInScreen extends StatefulWidget {
   State<SignInScreen> createState() => _SignInScreenState();
 }
 
-bool isLoading = false;
-
 class _SignInScreenState extends State<SignInScreen> {
   final _connexionFormKey = GlobalKey<FormState>();
   bool _isPasswordVisible = false;
@@ -167,7 +165,8 @@ class _SignInScreenState extends State<SignInScreen> {
                             children: [
                               MainButton(
                                 buttonText: S.of(context).buttonConnexion,
-                                onPressed: () => buttonConnectionRequest(),
+                                onPressed: () async =>
+                                    await buttonConnectionRequest(),
                               ),
                               const SizedBox(height: 16),
                               MainButton(
@@ -210,7 +209,7 @@ class _SignInScreenState extends State<SignInScreen> {
                               MainButton(
                                 buttonText: S.of(context).buttonCreateAccont,
                                 mainButton: false,
-                                onPressed: () {
+                                onPressed: () async {
                                   FormController().clearAllControllers();
                                   Navigator.pushNamed(context, '/inscription');
                                 },
@@ -260,26 +259,13 @@ class _SignInScreenState extends State<SignInScreen> {
     );
   }
 
-  void buttonConnectionRequest() async {
-    setState(() {
-      isLoading = true;
-    });
+  Future<void> buttonConnectionRequest() async {
     if (_connexionFormKey.currentState!.validate()) {
       LogInRequest logInRequest = LogInRequest(
         FormController.username_controller.text,
         FormController.password_controller.text,
       );
-      try {
-        await SharedService().logIn(logInRequest);
-      } finally {
-        setState(() {
-          isLoading = false;
-        });
-      }
-    } else {
-      setState(() {
-        isLoading = false;
-      });
+      await SharedService().logIn(logInRequest);
     }
   }
 }

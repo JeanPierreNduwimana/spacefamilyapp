@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class MainButton extends StatefulWidget {
-  final VoidCallback? onPressed;
+  final Future<void> Function()? onPressed;
   final String buttonText;
   final Color? foreGroundColor;
   final Color? backGroundColor;
@@ -27,9 +27,9 @@ class MainButton extends StatefulWidget {
   State<MainButton> createState() => _MainButtonState();
 }
 
-class _MainButtonState extends State<MainButton> {
-  bool _loadingStateTrigger = false;
+bool _loadingStateTrigger = false;
 
+class _MainButtonState extends State<MainButton> {
   final Color _primaryColor = Color(0xFF008DA8);
   final Color _secondaryColor = Colors.white;
 
@@ -66,10 +66,8 @@ class _MainButtonState extends State<MainButton> {
             _loadingStateTrigger = true;
           });
 
-          // await Future.delayed(Duration(seconds: 4));
-
           if (widget.onPressed != null) {
-            widget.onPressed!();
+            await widget.onPressed!();
           }
           setState(() {
             _loadingStateTrigger = false;
