@@ -1,5 +1,6 @@
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/services/shared_service.dart';
+import 'package:espace_famille/widgets/buttons.dart';
 import 'package:flutter/material.dart';
 import '../generated/l10n.dart';
 import '../utils/error_handling.dart';
@@ -22,9 +23,7 @@ class _SignInScreenState extends State<SignInScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: buildBody(),
-    );
+    return Scaffold(body: buildBody());
   }
 
   Widget buildBody() {
@@ -37,8 +36,10 @@ class _SignInScreenState extends State<SignInScreen> {
         final double baseHeight = constraints.maxHeight.isFinite
             ? constraints.maxHeight
             : MediaQuery.of(context).size.height;
-        final double cardMinHeight =
-            (baseHeight - (verticalPadding * 2)).clamp(0, double.infinity);
+        final double cardMinHeight = (baseHeight - (verticalPadding * 2)).clamp(
+          0,
+          double.infinity,
+        );
 
         return Container(
           decoration: BoxDecoration(
@@ -46,7 +47,7 @@ class _SignInScreenState extends State<SignInScreen> {
               colors: isDarkMode
                   ? [
                       theme.scaffoldBackgroundColor,
-                      theme.scaffoldBackgroundColor
+                      theme.scaffoldBackgroundColor,
                     ]
                   : [_accentColor.withOpacity(0.08), Colors.white],
               begin: Alignment.topCenter,
@@ -61,8 +62,9 @@ class _SignInScreenState extends State<SignInScreen> {
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: cardMinHeight),
                   child: Card(
-                    color:
-                        isDarkMode ? theme.colorScheme.surface : Colors.white,
+                    color: isDarkMode
+                        ? theme.colorScheme.surface
+                        : Colors.white,
                     elevation: isDarkMode ? 3 : 10,
                     shadowColor: _accentColor.withOpacity(0.25),
                     shape: RoundedRectangleBorder(
@@ -70,7 +72,9 @@ class _SignInScreenState extends State<SignInScreen> {
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 24, vertical: 32),
+                        horizontal: 24,
+                        vertical: 32,
+                      ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -97,7 +101,7 @@ class _SignInScreenState extends State<SignInScreen> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            S.of(context).buttonConnexion,
+                            "Bienvenue! S'implifier votre quotidien\navec SpaceFamilly App",
                             textAlign: TextAlign.center,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: theme.textTheme.bodyMedium?.color
@@ -121,8 +125,8 @@ class _SignInScreenState extends State<SignInScreen> {
                                   ).copyWith(counterText: ''),
                                   validator: (value) =>
                                       ErrorHandling.errorUsernameController(
-                                          FormController
-                                              .username_controller.text),
+                                        FormController.username_controller.text,
+                                      ),
                                 ),
                                 const SizedBox(height: 16),
                                 TextFormField(
@@ -151,8 +155,8 @@ class _SignInScreenState extends State<SignInScreen> {
                                   ),
                                   validator: (value) =>
                                       ErrorHandling.errorEmptyField(
-                                          FormController
-                                              .password_controller.text),
+                                        FormController.password_controller.text,
+                                      ),
                                 ),
                               ],
                             ),
@@ -161,70 +165,20 @@ class _SignInScreenState extends State<SignInScreen> {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              ElevatedButton(
-                                onPressed: () {
-                                  if (!isLoading) {
-                                    buttonConnectionRequest();
-                                  }
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: _accentColor,
-                                  foregroundColor: Colors.white,
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 16),
-                                  textStyle: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                ),
-                                child: isLoading
-                                    ? const SizedBox(
-                                        height: 20,
-                                        width: 20,
-                                        child: CircularProgressIndicator(
-                                          color: Colors.white,
-                                          strokeWidth: 2.5,
-                                        ),
-                                      )
-                                    : Text(S.of(context).buttonConnexion),
+                              MainButton(
+                                buttonText: S.of(context).buttonConnexion,
+                                onPressed: () => buttonConnectionRequest(),
                               ),
                               const SizedBox(height: 16),
-                              OutlinedButton(
-                                onPressed: () async {},
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: _accentColor,
-                                  backgroundColor: isDarkMode
-                                      ? Colors.black87
-                                      : Colors.white,
-                                  side: BorderSide(
-                                    color: _accentColor.withOpacity(0.4),
-                                  ),
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 16),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
+                              MainButton(
+                                buttonText: S.of(context).buttonConnexionWith,
+                                icon: Image.asset(
+                                  'assets/images/google_image_logo.png',
                                 ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Flexible(
-                                      child: Text(
-                                        S.of(context).buttonConnexionWith,
-                                        textAlign: TextAlign.center,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    SizedBox(
-                                      height: 20,
-                                      child: Image.asset(
-                                        'assets/images/google_image_logo.png',
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                bordered: true,
+                                iconAlignment: IconAlignment.end,
+                                mainButton: false,
+                                elevation: 0,
                               ),
                               const SizedBox(height: 24),
                               Row(
@@ -253,25 +207,13 @@ class _SignInScreenState extends State<SignInScreen> {
                                 ],
                               ),
                               const SizedBox(height: 16),
-                              TextButton(
-                                onPressed: () async {
+                              MainButton(
+                                buttonText: S.of(context).buttonCreateAccont,
+                                mainButton: false,
+                                onPressed: () {
                                   FormController().clearAllControllers();
                                   Navigator.pushNamed(context, '/inscription');
                                 },
-                                style: TextButton.styleFrom(
-                                  foregroundColor: _accentColor,
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 12),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
-                                child: Text(
-                                  S.of(context).buttonCreateAccont,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
                               ),
                             ],
                           ),
@@ -324,8 +266,9 @@ class _SignInScreenState extends State<SignInScreen> {
     });
     if (_connexionFormKey.currentState!.validate()) {
       LogInRequest logInRequest = LogInRequest(
-          FormController.username_controller.text,
-          FormController.password_controller.text);
+        FormController.username_controller.text,
+        FormController.password_controller.text,
+      );
       try {
         await SharedService().logIn(logInRequest);
       } finally {
