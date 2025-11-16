@@ -19,12 +19,13 @@ class PostCard extends StatefulWidget {
   final Post post;
   final ScreenContext screenContext;
   final VoidCallback? onPostDeleted;
-  const PostCard(
-      {super.key,
-      required this.isDarkMode,
-      required this.post,
-      this.onPostDeleted,
-      required this.screenContext});
+  const PostCard({
+    super.key,
+    required this.isDarkMode,
+    required this.post,
+    this.onPostDeleted,
+    required this.screenContext,
+  });
 
   @override
   State<PostCard> createState() => _PostCardState();
@@ -37,7 +38,9 @@ class _PostCardState extends State<PostCard> {
 
   Future<void> _initPostCard() async {
     bool result = await PostsService().isContentLikedByUser(
-        screenContext: widget.screenContext, contentId: widget.post.id);
+      screenContext: widget.screenContext,
+      contentId: widget.post.id,
+    );
     final member = await MemberService().getMember(widget.post.owner);
 
     if (!mounted) return;
@@ -73,7 +76,7 @@ class _PostCardState extends State<PostCard> {
             spreadRadius: 2,
             blurRadius: 3,
             offset: const Offset(2, 2),
-          )
+          ),
         ],
       ),
       child: Column(
@@ -114,11 +117,12 @@ class _PostCardState extends State<PostCard> {
                     GestureDetector(
                       onTap: () => PostWidgetDialogs(widget.screenContext)
                           .dialogCreateOrEditPost(
-                              context,
-                              widget.post,
-                              widget.post.imgUrl != ''
-                                  ? Image.network(widget.post.imgUrl)
-                                  : null),
+                            context,
+                            widget.post,
+                            widget.post.imgUrl != ''
+                                ? Image.network(widget.post.imgUrl)
+                                : null,
+                          ),
                       child: const Icon(Icons.edit, color: Colors.orangeAccent),
                     ),
                     const SizedBox(width: 12),
@@ -126,17 +130,22 @@ class _PostCardState extends State<PostCard> {
                       onTap: () async {
                         final bool? result =
                             await MessageDisplay.showYesOrNoDialog(
-                          context,
-                          S.of(context).messageDeletePost,
-                        );
+                              context,
+                              S.of(context).messageDeletePost,
+                            );
                         if (result == true) {
-                          await PostsService().deletePost(context, widget.post,
-                              widget.screenContext.household.id);
+                          await PostsService().deletePost(
+                            context,
+                            widget.post,
+                            widget.screenContext.household.id,
+                          );
                           widget.onPostDeleted?.call();
                         }
                       },
-                      child: const Icon(Icons.delete_outlined,
-                          color: Colors.redAccent),
+                      child: const Icon(
+                        Icons.delete_outlined,
+                        color: Colors.redAccent,
+                      ),
                     ),
                   ],
                 ),
@@ -149,9 +158,10 @@ class _PostCardState extends State<PostCard> {
               Expanded(child: Text(widget.post.content)),
               if (widget.post.imgUrl != '')
                 ClickableImageDisplay(
-                    imageUrl: widget.post.imgUrl,
-                    size: 60,
-                    connectionState: widget.screenContext.connectionCheck),
+                  imageUrl: widget.post.imgUrl,
+                  size: 60,
+                  connectionState: widget.screenContext.connectionCheck,
+                ),
             ],
           ),
           Column(
@@ -174,35 +184,47 @@ class _PostCardState extends State<PostCard> {
                         _likeManagerIsLoading = true;
                       });
                       bool isliked = await PostsService().toggleLikeManager(
-                          contentId: widget.post.id,
-                          relatedPostId: widget.post.id,
-                          contentCollection:
-                              SharedStaticValues.postCollectionName,
-                          screenContext: widget.screenContext);
+                        contentId: widget.post.id,
+                        relatedPostId: widget.post.id,
+                        contentCollection: SharedStaticValues.colPosts,
+                        screenContext: widget.screenContext,
+                      );
                       setState(() {
                         _postLikedByUser = isliked;
                         _likeManagerIsLoading = false;
                       });
                     },
                   ),
-                  Text(widget.post.likesCount.toString(),
-                      style: TextStyle(
-                          color: Colors.deepOrange[400], fontSize: 16)),
+                  Text(
+                    widget.post.likesCount.toString(),
+                    style: TextStyle(
+                      color: Colors.deepOrange[400],
+                      fontSize: 16,
+                    ),
+                  ),
                   const SizedBox(width: 24),
                   IconButton(
-                      icon: Icon(Icons.comment,
-                          color: Colors.cyan[600], size: 20),
-                      onPressed: () => PostWidgetDialogs(widget.screenContext)
-                          .dialogReplyComment(
-                              context: context,
-                              contentDate: Helpers()
-                                  .displayTimeDuration(widget.post.date),
-                              contentDescr: widget.post.content,
-                              memberName: _postOwnerName,
-                              postOrCommentId: widget.post.id,
-                              relatedPostId: widget.post.id)),
-                  Text(widget.post.commentCount.toString(),
-                      style: TextStyle(color: Colors.cyan[600], fontSize: 16)),
+                    icon: Icon(
+                      Icons.comment,
+                      color: Colors.cyan[600],
+                      size: 20,
+                    ),
+                    onPressed: () => PostWidgetDialogs(widget.screenContext)
+                        .dialogReplyComment(
+                          context: context,
+                          contentDate: Helpers().displayTimeDuration(
+                            widget.post.date,
+                          ),
+                          contentDescr: widget.post.content,
+                          memberName: _postOwnerName,
+                          postOrCommentId: widget.post.id,
+                          relatedPostId: widget.post.id,
+                        ),
+                  ),
+                  Text(
+                    widget.post.commentCount.toString(),
+                    style: TextStyle(color: Colors.cyan[600], fontSize: 16),
+                  ),
                   const Spacer(),
                   Text(
                     Helpers().displayTimeDuration(widget.post.date),

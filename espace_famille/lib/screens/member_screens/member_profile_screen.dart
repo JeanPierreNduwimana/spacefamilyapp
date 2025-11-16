@@ -82,10 +82,15 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
   }
 
   Widget _buildProfileContent(
-      BuildContext context, Member member, bool isDarkMode) {
-    final birthdayText = DateFormat('d MMMM yyyy', Intl.getCurrentLocale())
-        .format(member.anniversary);
-    final bool isBirthday = _isBirthdayToday(member.anniversary);
+    BuildContext context,
+    Member member,
+    bool isDarkMode,
+  ) {
+    final birthdayText = DateFormat(
+      'd MMMM yyyy',
+      Intl.getCurrentLocale(),
+    ).format(member.birthday);
+    final bool isBirthday = _isBirthdayToday(member.birthday);
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -108,7 +113,10 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
   }
 
   Widget _buildHeaderCard(
-      BuildContext context, Member member, String birthdayText) {
+    BuildContext context,
+    Member member,
+    String birthdayText,
+  ) {
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -126,7 +134,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                 color: Colors.cyan.withOpacity(0.25),
                 blurRadius: 24,
                 offset: const Offset(0, 12),
-              )
+              ),
             ],
           ),
           child: Column(
@@ -148,7 +156,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                       color: Colors.cyan.withOpacity(0.25),
                       blurRadius: 16,
                       offset: const Offset(0, 6),
-                    )
+                    ),
                   ],
                 ),
                 child: ClipOval(
@@ -163,10 +171,11 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
               Text(
                 member.username,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ) ??
+                style:
+                    Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ) ??
                     const TextStyle(
                       color: Colors.white,
                       fontSize: 24,
@@ -175,8 +184,10 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
               ),
               const SizedBox(height: 12),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.2),
                   borderRadius: BorderRadius.circular(24),
@@ -249,7 +260,10 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
   }
 
   Widget _buildDescriptionCard(
-      BuildContext context, Member member, bool isDarkMode) {
+    BuildContext context,
+    Member member,
+    bool isDarkMode,
+  ) {
     final cardColor = isDarkMode ? Colors.grey.shade900 : Colors.white;
     final description = member.profileDescr.trim().isEmpty
         ? 'Ajoute une petite description pour que ta famille apprenne à mieux te connaître.'
@@ -274,25 +288,29 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
         children: [
           Row(
             children: [
-              Icon(Icons.menu_book_rounded,
-                  color: Colors.cyan.shade400, size: 24),
+              Icon(
+                Icons.menu_book_rounded,
+                color: Colors.cyan.shade400,
+                size: 24,
+              ),
               const SizedBox(width: 12),
               Text(
                 'À propos de moi',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: isDarkMode ? Colors.cyan.shade200 : Colors.cyan,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  color: isDarkMode ? Colors.cyan.shade200 : Colors.cyan,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 14),
           Text(
             description,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: isDarkMode ? Colors.grey[100] : Colors.grey[800],
-                      height: 1.5,
-                    ) ??
+            style:
+                Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: isDarkMode ? Colors.grey[100] : Colors.grey[800],
+                  height: 1.5,
+                ) ??
                 TextStyle(
                   color: isDarkMode ? Colors.grey[100] : Colors.grey[800],
                   fontSize: 14,
@@ -311,9 +329,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
           child: _buildMiniInfoCard(
             icon: Icons.star_rounded,
             title: 'Étoiles reçues',
-            value: member.avgStars.isNaN
-                ? '0'
-                : member.avgStars.toStringAsFixed(1),
+            value: '5',
             isDarkMode: isDarkMode,
           ),
         ),
@@ -388,10 +404,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
       _buildFunChip(Icons.emoji_emotions, 'Bonne humeur garantie'),
     ];
 
-    if (member.avgStars >= 4) {
-      chips.add(_buildFunChip(Icons.workspace_premium,
-          'Superstar ${member.avgStars.toStringAsFixed(1)}★'));
-    }
+    chips.add(_buildFunChip(Icons.workspace_premium, 'Superstar 5★'));
 
     if (member.profileDescr.trim().length > 50) {
       chips.add(_buildFunChip(Icons.chat_bubble, 'Grand raconteur'));
@@ -416,14 +429,18 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
         children: [
           Row(
             children: [
-              Icon(Icons.auto_awesome_mosaic,
-                  color: Colors.cyan.shade400, size: 24),
+              Icon(
+                Icons.auto_awesome_mosaic,
+                color: Colors.cyan.shade400,
+                size: 24,
+              ),
               const SizedBox(width: 12),
               Text(
                 'Petits clins d’œil',
                 style: TextStyle(
-                  color:
-                      isDarkMode ? Colors.cyan.shade200 : Colors.cyan.shade700,
+                  color: isDarkMode
+                      ? Colors.cyan.shade200
+                      : Colors.cyan.shade700,
                   fontWeight: FontWeight.w700,
                   fontSize: 16,
                 ),
@@ -431,11 +448,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
             ],
           ),
           const SizedBox(height: 16),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: chips,
-          ),
+          Wrap(spacing: 12, runSpacing: 12, children: chips),
         ],
       ),
     );

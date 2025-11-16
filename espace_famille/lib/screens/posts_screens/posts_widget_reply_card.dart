@@ -1,6 +1,7 @@
 import 'package:espace_famille/services/member_service.dart';
 import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/utils/helpers.dart';
+import 'package:espace_famille/utils/shared_static_values.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
 import '../../models/transfer_models.dart';
@@ -10,11 +11,12 @@ class BuildReply extends StatefulWidget {
   final Comment reply;
   final ScreenContext screenContext;
   final String relatedPostId;
-  const BuildReply(
-      {super.key,
-      required this.reply,
-      required this.relatedPostId,
-      required this.screenContext});
+  const BuildReply({
+    super.key,
+    required this.reply,
+    required this.relatedPostId,
+    required this.screenContext,
+  });
 
   @override
   State<BuildReply> createState() => _BuildReplyState();
@@ -27,7 +29,9 @@ class _BuildReplyState extends State<BuildReply> {
 
   Future<void> _initReplyComment() async {
     bool result = await PostsService().isContentLikedByUser(
-        screenContext: widget.screenContext, contentId: widget.reply.id);
+      screenContext: widget.screenContext,
+      contentId: widget.reply.id,
+    );
     final member = await MemberService().getMember(widget.reply.owner);
     if (member != null) {
       _ownerName = member.username;
@@ -72,10 +76,11 @@ class _BuildReplyState extends State<BuildReply> {
                     _likeManagerIsLoading = true;
                   });
                   bool isliked = await PostsService().toggleLikeManager(
-                      screenContext: widget.screenContext,
-                      contentId: widget.reply.id,
-                      relatedPostId: widget.relatedPostId,
-                      contentCollection: 'Comments');
+                    screenContext: widget.screenContext,
+                    contentId: widget.reply.id,
+                    relatedPostId: widget.relatedPostId,
+                    contentCollection: SharedStaticValues.colComments,
+                  );
                   setState(() {
                     _replyLikedByUser = isliked;
                     _likeManagerIsLoading = false;

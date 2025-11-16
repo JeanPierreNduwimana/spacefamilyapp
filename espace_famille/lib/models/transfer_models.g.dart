@@ -32,8 +32,7 @@ Map<String, dynamic> _$LogInRequestToJson(LogInRequest instance) =>
     };
 
 Member _$MemberFromJson(Map<String, dynamic> json) => Member(
-  const TimestampConverter().fromJson(json['anniversary'] as Timestamp),
-  (json['avgStars'] as num).toDouble(),
+  const TimestampConverter().fromJson(json['birthday'] as Timestamp),
   json['id'] as String,
   json['profileDescr'] as String,
   json['profileImgUrl'] as String,
@@ -41,8 +40,7 @@ Member _$MemberFromJson(Map<String, dynamic> json) => Member(
 );
 
 Map<String, dynamic> _$MemberToJson(Member instance) => <String, dynamic>{
-  'anniversary': const TimestampConverter().toJson(instance.anniversary),
-  'avgStars': instance.avgStars,
+  'birthday': const TimestampConverter().toJson(instance.birthday),
   'id': instance.id,
   'profileDescr': instance.profileDescr,
   'profileImgUrl': instance.profileImgUrl,

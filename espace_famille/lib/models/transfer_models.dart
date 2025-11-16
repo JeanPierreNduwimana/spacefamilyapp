@@ -8,7 +8,11 @@ part 'transfer_models.g.dart';
 @JsonSerializable()
 class SignUpRequest {
   SignUpRequest(
-      this.username, this.birthday, this.password, this.confirmPassword);
+    this.username,
+    this.birthday,
+    this.password,
+    this.confirmPassword,
+  );
 
   String username;
   String birthday;
@@ -34,12 +38,16 @@ class LogInRequest {
 
 @JsonSerializable()
 class Member {
-  Member(this.anniversary, this.avgStars, this.id, this.profileDescr,
-      this.profileImgUrl, this.username);
+  Member(
+    this.birthday,
+    this.id,
+    this.profileDescr,
+    this.profileImgUrl,
+    this.username,
+  );
 
   @TimestampConverter()
-  DateTime anniversary;
-  double avgStars;
+  DateTime birthday;
   @JsonKey(includeFromJson: false)
   Household? lastHouseholdSelected;
   String id;
@@ -84,7 +92,7 @@ class Food extends FoodModel {
     required this.quantity,
   });
 
-// Use JsonSerializable for automatic JSON serialization
+  // Use JsonSerializable for automatic JSON serialization
   factory Food.fromJson(Map<String, dynamic> json) => _$FoodFromJson(json);
   Map<String, dynamic> toJson() => _$FoodToJson(this);
 }
@@ -134,8 +142,15 @@ class Post {
   String imgUrl;
   int commentCount;
 
-  Post(this.id, this.owner, this.content, this.date, this.likesCount,
-      this.imgUrl, this.commentCount);
+  Post(
+    this.id,
+    this.owner,
+    this.content,
+    this.date,
+    this.likesCount,
+    this.imgUrl,
+    this.commentCount,
+  );
 
   // Ajouter pour la sérialisation si nécessaire
   factory Post.fromJson(Map<String, dynamic> json) => _$PostFromJson(json);
@@ -158,8 +173,14 @@ class Comment {
   @JsonKey(includeFromJson: false)
   List<Comment> replies = [];
 
-  Comment(this.id, this.replyingTo, this.owner, this.content, this.date,
-      this.likesCount);
+  Comment(
+    this.id,
+    this.replyingTo,
+    this.owner,
+    this.content,
+    this.date,
+    this.likesCount,
+  );
 
   factory Comment.fromJson(Map<String, dynamic> json) =>
       _$CommentFromJson(json);
@@ -187,14 +208,15 @@ class GroceryListByType {
   final bool isUserGrocery;
   final Stream<List<Food>> groceryToStream;
   final TypeOfGroceryList typeOfGroceryList;
-  GroceryListByType(
-      {required this.householdOrUserId,
-      required this.groceryTitleName,
-      required this.relatedImgUrl,
-      required this.groceryList,
-      this.isUserGrocery = false,
-      required this.groceryToStream,
-      required this.typeOfGroceryList});
+  GroceryListByType({
+    required this.householdOrUserId,
+    required this.groceryTitleName,
+    required this.relatedImgUrl,
+    required this.groceryList,
+    this.isUserGrocery = false,
+    required this.groceryToStream,
+    required this.typeOfGroceryList,
+  });
 }
 
 class Profile {

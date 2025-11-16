@@ -12,7 +12,7 @@ class MemberService {
 
     return await RequestHandler.runWithResult<Member?>(() async {
       final doc = await _firestore
-          .collection(SharedStaticValues.membersCollectionName)
+          .collection(SharedStaticValues.colMembers)
           .doc(userId)
           .get();
 
