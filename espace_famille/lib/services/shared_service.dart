@@ -4,7 +4,7 @@ import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/services/request_handler.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
 import 'package:espace_famille/utils/navigation_service.dart';
-import 'package:espace_famille/utils/shared_static_values.dart';
+import 'package:espace_famille/utils/firebase_collections.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
@@ -13,7 +13,9 @@ import '../screens/home_page_screen.dart';
 
 class SharedService {
   final FirebaseAuth auth = FirebaseAuth.instance;
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  late final FirebaseCollections _col = FirebaseCollections(_firestore);
   SharedService();
 
   /// Authentification par inscription
@@ -25,27 +27,33 @@ class SharedService {
       // Requête d'authentification
       final userCredential = await FirebaseAuth.instance
           .createUserWithEmailAndPassword(
-              email: email, password: signUpRequest.password);
+            email: email,
+            password: signUpRequest.password,
+          );
 
       if (userCredential.user != null) {
         // Instantiation d'un membre relié à l'utilisateur
-        String memberId = userCredential.user!.uid;
-        return Member(DateFormat('d/M/yyyy').parse(signUpRequest.birthday), 5,
-            memberId, '', '', signUpRequest.username);
+        return Member(
+          birthday: DateFormat('d/M/yyyy').parse(signUpRequest.birthday),
+          id: userCredential.user!.uid,
+          username: signUpRequest.username,
+        );
       }
       return null;
     }, defaultValue: null);
 
     if (member != null) {
       final success = await RequestHandler.runWithResult<bool>(() async {
-        await _db.collection('Members').doc(member.id).set(member.toJson());
+        await _col.getMemberRef().doc(member.id).set(member.toJson());
         return true; // succès
       }, defaultValue: false);
 
       // 4. Login seulement si l’ajout DB a marché
       if (success) {
-        final logInRequest =
-            LogInRequest(signUpRequest.username, signUpRequest.password);
+        final logInRequest = LogInRequest(
+          signUpRequest.username,
+          signUpRequest.password,
+        );
         await logIn(logInRequest);
       }
     }
@@ -66,8 +74,10 @@ class SharedService {
 
     if (result != null) {
       FormController().clearAllControllers();
-      NavigationService.navigateTo(HomePageScreen(),
-          navType: NavType.pushRemoveUntil);
+      NavigationService.navigateTo(
+        HomePageScreen(),
+        navType: NavType.pushRemoveUntil,
+      );
     }
   }
 
@@ -78,31 +88,14 @@ class SharedService {
     });
   }
 
-  Future<List<Household>> getUserhouseholds(
-      {required String userId, bool includeUser = false}) async {
+  Future<List<Household>> getUserhouseholds({required String userId}) async {
     return await RequestHandler.runWithResult<List<Household>>(() async {
       List<Household> houseHolds = [];
 
-      if (includeUser) {
-        final userDoc = await FirebaseFirestore.instance
-            .collection('Members')
-            .doc(userId)
-            .get();
-
-        if (userDoc.data() != null) {
-          Member member =
-              Member.fromJson({...userDoc.data()!, 'id': userDoc.id});
-          houseHolds.add(
-              Household(member.id, member.username, '', member.profileImgUrl));
-        } else {
-          return houseHolds;
-        }
-      }
-
-      final querySnapshot = await FirebaseFirestore.instance
-          .collection('Members')
+      final querySnapshot = await _col
+          .getMemberRef()
           .doc(userId)
-          .collection('Households')
+          .collection(FirebaseCollections.colHouseholds)
           .get();
 
       if (querySnapshot.docs.isEmpty) {
@@ -111,14 +104,15 @@ class SharedService {
 
       for (final querysnap in querySnapshot.docs) {
         final houseHoldSnap = await FirebaseFirestore.instance
-            .collection(SharedStaticValues.organisationCollectionName)
+            .collection(FirebaseCollections.colHouseholds)
             .doc(querysnap.id)
             .get();
         final householdData = houseHoldSnap.data();
 
         if (householdData != null) {
           houseHolds.add(
-              Household.fromJson({...householdData, 'id': houseHoldSnap.id}));
+            Household.fromJson({...householdData, 'id': houseHoldSnap.id}),
+          );
         }
       }
 
@@ -126,10 +120,7 @@ class SharedService {
     }, defaultValue: []);
   }
 
-  Future<String?> uploadImage(
-    String path,
-    File imageFile,
-  ) async {
+  Future<String?> uploadImage(String path, File imageFile) async {
     // Crée un chemin unique (par exemple avec timestamp)
     final fileName = DateTime.now().millisecondsSinceEpoch.toString();
     final ref = FirebaseStorage.instance.ref().child('$path/$fileName.jpg');

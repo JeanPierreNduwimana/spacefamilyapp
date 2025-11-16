@@ -4,7 +4,7 @@ import 'package:espace_famille/screens/posts_screens/posts_widget_reply_card.dar
 import 'package:espace_famille/services/member_service.dart';
 import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/utils/helpers.dart';
-import 'package:espace_famille/utils/shared_static_values.dart';
+import 'package:espace_famille/utils/firebase_collections.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
 import 'package:espace_famille/models/context_models.dart';
@@ -31,7 +31,9 @@ class _BuildCommentState extends State<BuildComment> {
 
   Future<void> _initCommentCard() async {
     bool result = await PostsService().isContentLikedByUser(
-        screenContext: widget.screenContext, contentId: widget.comment.id);
+      screenContext: widget.screenContext,
+      contentId: widget.comment.id,
+    );
     final member = await MemberService().getMember(widget.comment.owner);
     if (member != null) {
       _commentOwnerName = member.username;
@@ -78,11 +80,11 @@ class _BuildCommentState extends State<BuildComment> {
                         _likeManagerIsLoading = true;
                       });
                       bool isliked = await PostsService().toggleLikeManager(
-                          screenContext: widget.screenContext,
-                          contentId: widget.comment.id,
-                          relatedPostId: widget.relatedPostId,
-                          contentCollection:
-                              SharedStaticValues.commentsCollectionName);
+                        screenContext: widget.screenContext,
+                        contentId: widget.comment.id,
+                        relatedPostId: widget.relatedPostId,
+                        contentCollection: FirebaseCollections.colComments,
+                      );
                       setState(() {
                         _commentLikedByUser = isliked;
                         _likeManagerIsLoading = false;
@@ -97,9 +99,10 @@ class _BuildCommentState extends State<BuildComment> {
                           ? 'Cacher'
                           : '${widget.comment.replyCount} réponses',
                       style: TextStyle(
-                          color: widget.comment.showReplies
-                              ? Colors.grey
-                              : Colors.cyan),
+                        color: widget.comment.showReplies
+                            ? Colors.grey
+                            : Colors.cyan,
+                      ),
                     ),
                     onPressed: () {
                       setState(() {
@@ -119,11 +122,13 @@ class _BuildCommentState extends State<BuildComment> {
             padding: const EdgeInsets.only(left: 16.0),
             child: Column(
               children: widget.comment.replies
-                  .map((reply) => BuildReply(
-                        reply: reply,
-                        relatedPostId: widget.relatedPostId,
-                        screenContext: widget.screenContext,
-                      ))
+                  .map(
+                    (reply) => BuildReply(
+                      reply: reply,
+                      relatedPostId: widget.relatedPostId,
+                      screenContext: widget.screenContext,
+                    ),
+                  )
                   .toList(),
             ),
           ),
@@ -133,18 +138,16 @@ class _BuildCommentState extends State<BuildComment> {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               TextButton(
-                child: Text(
-                  'Répondre',
-                  style: TextStyle(color: Colors.cyan),
-                ),
-                onPressed: () => PostWidgetDialogs(widget.screenContext)
-                    .dialogReplyComment(
-                        postOrCommentId: widget.comment.id,
-                        memberName: _commentOwnerName,
-                        contentDescr: widget.comment.content,
-                        contentDate: Helpers().formatDate(widget.comment.date),
-                        context: context,
-                        relatedPostId: widget.relatedPostId),
+                child: Text('Répondre', style: TextStyle(color: Colors.cyan)),
+                onPressed: () =>
+                    PostWidgetDialogs(widget.screenContext).dialogReplyComment(
+                      postOrCommentId: widget.comment.id,
+                      memberName: _commentOwnerName,
+                      contentDescr: widget.comment.content,
+                      contentDate: Helpers().formatDate(widget.comment.date),
+                      context: context,
+                      relatedPostId: widget.relatedPostId,
+                    ),
               ),
             ],
           ),

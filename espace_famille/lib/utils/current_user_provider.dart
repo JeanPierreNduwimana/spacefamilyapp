@@ -15,11 +15,7 @@ class CurrentUserProvider with ChangeNotifier {
   Member? _member;
   Member? get member => _member;
   List<Household> _households = [];
-  Household? get household => _getHousehold();
-  List<Household> _householdsUserIncluded = [];
-  List<Household> get getAllHouseHoldsUserIncluded => _householdsUserIncluded;
   List<Household> get getAllHouseHolds => _households;
-  Household? _lastSelectedhousehold;
   bool _initialWaiting = true;
   bool get initialWaiting => _initialWaiting;
 
@@ -32,7 +28,6 @@ class CurrentUserProvider with ChangeNotifier {
     _authSub = FirebaseAuth.instance.authStateChanges().listen((user) {
       if (user == null) {
         _member = null;
-        _householdsUserIncluded = [];
         _households = [];
         notifyListeners();
       } else {
@@ -59,21 +54,10 @@ class CurrentUserProvider with ChangeNotifier {
   Future<void> setCurrentUser(User user) async {
     _member = await MemberService().getMember(user.uid);
     _households = await SharedService().getUserhouseholds(userId: user.uid);
-    // [_householdsUserIncluded] is a property used to display household groceries
-    // at the sametime as user's household.
-    _householdsUserIncluded = await SharedService()
-        .getUserhouseholds(userId: user.uid, includeUser: true);
     notifyListeners();
   }
 
   Future<void> clear() async {
     await FirebaseAuth.instance.signOut();
-  }
-
-  Household? _getHousehold() {
-    if (_households.isEmpty) {
-      return null;
-    }
-    return _households.first;
   }
 }

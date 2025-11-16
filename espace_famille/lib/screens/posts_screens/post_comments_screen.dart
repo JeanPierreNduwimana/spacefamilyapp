@@ -17,8 +17,11 @@ bool isloading = false;
 class PostCommentsScreen extends StatefulWidget {
   final String postId;
   final ScreenContext screenContext;
-  const PostCommentsScreen(
-      {super.key, required this.postId, required this.screenContext});
+  const PostCommentsScreen({
+    super.key,
+    required this.postId,
+    required this.screenContext,
+  });
 
   @override
   State<PostCommentsScreen> createState() => _PostCommentsScreenState();
@@ -49,14 +52,18 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
 
   Widget buildBody() {
     return StreamBuilder<Post>(
-      stream: PostsService()
-          .streamSinglePost(widget.screenContext.household.id, widget.postId),
+      stream: PostsService().streamSinglePost(
+        widget.screenContext.households.id,
+        widget.postId,
+      ),
       builder: (context, snapshot) {
         final streamedPost = snapshot.data;
         if (snapshot.hasError || streamedPost == null) {
-          return _message('Chargement... \n \n'
-              'Si le chargement persiste, il se pourrait que ce post soit supprimer \n'
-              ' Si ce n\'est pas le cas, veuillez revenir en arrière et recharger le post.');
+          return _message(
+            'Chargement... \n \n'
+            'Si le chargement persiste, il se pourrait que ce post soit supprimer \n'
+            ' Si ce n\'est pas le cas, veuillez revenir en arrière et recharger le post.',
+          );
         }
         return _buildPostCommentScreen(streamedPost);
       },
@@ -75,39 +82,48 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
             if (Navigator.canPop(context)) {
               Navigator.pop(context);
             } else {
-              NavigationService.navigateTo(PostsScreen(),
-                  navType: NavType.pushReplacement);
+              NavigationService.navigateTo(
+                PostsScreen(),
+                navType: NavType.pushReplacement,
+              );
             }
           },
           screenContext: widget.screenContext,
         ),
         Expanded(
-            child: StreamBuilder<List<Comment>>(
-          stream: PostsService()
-              .streamComments(widget.screenContext.household.id, widget.postId),
-          builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return _message('Chargement des commentaires... \n \n'
-                  'Si le chargement persiste, veuillez revenir en arrière et recharger le post.');
-            }
-            final streamedComments = snapshot.data ?? [];
+          child: StreamBuilder<List<Comment>>(
+            stream: PostsService().streamComments(
+              widget.screenContext.households.id,
+              widget.postId,
+            ),
+            builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                return _message(
+                  'Chargement des commentaires... \n \n'
+                  'Si le chargement persiste, veuillez revenir en arrière et recharger le post.',
+                );
+              }
+              final streamedComments = snapshot.data ?? [];
 
-            _commentsListToShow = streamedComments
-                .where((c) => c.replyingTo == widget.postId)
-                .toList()
-              ..sort((a, b) => a.date.compareTo(b.date));
+              _commentsListToShow =
+                  streamedComments
+                      .where((c) => c.replyingTo == widget.postId)
+                      .toList()
+                    ..sort((a, b) => a.date.compareTo(b.date));
 
-            for (Comment comment in _commentsListToShow) {
-              comment.replies = streamedComments
-                  .where((c) => c.replyingTo == comment.id)
-                  .toList()
-                ..sort((a, b) => a.date.compareTo(b.date));
-              comment.replyCount = comment.replies.length;
-            }
+              for (Comment comment in _commentsListToShow) {
+                comment.replies =
+                    streamedComments
+                        .where((c) => c.replyingTo == comment.id)
+                        .toList()
+                      ..sort((a, b) => a.date.compareTo(b.date));
+                comment.replyCount = comment.replies.length;
+              }
 
-            return _buildCommentsList(isDarkMode);
-          },
-        ))
+              return _buildCommentsList(isDarkMode);
+            },
+          ),
+        ),
       ],
     );
   }
@@ -125,7 +141,7 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
             spreadRadius: 2,
             blurRadius: 3,
             offset: const Offset(2, 2),
-          )
+          ),
         ],
       ),
       child: Column(
@@ -164,7 +180,8 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return Center(
-              child: WidgetService().loadingCircle(color: Colors.cyan));
+            child: WidgetService().loadingCircle(color: Colors.cyan),
+          );
         }
         return Center(
           child: Column(

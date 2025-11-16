@@ -7,46 +7,44 @@ class BaseContext {
   final BuildContext context;
   final bool connectionCheck;
 
-  BaseContext(
-      {required this.member,
-      required this.context,
-      required this.connectionCheck});
+  BaseContext({
+    required this.member,
+    required this.context,
+    required this.connectionCheck,
+  });
 }
 
 class ScreenContext extends BaseContext {
-  /// [household] : this property can have also user.uid as a householdId in cases
+  /// [households] : this property can have also user.uid as a householdId in cases
   /// Example: when we want to fetch user's grocery list.
-  Household household;
-  ScreenContext(
-      {required super.member,
-      required this.household,
-      required super.context,
-      required super.connectionCheck});
+  List<Household> households;
+  ScreenContext({
+    required super.member,
+    required this.households,
+    required super.context,
+    required super.connectionCheck,
+  });
 
   static ScreenContext getFrom(ScreenContextMultipleHouseholds screen) {
-    screen.currentHousehold ??= screen.households.first;
-
     return ScreenContext(
-        member: screen.member,
-        household: screen.currentHousehold!,
-        context: screen.context,
-        connectionCheck: screen.connectionCheck);
+      member: screen.member,
+      households: screen.households,
+      context: screen.context,
+      connectionCheck: screen.connectionCheck,
+    );
   }
 }
 
-class GroceryContext implements ScreenContext {
+class GroceryContextMultipleHouseholds implements ScreenContext {
   final TypeOfGroceryList typeOfGroceryList;
 
-  GroceryContext(
+  GroceryContextMultipleHouseholds(
     ScreenContext screenContext,
     this.typeOfGroceryList,
-  )   : household = screenContext.household,
-        context = screenContext.context,
-        member = screenContext.member,
-        connectionCheck = screenContext.connectionCheck;
-
-  @override
-  Household household;
+  ) : households = screenContext.households,
+      context = screenContext.context,
+      member = screenContext.member,
+      connectionCheck = screenContext.connectionCheck;
 
   @override
   BuildContext context;
@@ -56,16 +54,46 @@ class GroceryContext implements ScreenContext {
 
   @override
   bool connectionCheck;
+
+  @override
+  List<Household> households;
+}
+
+class GroceryContextSingleHouseholds {
+  final BuildContext context;
+  final Member member;
+  final bool connectionCheck;
+  Household? household;
+
+  GroceryContextSingleHouseholds({
+    required this.context,
+    required this.member,
+    required this.connectionCheck,
+    this.household,
+  });
+
+  static GroceryContextSingleHouseholds getFrom({
+    required GroceryContextMultipleHouseholds gc,
+    Household? household,
+  }) {
+    return GroceryContextSingleHouseholds(
+      context: gc.context,
+      member: gc.member,
+      connectionCheck: gc.connectionCheck,
+      household: household,
+    );
+  }
 }
 
 class ScreenContextMultipleHouseholds extends BaseContext {
   final List<Household> households;
   Household? currentHousehold;
 
-  ScreenContextMultipleHouseholds(
-      {required super.member,
-      required super.context,
-      required super.connectionCheck,
-      required this.households,
-      this.currentHousehold});
+  ScreenContextMultipleHouseholds({
+    required super.member,
+    required super.context,
+    required super.connectionCheck,
+    required this.households,
+    this.currentHousehold,
+  });
 }

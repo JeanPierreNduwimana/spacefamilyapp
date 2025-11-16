@@ -1,4 +1,5 @@
 import 'package:espace_famille/generated/l10n.dart';
+import 'package:espace_famille/models/food_transfer.dart';
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/screens/grocery_screens/grocery_list_screen.dart';
 import 'package:espace_famille/screens/screen_manager.dart';
@@ -6,7 +7,6 @@ import 'package:espace_famille/services/groceries_service.dart';
 import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/utils/helpers.dart';
 import 'package:espace_famille/widgets/image_display.dart';
-import 'package:espace_famille/widgets/message_display.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
 import 'package:espace_famille/models/context_models.dart';
@@ -26,10 +26,13 @@ class GroceryListByTypeScreen extends StatefulWidget {
 }
 
 class _GroceryListByTypeScreenState extends State<GroceryListByTypeScreen> {
+  final List<GroceryListByType> _groceryListByType = [];
+
   @override
   Widget build(BuildContext context) {
     return GroceryScreenManager(
-        screenToBuild: (screenManager) => buildBody(screenManager));
+      screenToBuild: (screenManager) => buildBody(screenManager),
+    );
   }
 
   Future<void> _refreshGroceryScreen() async {
@@ -38,44 +41,104 @@ class _GroceryListByTypeScreenState extends State<GroceryListByTypeScreen> {
 
   Widget buildBody(ScreenContextMultipleHouseholds screenManager) {
     return Scaffold(
-      body: FutureBuilder<List<GroceryListByType>>(
-          future: GroceriesService().getGroceryListByType(screenManager),
-          builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done ||
-                !snapshot.hasData) {
-              return Center(
-                  child: WidgetService().loadingCircle(color: Colors.cyan));
-            }
-
-            if (snapshot.hasError) {
-              return Center(child: Text('Error Error'));
-            }
-
-            return RefreshIndicator(
-              onRefresh: () => _refreshGroceryScreen(),
-              color: Colors.redAccent,
-              child: Padding(
-                padding: EdgeInsets.only(top: 24),
-                child: ListView.builder(
-                    itemCount: snapshot.data!.length,
-                    itemBuilder: (_, i) {
-                      return _groceryListInfoCard(
-                          groceryListByType: snapshot.data!,
-                          currentGroceryListByType: snapshot.data![i]);
-                    }),
-              ),
-            );
-          }),
+      body: buildStreamBuilders(screenManager),
       bottomNavigationBar: WidgetService().navigationBar(context, 1, setState),
-      floatingActionButton: !screenManager.connectionCheck
-          ? MessageDisplay.displayMessageWithFAB('You are in offline mode')
-          : null,
     );
   }
 
-  Widget _groceryListInfoCard(
-      {required List<GroceryListByType> groceryListByType,
-      required GroceryListByType currentGroceryListByType}) {
+  Widget buildStreamBuilders(ScreenContextMultipleHouseholds screenManager) {
+    return RefreshIndicator(
+      onRefresh: () => _refreshGroceryScreen(),
+      color: Colors.redAccent,
+      child: Column(
+        children: [
+          //First StreamBuilder for user's foods
+          StreamBuilder(
+            stream: GroceriesService().streamUserFoods(screenManager.member.id),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done ||
+                  !snapshot.hasData) {
+                return Center(
+                  child: WidgetService().loadingCircle(color: Colors.cyan),
+                );
+              }
+
+              if (snapshot.hasError) {
+                return Center(child: Text('Error Error'));
+              }
+
+              final groceryList = GroceryListByType(
+                householdOrUserId: screenManager.member.id,
+                groceryTitleName: 'My Grocery',
+                relatedImgUrl: screenManager.member.profileImgUrl,
+                shortFoodListOf3: snapshot.data!.take(3).toList(),
+                groceryToStream: GroceriesService().streamUserFoods(
+                  screenManager.member.id,
+                ),
+                typeOfGroceryList: TypeOfGroceryList.userGrocery,
+              );
+
+              _groceryListByType.add(groceryList);
+
+              return Padding(
+                padding: EdgeInsets.only(top: 24),
+                child: _groceryListInfoCard(
+                  currentGroceryListByType: groceryList,
+                ),
+              );
+            },
+          ),
+          //List of streamBuilders of user's shared foods in households
+          ListView.builder(
+            itemCount: screenManager.households.length,
+            itemBuilder: (_, i) {
+              return StreamBuilder(
+                stream: GroceriesService().streamHouseholdFoods(
+                  screenManager.households[i].id,
+                ),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState != ConnectionState.done ||
+                      !snapshot.hasData) {
+                    return Center(
+                      child: WidgetService().loadingCircle(color: Colors.cyan),
+                    );
+                  }
+
+                  if (snapshot.hasError) {
+                    return Center(child: Text('Error Error'));
+                  }
+
+                  final groceryList = GroceryListByType(
+                    householdOrUserId: screenManager.households[i].id,
+                    groceryTitleName: screenManager.households[i].name,
+                    relatedImgUrl: screenManager.households[i].imgUrl,
+                    shortFoodListOf3: snapshot.data!.take(3).toList(),
+                    groceryToStream: GroceriesService().streamHouseholdFoods(
+                      screenManager.households[i].id,
+                    ),
+                    typeOfGroceryList: TypeOfGroceryList.housholdGrocery,
+                  );
+
+                  _groceryListByType.add(groceryList);
+
+                  return Padding(
+                    padding: EdgeInsets.only(top: 24),
+                    child: _groceryListInfoCard(
+                      currentGroceryListByType: groceryList,
+                    ),
+                  );
+                },
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _groceryListInfoCard({
+    required GroceryListByType currentGroceryListByType,
+  }) {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       child: Card(
@@ -100,18 +163,19 @@ class _GroceryListByTypeScreenState extends State<GroceryListByTypeScreen> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    currentGroceryListByType.groceryList.isNotEmpty
+                    currentGroceryListByType.shortFoodListOf3.isNotEmpty
                         ? Column(
                             children: [
                               const SizedBox(height: 12),
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 spacing: 12,
-                                children: currentGroceryListByType.groceryList
+                                children: currentGroceryListByType
+                                    .shortFoodListOf3
                                     .take(3)
                                     .map((element) => _buildFoodCard(element))
                                     .toList(),
-                              )
+                              ),
                             ],
                           )
                         : SizedBox.shrink(),
@@ -119,22 +183,30 @@ class _GroceryListByTypeScreenState extends State<GroceryListByTypeScreen> {
                 ),
               ),
               SizedBox(width: 16),
-              Icon(Icons.arrow_forward_ios)
+              Icon(Icons.arrow_forward_ios),
             ],
           ),
         ),
       ),
       onTap: () {
         if (currentGroceryListByType.groceryTitleName == 'My Grocery') {
-          NavigationService.navigateTo(GroceryListScreen(
-            groceryListByType: groceryListByType,
-            currentGroceryList: currentGroceryListByType,
-          ));
+          NavigationService.navigateTo(
+            GroceryListScreen(
+              groceryListModel: GroceryListModel(
+                groceryList: _groceryListByType,
+                currentGroceryList: currentGroceryListByType,
+              ),
+            ),
+          );
         } else {
-          NavigationService.navigateTo(GroceryListScreen(
-            groceryListByType: groceryListByType,
-            currentGroceryList: currentGroceryListByType,
-          ));
+          NavigationService.navigateTo(
+            GroceryListScreen(
+              groceryListModel: GroceryListModel(
+                groceryList: _groceryListByType,
+                currentGroceryList: currentGroceryListByType,
+              ),
+            ),
+          );
         }
       },
     );
@@ -184,9 +256,10 @@ class _GroceryListByTypeScreenState extends State<GroceryListByTypeScreen> {
                 Text(
                   food.quantity.toString(),
                   style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white),
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
                 ),
                 Text(
                   S.of(context).labelQuantityShorted,

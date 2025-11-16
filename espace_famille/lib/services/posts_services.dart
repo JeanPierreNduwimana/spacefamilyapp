@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:espace_famille/services/shared_service.dart';
 import 'package:espace_famille/services/request_handler.dart';
-import 'package:espace_famille/utils/shared_static_values.dart';
+import 'package:espace_famille/utils/firebase_collections.dart';
 import 'package:flutter/material.dart';
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/models/context_models.dart';
@@ -11,9 +11,9 @@ class PostsService {
 
   Future<List<Post>> getPosts(String householdId) async {
     final fetchedPosts = await _firestore
-        .collection(SharedStaticValues.organisationCollectionName)
+        .collection(FirebaseCollections.colHouseholds)
         .doc(householdId)
-        .collection(SharedStaticValues.postCollectionName)
+        .collection(FirebaseCollections.colPosts)
         .get();
     return fetchedPosts.docs.map((doc) {
       final data = doc.data();
@@ -23,32 +23,28 @@ class PostsService {
 
   Stream<List<Post>> streamPosts(String householdId) {
     return _firestore
-        .collection(SharedStaticValues.organisationCollectionName)
+        .collection(FirebaseCollections.colHouseholds)
         .doc(householdId)
-        .collection(SharedStaticValues.postCollectionName)
+        .collection(FirebaseCollections.colPosts)
         .snapshots()
         .map((snapshot) {
-      return snapshot.docs.map((doc) {
-        final data = doc.data();
-        return Post.fromJson({...data, 'id': doc.id});
-      }).toList()
-        ..sort((a, b) => b.date.compareTo(a.date));
-    });
+          return snapshot.docs.map((doc) {
+            final data = doc.data();
+            return Post.fromJson({...data, 'id': doc.id});
+          }).toList()..sort((a, b) => b.date.compareTo(a.date));
+        });
   }
 
   Stream<Post> streamSinglePost(String householdId, String postId) {
     final docRef = _firestore
-        .collection(SharedStaticValues.organisationCollectionName)
+        .collection(FirebaseCollections.colHouseholds)
         .doc(householdId)
-        .collection(SharedStaticValues.postCollectionName)
+        .collection(FirebaseCollections.colPosts)
         .doc(postId);
 
     return docRef.snapshots().map((docSnap) {
       final data = docSnap.data()!;
-      return Post.fromJson({
-        ...data,
-        'id': docSnap.id,
-      });
+      return Post.fromJson({...data, 'id': docSnap.id});
     });
   }
 
@@ -59,17 +55,17 @@ class PostsService {
   }) async {
     await RequestHandler.run(() async {
       await _firestore
-          .collection(SharedStaticValues.organisationCollectionName)
-          .doc(screenContext.household.id)
-          .collection(SharedStaticValues.postCollectionName)
+          .collection(FirebaseCollections.colHouseholds)
+          .doc(screenContext.households.id)
+          .collection(FirebaseCollections.colPosts)
           .add({
-        'content': content,
-        'date': Timestamp.now(),
-        'likesCount': 0,
-        'commentCount': 0,
-        'owner': screenContext.member.id,
-        'imgUrl': imageUrl ?? '',
-      });
+            'content': content,
+            'date': Timestamp.now(),
+            'likesCount': 0,
+            'commentCount': 0,
+            'owner': screenContext.member.id,
+            'imgUrl': imageUrl ?? '',
+          });
     });
   }
 
@@ -91,9 +87,9 @@ class PostsService {
 
     await RequestHandler.run(() async {
       await _firestore
-          .collection(SharedStaticValues.organisationCollectionName)
+          .collection(FirebaseCollections.colHouseholds)
           .doc(householdId)
-          .collection(SharedStaticValues.postCollectionName)
+          .collection(FirebaseCollections.colPosts)
           .doc(post.id)
           .update({'imgUrl': post.imgUrl, 'content': newContent});
     });
@@ -107,16 +103,17 @@ class PostsService {
     required String contentCollection,
   }) async {
     final likesCollection = _firestore
-        .collection(SharedStaticValues.organisationCollectionName)
-        .doc(screenContext.household.id)
+        .collection(FirebaseCollections.colHouseholds)
+        .doc(screenContext.households.id)
         .collection('LikesManager');
 
-    final likeRef =
-        likesCollection.doc('${contentId}_${screenContext.member.id}');
+    final likeRef = likesCollection.doc(
+      '${contentId}_${screenContext.member.id}',
+    );
 
     final contentRef = _firestore
-        .collection(SharedStaticValues.organisationCollectionName)
-        .doc(screenContext.household.id)
+        .collection(FirebaseCollections.colHouseholds)
+        .doc(screenContext.households.id)
         .collection(contentCollection)
         .doc(contentId);
 
@@ -133,7 +130,7 @@ class PostsService {
           transaction.set(likeRef, {
             'contentId': contentId,
             'memberId': screenContext.member.id,
-            'relatedPostId': relatedPostId
+            'relatedPostId': relatedPostId,
           });
           transaction.update(contentRef, {
             'likesCount': FieldValue.increment(1),
@@ -159,8 +156,8 @@ class PostsService {
     await RequestHandler.run(() async {
       // Ajouter le commentaire
       final commentRef = _firestore
-          .collection(SharedStaticValues.organisationCollectionName)
-          .doc(screenContext.household.id)
+          .collection(FirebaseCollections.colHouseholds)
+          .doc(screenContext.households.id)
           .collection('Comments')
           .doc();
       batch.set(commentRef, {
@@ -169,7 +166,7 @@ class PostsService {
         'date': Timestamp.now(),
         'likesCount': 0,
         'replyingTo': postOrCommentId,
-        'relatedPostId': relatedPostId
+        'relatedPostId': relatedPostId,
       });
       await batch.commit();
       onSuccess();
@@ -179,7 +176,7 @@ class PostsService {
   Future<void> increaseCommentCount(String postId, String householdId) async {
     await RequestHandler.run(() async {
       await _firestore
-          .collection(SharedStaticValues.organisationCollectionName)
+          .collection(FirebaseCollections.colHouseholds)
           .doc(householdId)
           .collection('Announces')
           .doc(postId)
@@ -192,24 +189,26 @@ class PostsService {
     String postOrCommentId,
   ) {
     return _firestore
-        .collection(SharedStaticValues.organisationCollectionName)
+        .collection(FirebaseCollections.colHouseholds)
         .doc(householdId)
         .collection('Comments')
         .snapshots()
         .map((snapshot) {
-      return snapshot.docs.map((doc) {
-        final data = doc.data();
-        return Comment.fromJson({...data, 'id': doc.id});
-      }).toList();
-    });
+          return snapshot.docs.map((doc) {
+            final data = doc.data();
+            return Comment.fromJson({...data, 'id': doc.id});
+          }).toList();
+        });
   }
 
-  Future<bool> isContentLikedByUser(
-      {required ScreenContext screenContext, required String contentId}) async {
+  Future<bool> isContentLikedByUser({
+    required ScreenContext screenContext,
+    required String contentId,
+  }) async {
     return await RequestHandler.runWithResult<bool>(() async {
       final likeref = _firestore
-          .collection(SharedStaticValues.organisationCollectionName)
-          .doc(screenContext.household.id)
+          .collection(FirebaseCollections.colHouseholds)
+          .doc(screenContext.households.id)
           .collection('LikesManager')
           .doc('${contentId}_${screenContext.member.id}');
       final like = await likeref.get();
@@ -218,10 +217,13 @@ class PostsService {
   }
 
   Future<void> deletePost(
-      BuildContext context, Post post, String householdId) async {
+    BuildContext context,
+    Post post,
+    String householdId,
+  ) async {
     await RequestHandler.run(() async {
       await _firestore
-          .collection(SharedStaticValues.organisationCollectionName)
+          .collection(FirebaseCollections.colHouseholds)
           .doc(householdId)
           .collection('Announces')
           .doc(post.id)
@@ -229,7 +231,7 @@ class PostsService {
 
       // Also delete associated comments
       final comments = await _firestore
-          .collection(SharedStaticValues.organisationCollectionName)
+          .collection(FirebaseCollections.colHouseholds)
           .doc(householdId)
           .collection('Comments')
           .where('relatedPostId', isEqualTo: post.id)
@@ -241,7 +243,7 @@ class PostsService {
 
       // Also delete associated likes
       final likes = await _firestore
-          .collection(SharedStaticValues.organisationCollectionName)
+          .collection(FirebaseCollections.colHouseholds)
           .doc(householdId)
           .collection('LikesManager')
           .where('relatedPostId', isEqualTo: post.id)

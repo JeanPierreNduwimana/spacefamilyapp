@@ -32,63 +32,19 @@ Map<String, dynamic> _$LogInRequestToJson(LogInRequest instance) =>
     };
 
 Member _$MemberFromJson(Map<String, dynamic> json) => Member(
-  const TimestampConverter().fromJson(json['anniversary'] as Timestamp),
-  (json['avgStars'] as num).toDouble(),
-  json['id'] as String,
-  json['profileDescr'] as String,
-  json['profileImgUrl'] as String,
-  json['username'] as String,
+  birthday: const TimestampConverter().fromJson(json['birthday'] as Timestamp),
+  id: json['id'] as String,
+  username: json['username'] as String,
+  profileDescr: json['profileDescr'] as String? ?? '',
+  profileImgUrl: json['profileImgUrl'] as String? ?? '',
 );
 
 Map<String, dynamic> _$MemberToJson(Member instance) => <String, dynamic>{
-  'anniversary': const TimestampConverter().toJson(instance.anniversary),
-  'avgStars': instance.avgStars,
+  'birthday': const TimestampConverter().toJson(instance.birthday),
   'id': instance.id,
   'profileDescr': instance.profileDescr,
   'profileImgUrl': instance.profileImgUrl,
   'username': instance.username,
-};
-
-Food _$FoodFromJson(Map<String, dynamic> json) => Food(
-  addedBy: json['addedBy'] as String,
-  dateAdded: const TimestampConverter().fromJson(
-    json['dateAdded'] as Timestamp,
-  ),
-  description: json['description'] as String,
-  imgUrl: json['imgUrl'] as String,
-  id: json['id'] as String,
-  isPurchased: json['isPurchased'] as bool,
-  name: json['name'] as String,
-  quantity: (json['quantity'] as num).toInt(),
-);
-
-Map<String, dynamic> _$FoodToJson(Food instance) => <String, dynamic>{
-  'id': instance.id,
-  'imgUrl': instance.imgUrl,
-  'name': instance.name,
-  'dateAdded': const TimestampConverter().toJson(instance.dateAdded),
-  'addedBy': instance.addedBy,
-  'description': instance.description,
-  'isPurchased': instance.isPurchased,
-  'quantity': instance.quantity,
-};
-
-SavedFood _$SavedFoodFromJson(Map<String, dynamic> json) => SavedFood(
-  imgUrl: json['imgUrl'] as String,
-  id: json['id'] as String,
-  name: json['name'] as String,
-  dateAdded: const TimestampConverter().fromJson(
-    json['dateAdded'] as Timestamp,
-  ),
-  addedToGrocery: json['addedToGrocery'] as bool? ?? false,
-);
-
-Map<String, dynamic> _$SavedFoodToJson(SavedFood instance) => <String, dynamic>{
-  'id': instance.id,
-  'imgUrl': instance.imgUrl,
-  'name': instance.name,
-  'dateAdded': const TimestampConverter().toJson(instance.dateAdded),
-  'addedToGrocery': instance.addedToGrocery,
 };
 
 Post _$PostFromJson(Map<String, dynamic> json) => Post(

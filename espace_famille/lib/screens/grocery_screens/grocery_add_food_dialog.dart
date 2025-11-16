@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:espace_famille/generated/l10n.dart';
 import 'package:espace_famille/models/context_models.dart';
-import 'package:espace_famille/models/transfer_models.dart';
+import 'package:espace_famille/models/food_transfer.dart';
 import 'package:espace_famille/services/groceries_service.dart';
 import 'package:espace_famille/utils/error_handling.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
@@ -17,7 +17,7 @@ import 'package:flutter/services.dart';
 
 class GroceryAddFoodDialog {
   final BuildContext context;
-  final GroceryContext groceryContext;
+  //final GroceryContext groceryContext;
   GroceryAddFoodDialog({required this.context, required this.groceryContext});
 
   File? _imageToUpload;
@@ -32,18 +32,16 @@ class GroceryAddFoodDialog {
     FormController.descr_aliment_controller.text = '';
     FormController.quantite_aliment_controller.text = '';
 
-    final saveFoodListToStream =
-        GroceriesService().getSavedFood(groceryContext);
-
     showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        builder: (context) {
-          return SizedBox(
-            height: MediaQuery.of(context).size.height *
-                0.9, // takes 90% of the height,
-            child: StatefulBuilder(
-                builder: (BuildContext context, StateSetter setState) {
+      context: context,
+      isScrollControlled: true,
+      builder: (context) {
+        return SizedBox(
+          height:
+              MediaQuery.of(context).size.height *
+              0.9, // takes 90% of the height,
+          child: StatefulBuilder(
+            builder: (BuildContext context, StateSetter setState) {
               return Column(
                 children: [
                   Expanded(
@@ -58,11 +56,13 @@ class GroceryAddFoodDialog {
                             children: [
                               // Onglets (TabBar)
                               Container(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 8),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
+                                ),
                                 decoration: const BoxDecoration(
                                   borderRadius: BorderRadius.vertical(
-                                      top: Radius.circular(20)),
+                                    top: Radius.circular(20),
+                                  ),
                                 ),
                                 child: const TabBar(
                                   labelColor: Colors.redAccent,
@@ -83,8 +83,7 @@ class GroceryAddFoodDialog {
                                     _showAddFoodForm(setState),
 
                                     /// Here is the second tab that shows the list of saved food
-                                    _showSavedFoodList(
-                                        saveFoodListToStream, setState)
+                                    _showSavedFoodList(setState),
                                   ],
                                 ),
                               ),
@@ -103,20 +102,17 @@ class GroceryAddFoodDialog {
                       color: Colors.grey.withOpacity(0.2),
                       child: const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.close,
-                            color: Colors.black,
-                          )
-                        ],
+                        children: [Icon(Icons.close, color: Colors.black)],
                       ),
                     ),
-                  )
+                  ),
                 ],
               );
-            }),
-          );
-        });
+            },
+          ),
+        );
+      },
+    );
   }
 
   Widget _showAddFoodForm(StateSetter setState) {
@@ -130,14 +126,14 @@ class GroceryAddFoodDialog {
             keyboardType: TextInputType.name,
             maxLength: 48,
             decoration: InputDecoration(
-                hintText: S.of(context).labelFoodName,
-                focusedBorder: const UnderlineInputBorder(
-                    borderSide: BorderSide(
-                  color: Colors.cyan,
-                  width: 2.0,
-                ))),
+              hintText: S.of(context).labelFoodName,
+              focusedBorder: const UnderlineInputBorder(
+                borderSide: BorderSide(color: Colors.cyan, width: 2.0),
+              ),
+            ),
             validator: (value) => ErrorHandling.errorEmptyField(
-                FormController.nom_aliment_controller.text),
+              FormController.nom_aliment_controller.text,
+            ),
           ),
         ),
         Row(
@@ -151,17 +147,12 @@ class GroceryAddFoodDialog {
                   decimal: false,
                 ),
                 maxLength: 2,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                ],
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 decoration: InputDecoration(
                   hintText:
                       '${S.of(context).labelQuantityLong} ${S.of(context).labelOptionnal}',
                   focusedBorder: const UnderlineInputBorder(
-                    borderSide: BorderSide(
-                      color: Colors.cyan,
-                      width: 2.0,
-                    ),
+                    borderSide: BorderSide(color: Colors.cyan, width: 2.0),
                   ),
                   counterText: '', // Cache l'affichage "0/2"
                 ),
@@ -169,8 +160,10 @@ class GroceryAddFoodDialog {
             ),
             RawMaterialButton(
               onPressed: () {
-                final currentValue = int.tryParse(
-                        FormController.quantite_aliment_controller.text) ??
+                final currentValue =
+                    int.tryParse(
+                      FormController.quantite_aliment_controller.text,
+                    ) ??
                     0;
                 if (currentValue > 0) {
                   FormController.quantite_aliment_controller.text =
@@ -181,16 +174,15 @@ class GroceryAddFoodDialog {
               constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
               shape: const CircleBorder(),
               fillColor: Colors.white,
-              child: const Icon(
-                Icons.remove,
-                color: Colors.redAccent,
-              ),
+              child: const Icon(Icons.remove, color: Colors.redAccent),
             ),
             const SizedBox(width: 4),
             RawMaterialButton(
               onPressed: () {
-                final currentValue = int.tryParse(
-                        FormController.quantite_aliment_controller.text) ??
+                final currentValue =
+                    int.tryParse(
+                      FormController.quantite_aliment_controller.text,
+                    ) ??
                     0;
                 if (currentValue < 99) {
                   FormController.quantite_aliment_controller.text =
@@ -201,10 +193,7 @@ class GroceryAddFoodDialog {
               constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
               shape: const CircleBorder(),
               fillColor: Colors.redAccent,
-              child: const Icon(
-                Icons.add,
-                color: Colors.white,
-              ),
+              child: const Icon(Icons.add, color: Colors.white),
             ),
           ],
         ),
@@ -215,125 +204,139 @@ class GroceryAddFoodDialog {
           maxLength: 100,
           maxLines: 3,
           decoration: InputDecoration(
-              hintText: S.of(context).labelDescriptionOptional,
-              focusedBorder: const UnderlineInputBorder(
-                  borderSide: BorderSide(
+            hintText: S.of(context).labelDescriptionOptional,
+            focusedBorder: const UnderlineInputBorder(
+              borderSide: BorderSide(
                 color: Colors.cyan, // Change border color here
                 width: 2.0, // Border width
-              ))),
+              ),
+            ),
+          ),
         ),
         ImageUploader.uploadedImage != null
             ? Container(
                 height: 120,
                 width: 120,
                 margin: const EdgeInsets.only(bottom: 8),
-                child: ImageUploader.uploadedImage!)
+                child: ImageUploader.uploadedImage!,
+              )
             : const SizedBox(),
         ElevatedButton(
-            style: ElevatedButton.styleFrom(
-                foregroundColor: Colors.red,
-                backgroundColor: Colors.white,
-                elevation: 0,
-                side: BorderSide(width: 1, color: Colors.red.withOpacity(0.2))),
-            onPressed: () async {
-              var result = await ImageUploader.getImage();
-              if (result != null) {
-                setState(() {
-                  _imageToUpload = result;
-                  ImageUploader.uploadedImage = Image.file(
-                    result,
-                    fit: BoxFit.cover,
-                  );
-                });
-              }
-            },
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.upload_outlined),
-                const SizedBox(width: 4),
-                Text(S.of(context).buttonUploadImage)
-              ],
-            )),
+          style: ElevatedButton.styleFrom(
+            foregroundColor: Colors.red,
+            backgroundColor: Colors.white,
+            elevation: 0,
+            side: BorderSide(width: 1, color: Colors.red.withOpacity(0.2)),
+          ),
+          onPressed: () async {
+            var result = await ImageUploader.getImage();
+            if (result != null) {
+              setState(() {
+                _imageToUpload = result;
+                ImageUploader.uploadedImage = Image.file(
+                  result,
+                  fit: BoxFit.cover,
+                );
+              });
+            }
+          },
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.upload_outlined),
+              const SizedBox(width: 4),
+              Text(S.of(context).buttonUploadImage),
+            ],
+          ),
+        ),
         ImageUploader.uploadedImage != null
             ? ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                    foregroundColor: Colors.redAccent,
-                    backgroundColor: Colors.red.shade50),
+                  foregroundColor: Colors.redAccent,
+                  backgroundColor: Colors.red.shade50,
+                ),
                 onPressed: () {
                   ImageUploader.removeImage(setState);
                 },
                 child: Row(
                   children: [
                     const Icon(Icons.delete_outlined),
-                    const SizedBox(
-                      width: 5,
-                    ),
+                    const SizedBox(width: 5),
                     Text(S.of(context).buttonDeleteImage),
                   ],
-                ))
+                ),
+              )
             : const SizedBox(),
         const SizedBox(height: 12),
         ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              foregroundColor: Colors.white,
-              backgroundColor: Colors.red,
-            ),
-            onPressed: () async {
-              setState(() {
-                _addFoodButtonLoadingState = true;
-              });
-              await addFoodButton(context);
-              setState(() {
-                _addFoodButtonLoadingState = false;
-              });
-            },
-            child: _addFoodButtonLoadingState
-                ? Row(
-                    mainAxisSize: MainAxisSize.max,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [WidgetService().loadingCircle()])
-                : Row(
-                    mainAxisSize: MainAxisSize.max,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.add),
-                      const SizedBox(width: 4),
-                      Text(S.of(context).buttonAddFood),
-                    ],
-                  )),
+          style: ElevatedButton.styleFrom(
+            foregroundColor: Colors.white,
+            backgroundColor: Colors.red,
+          ),
+          onPressed: () async {
+            setState(() {
+              _addFoodButtonLoadingState = true;
+            });
+            await addFoodButton(context);
+            setState(() {
+              _addFoodButtonLoadingState = false;
+            });
+          },
+          child: _addFoodButtonLoadingState
+              ? Row(
+                  mainAxisSize: MainAxisSize.max,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [WidgetService().loadingCircle()],
+                )
+              : Row(
+                  mainAxisSize: MainAxisSize.max,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.add),
+                    const SizedBox(width: 4),
+                    Text(S.of(context).buttonAddFood),
+                  ],
+                ),
+        ),
       ],
     );
   }
 
-  Widget _showSavedFoodList(
-      Stream<List<SavedFood>> savedFoodToStream, StateSetter setState) {
+  Widget _showSavedFoodList(StateSetter setState) {
+    final isHouseholdGroceryList =
+        groceryContext.typeOfGroceryList == TypeOfGroceryList.housholdGrocery;
+
     return StreamBuilder<List<SavedFood>>(
-        stream: savedFoodToStream,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(
-                child: WidgetService().loadingCircle(color: Colors.cyan));
-          }
-
-          if (snapshot.hasError) {
-            return Center(child: Text('Error Error'));
-          }
-
-          _savedFoodList = snapshot.data ?? [];
-
-          if (snapshot.data!.isEmpty) {
-            return Center(
-                child: Text('Vous n\'avez pas d\'aliment enregistré'));
-          }
-
-          return ListView.builder(
-            itemCount: _savedFoodList.length,
-            itemBuilder: (context, index) {
-              return _buildSavedFoodCard(index);
-            },
+      stream: isHouseholdGroceryList
+          ? GroceriesService().streamHouseholdSavedFood(
+              groceryContext.household.id,
+            )
+          : GroceriesService().streamUserSavedFood(groceryContext.member.id),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Center(
+            child: WidgetService().loadingCircle(color: Colors.cyan),
           );
-        });
+        }
+
+        if (snapshot.hasError) {
+          return Center(child: Text('Error Error'));
+        }
+
+        _savedFoodList = snapshot.data ?? [];
+
+        if (snapshot.data!.isEmpty) {
+          return Center(child: Text('Vous n\'avez pas d\'aliment enregistré'));
+        }
+
+        return ListView.builder(
+          itemCount: _savedFoodList.length,
+          itemBuilder: (context, index) {
+            return _buildSavedFoodCard(index);
+          },
+        );
+      },
+    );
   }
 
   Widget _buildSavedFoodCard(int index) {
@@ -341,124 +344,128 @@ class GroceryAddFoodDialog {
     final isaddedToGrocery = _savedFoodList[index].addedToGrocery;
     bool isAddButtonLoading = false;
 
-    return StatefulBuilder(builder: (context, foodCardSetState) {
-      return Card(
-        margin: const EdgeInsets.all(8),
-        color: isDarkMode ? Colors.black26 : null,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
+    return StatefulBuilder(
+      builder: (context, foodCardSetState) {
+        return Card(
+          margin: const EdgeInsets.all(8),
+          color: isDarkMode ? Colors.black26 : null,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
                   margin: const EdgeInsets.only(right: 12),
                   child: GestureDetector(
-                      onTap: () async {
-                        await GroceriesService().deletesavedFood(
-                            savedfood: _savedFoodList[index],
-                            groceryContext: groceryContext);
-                      },
-                      child: const Icon(Icons.delete_outlined,
-                          color: Colors.redAccent))),
-              ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: ImageDisplay(imageUrl: _savedFoodList[index].imgUrl)),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      margin: const EdgeInsets.only(left: 16, top: 4),
-                      child: Text(
-                        _savedFoodList[index].name,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
-                            overflow: TextOverflow.ellipsis),
-                      ),
+                    onTap: () async {
+                      await GroceriesService().deletesavedFood(
+                        savedfood: _savedFoodList[index],
+                        groceryContext: groceryContext,
+                      );
+                    },
+                    child: const Icon(
+                      Icons.delete_outlined,
+                      color: Colors.redAccent,
                     ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        IconButton(
-                          onPressed: () {
-                            if (_savedFoodList[index].quantity > 0) {
-                              foodCardSetState(() {
-                                _savedFoodList[index].quantity--;
-                              });
-                            }
-                          },
-                          icon: const Icon(Icons.remove_circle_outline),
-                          color: Colors.grey,
-                        ),
-                        Text(
-                          '${_savedFoodList[index].quantity}',
-                          style: const TextStyle(fontSize: 16),
-                        ),
-                        IconButton(
-                          onPressed: () {
-                            if (_savedFoodList[index].quantity < 99) {
-                              foodCardSetState(() {
-                                _savedFoodList[index].quantity++;
-                              });
-                            }
-                          },
-                          icon: const Icon(Icons.add_circle_outline),
-                          color: Colors.green,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 16),
-              IconButton(
-                onPressed: () async {
-                  if (!isaddedToGrocery) {
-                    foodCardSetState(() {
-                      isAddButtonLoading = true;
-                    });
-                    await GroceriesService().addSavedFoodToGrocery(
-                        savedFood: _savedFoodList[index],
-                        groceryContext: groceryContext);
-                    foodCardSetState(() {
-                      isAddButtonLoading = false;
-                    });
-                  }
-                },
-                style: IconButton.styleFrom(
-                  backgroundColor:
-                      isaddedToGrocery ? Colors.green[800] : Colors.redAccent,
-                  foregroundColor: Colors.white,
-                  elevation: isaddedToGrocery ? 0 : null,
-                  shape: RoundedRectangleBorder(
-                    // forme carrée
-                    borderRadius: BorderRadius.all(Radius.circular(8)),
                   ),
                 ),
-                icon: isAddButtonLoading
-                    ? WidgetService().loadingCircle(size: 30)
-                    : isaddedToGrocery
-                        ? Icon(
-                            Icons.done,
-                            color: Colors.white,
-                            size: 24,
-                          )
-                        : Icon(
-                            Icons.add,
-                            color: Colors.white,
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: ImageDisplay(imageUrl: _savedFoodList[index].imgUrl),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        margin: const EdgeInsets.only(left: 16, top: 4),
+                        child: Text(
+                          _savedFoodList[index].name,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
+                            overflow: TextOverflow.ellipsis,
                           ),
-              ),
-            ],
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          IconButton(
+                            onPressed: () {
+                              if (_savedFoodList[index].quantity > 0) {
+                                foodCardSetState(() {
+                                  _savedFoodList[index].quantity--;
+                                });
+                              }
+                            },
+                            icon: const Icon(Icons.remove_circle_outline),
+                            color: Colors.grey,
+                          ),
+                          Text(
+                            '${_savedFoodList[index].quantity}',
+                            style: const TextStyle(fontSize: 16),
+                          ),
+                          IconButton(
+                            onPressed: () {
+                              if (_savedFoodList[index].quantity < 99) {
+                                foodCardSetState(() {
+                                  _savedFoodList[index].quantity++;
+                                });
+                              }
+                            },
+                            icon: const Icon(Icons.add_circle_outline),
+                            color: Colors.green,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 16),
+                IconButton(
+                  onPressed: () async {
+                    if (!isaddedToGrocery) {
+                      foodCardSetState(() {
+                        isAddButtonLoading = true;
+                      });
+                      await GroceriesService().addFoodFromSavedFood(
+                        savedFood: _savedFoodList[index],
+                        groceryContext: groceryContext,
+                      );
+                      foodCardSetState(() {
+                        isAddButtonLoading = false;
+                      });
+                    }
+                  },
+                  style: IconButton.styleFrom(
+                    backgroundColor: isaddedToGrocery
+                        ? Colors.green[800]
+                        : Colors.redAccent,
+                    foregroundColor: Colors.white,
+                    elevation: isaddedToGrocery ? 0 : null,
+                    shape: RoundedRectangleBorder(
+                      // forme carrée
+                      borderRadius: BorderRadius.all(Radius.circular(8)),
+                    ),
+                  ),
+                  icon: isAddButtonLoading
+                      ? WidgetService().loadingCircle(size: 30)
+                      : isaddedToGrocery
+                      ? Icon(Icons.done, color: Colors.white, size: 24)
+                      : Icon(Icons.add, color: Colors.white),
+                ),
+              ],
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 
   Future<void> addFoodButton(BuildContext context) async {
@@ -471,19 +478,20 @@ class GroceryAddFoodDialog {
         }
 
         Food food = Food(
-            addedBy: groceryContext.member.id,
-            dateAdded: DateTime.now().toUtc(),
-            description: FormController.descr_aliment_controller.text,
-            id: '', //this field is treated later in GroceryService
-            imgUrl: '', //this field is treated later in GroceryService
-            isPurchased: false,
-            name: FormController.nom_aliment_controller.text,
-            quantity: quantity);
+          addedBy: groceryContext.member.id,
+          dateAdded: DateTime.now().toUtc(),
+          description: FormController.descr_aliment_controller.text,
+          foodId: '', //this field is treated later in GroceryService
+          imgUrl: '', //this field is treated later in GroceryService
+          isPurchased: false,
+          name: FormController.nom_aliment_controller.text,
+          quantity: quantity,
+        );
         // in this case: typeOfGroceryList is userGrocery
         await GroceriesService().addFoodToGrocery(
-            food: food,
-            foodImageFile: _imageToUpload,
-            groceryContext: groceryContext);
+          food: food,
+          foodImageFile: _imageToUpload,
+        );
       } finally {
         Navigator.of(context).pop(true);
       }

@@ -2,14 +2,16 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/services/member_service.dart';
 import 'package:espace_famille/services/request_handler.dart';
-import 'package:espace_famille/utils/shared_static_values.dart';
+import 'package:espace_famille/utils/firebase_collections.dart';
 
 class HouseholdService {
   HouseholdService();
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   Future<bool> joinHouseholdWithCode(
-      String codeRequested, String userId) async {
+    String codeRequested,
+    String userId,
+  ) async {
     return RequestHandler.runWithResult<bool>(() async {
       final currentMember = await MemberService().getMember(userId);
 
@@ -18,7 +20,7 @@ class HouseholdService {
       }
 
       final querySnapshot = await _firestore
-          .collection(SharedStaticValues.organisationCollectionName)
+          .collection(FirebaseCollections.colHouseholds)
           .where('code', isEqualTo: codeRequested)
           .get();
 
@@ -28,14 +30,15 @@ class HouseholdService {
 
       if (querySnapshot.size > 1) {
         throw FirebaseException(
-            plugin: 'HouseHold Similar Code Error',
-            code: 'more-than-1-hoousehold-with-same-code',
-            message: '${querySnapshot.size} households has the same codes');
+          plugin: 'HouseHold Similar Code Error',
+          code: 'more-than-1-hoousehold-with-same-code',
+          message: '${querySnapshot.size} households has the same codes',
+        );
       }
       final doc = querySnapshot.docs.first;
 
       await _firestore
-          .collection(SharedStaticValues.membersCollectionName)
+          .collection(FirebaseCollections.colMembers)
           .doc(userId)
           .update({'householdId': doc.id});
 
@@ -46,7 +49,7 @@ class HouseholdService {
   Future<Household?> getHouseldById(String householdId) {
     return RequestHandler.runWithResult<Household?>(() async {
       final householdDoc = await _firestore
-          .collection(SharedStaticValues.organisationCollectionName)
+          .collection(FirebaseCollections.colHouseholds)
           .doc(householdId)
           .get();
 

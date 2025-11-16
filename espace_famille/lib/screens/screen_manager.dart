@@ -33,8 +33,11 @@ abstract class ScreenManagerBase<TCtx> extends StatefulWidget {
     return null;
   }
 
-  static Widget? verifyHousehold(BuildContext context, Household? householdId) {
-    if (householdId == null) {
+  static Widget? verifyHousehold(
+    BuildContext context,
+    List<Household> householdId,
+  ) {
+    if (householdId.isEmpty) {
       return NoHouseholdScreen();
     }
 
@@ -53,19 +56,24 @@ class _ScreenManagerState extends State<ScreenManager> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CurrentUserProvider>();
-    final memberErrorScreen =
-        ScreenManagerBase.verifyUser(context, provider.member);
-    final houseHoldErrorScreen =
-        ScreenManagerBase.verifyHousehold(context, provider.household);
+    final memberErrorScreen = ScreenManagerBase.verifyUser(
+      context,
+      provider.member,
+    );
+    final houseHoldErrorScreen = ScreenManagerBase.verifyHousehold(
+      context,
+      provider.getAllHouseHolds,
+    );
 
     return memberErrorScreen ??
         houseHoldErrorScreen ??
         widget.screenToBuild(
           ScreenContext(
-              member: provider.member!,
-              household: provider.household!,
-              context: context,
-              connectionCheck: provider.connectionCheck),
+            member: provider.member!,
+            households: provider.getAllHouseHolds,
+            context: context,
+            connectionCheck: provider.connectionCheck,
+          ),
         );
   }
 }
@@ -82,13 +90,18 @@ class _UserOnlyScreenManagerState extends State<UserOnlyScreenManager> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CurrentUserProvider>();
-    final memberErrorScreen =
-        ScreenManagerBase.verifyUser(context, provider.member);
+    final memberErrorScreen = ScreenManagerBase.verifyUser(
+      context,
+      provider.member,
+    );
     return memberErrorScreen ??
-        widget.screenToBuild(BaseContext(
+        widget.screenToBuild(
+          BaseContext(
             member: provider.member!,
             context: context,
-            connectionCheck: provider.connectionCheck));
+            connectionCheck: provider.connectionCheck,
+          ),
+        );
   }
 }
 
@@ -106,10 +119,14 @@ class _ScreenManagerMultipleHouseholdsState
   Widget build(BuildContext context) {
     final provider = context.watch<CurrentUserProvider>();
 
-    final memberErrorScreen =
-        ScreenManagerBase.verifyUser(context, provider.member);
-    final houseHoldErrorScreen =
-        ScreenManagerBase.verifyHousehold(context, provider.household);
+    final memberErrorScreen = ScreenManagerBase.verifyUser(
+      context,
+      provider.member,
+    );
+    final houseHoldErrorScreen = ScreenManagerBase.verifyHousehold(
+      context,
+      provider.getAllHouseHolds,
+    );
 
     if (memberErrorScreen != null) {
       return memberErrorScreen;
@@ -118,28 +135,34 @@ class _ScreenManagerMultipleHouseholdsState
     if (houseHoldErrorScreen != null) {
       // Returning only member's grocery list
       final groceryListByType = GroceryListByType(
-          householdOrUserId: provider.member!.id,
-          groceryTitleName: "My Grocery",
-          isUserGrocery: true,
-          groceryList: [],
-          groceryToStream:
-              GroceriesService().streamUserGrocery(provider.member!.id),
-          typeOfGroceryList: TypeOfGroceryList.userGrocery,
-          relatedImgUrl: '');
+        householdOrUserId: provider.member!.id,
+        groceryTitleName: "My Grocery",
+        shortFoodListOf3: [],
+        groceryToStream: GroceriesService().streamUserFoods(
+          provider.member!.id,
+        ),
+        typeOfGroceryList: TypeOfGroceryList.userGrocery,
+        relatedImgUrl: '',
+      );
 
       return GroceryListScreen(
-        groceryListByType: [groceryListByType],
-        currentGroceryList: groceryListByType,
+        groceryListModel: GroceryListModel(
+          groceryList: [groceryListByType],
+          currentGroceryList: groceryListByType,
+        ),
       );
     }
 
     // Returning all grocery lists by type from all member's households
     // including member's grocery list
-    return widget.screenToBuild(ScreenContextMultipleHouseholds(
+    return widget.screenToBuild(
+      ScreenContextMultipleHouseholds(
         member: provider.member!,
         context: context,
         connectionCheck: provider.connectionCheck,
-        households: provider.getAllHouseHoldsUserIncluded));
+        households: provider.getAllHouseHolds,
+      ),
+    );
   }
 }
 
@@ -155,18 +178,25 @@ class _PostsScreenManagerState extends State<PostsScreenManager> {
   Widget build(BuildContext context) {
     final provider = context.watch<CurrentUserProvider>();
 
-    final memberErrorScreen =
-        ScreenManagerBase.verifyUser(context, provider.member);
-    final houseHoldErrorScreen =
-        ScreenManagerBase.verifyHousehold(context, provider.household);
+    final memberErrorScreen = ScreenManagerBase.verifyUser(
+      context,
+      provider.member,
+    );
+    final houseHoldErrorScreen = ScreenManagerBase.verifyHousehold(
+      context,
+      provider.getAllHouseHolds,
+    );
 
     return memberErrorScreen ??
         houseHoldErrorScreen ??
-        widget.screenToBuild(ScreenContextMultipleHouseholds(
+        widget.screenToBuild(
+          ScreenContextMultipleHouseholds(
             member: provider.member!,
             context: context,
             connectionCheck: provider.connectionCheck,
             households: provider.getAllHouseHolds,
-            currentHousehold: provider.member!.lastHouseholdSelected));
+            currentHousehold: provider.member!.lastHouseholdSelected,
+          ),
+        );
   }
 }
