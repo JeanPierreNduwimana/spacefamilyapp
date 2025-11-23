@@ -1,5 +1,5 @@
 import 'package:espace_famille/screens/app_options_screen.dart';
-import 'package:espace_famille/screens/grocery_screens/grocery_list_by_type_screen.dart';
+import 'package:espace_famille/screens/food_screens/food_list_by_type_screen.dart';
 import 'package:espace_famille/screens/home_page_screen.dart';
 import 'package:espace_famille/screens/posts_screens/posts_screen.dart';
 import 'package:espace_famille/screens/signin_screen.dart';
@@ -17,15 +17,8 @@ import 'firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-  runApp(
-    ChangeNotifierProvider(
-      create: (_) => CurrentUserProvider(),
-      child: const MyApp(),
-    ),
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  runApp(ChangeNotifierProvider(create: (_) => CurrentUserProvider(), child: const MyApp()));
 }
 
 class MyApp extends StatelessWidget {
@@ -53,7 +46,7 @@ class MyApp extends StatelessWidget {
       home: const MainScreen(),
       routes: {
         '/accfam': (context) => const PostsScreen(),
-        '/liste_epicerie': (context) => const GroceryListByTypeScreen(),
+        '/liste_epicerie': (context) => const FoodListByTypeScreen(),
         '/connexion': (context) => const SignInScreen(),
         '/inscription': (context) => const SignUpScreen(),
         '/acceuil': (context) => const HomePageScreen(),

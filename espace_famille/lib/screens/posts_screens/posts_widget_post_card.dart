@@ -3,7 +3,7 @@ import 'package:espace_famille/screens/member_screens/member_profile_screen.dart
 import 'package:espace_famille/screens/posts_screens/post_widget_dialogs.dart';
 import 'package:espace_famille/services/member_service.dart';
 import 'package:espace_famille/utils/navigation_service.dart';
-import 'package:espace_famille/utils/shared_static_values.dart';
+import 'package:espace_famille/utils/firebase_collections.dart';
 import 'package:espace_famille/widgets/clickable_image_display.dart';
 import 'package:espace_famille/widgets/message_display.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -19,13 +19,7 @@ class PostCard extends StatefulWidget {
   final Post post;
   final ScreenContext screenContext;
   final VoidCallback? onPostDeleted;
-  const PostCard({
-    super.key,
-    required this.isDarkMode,
-    required this.post,
-    this.onPostDeleted,
-    required this.screenContext,
-  });
+  const PostCard({super.key, required this.isDarkMode, required this.post, this.onPostDeleted, required this.screenContext});
 
   @override
   State<PostCard> createState() => _PostCardState();
@@ -37,10 +31,7 @@ class _PostCardState extends State<PostCard> {
   bool _likeManagerIsLoading = false;
 
   Future<void> _initPostCard() async {
-    bool result = await PostsService().isContentLikedByUser(
-      screenContext: widget.screenContext,
-      contentId: widget.post.id,
-    );
+    bool result = await PostsService().isContentLikedByUser(screenContext: widget.screenContext, contentId: widget.post.id);
     final member = await MemberService().getMember(widget.post.owner);
 
     if (!mounted) return;
@@ -70,9 +61,7 @@ class _PostCardState extends State<PostCard> {
         borderRadius: BorderRadius.circular(10),
         boxShadow: [
           BoxShadow(
-            color: widget.isDarkMode
-                ? Colors.black87
-                : Colors.grey.withOpacity(0.1),
+            color: widget.isDarkMode ? Colors.black87 : Colors.grey.withOpacity(0.1),
             spreadRadius: 2,
             blurRadius: 3,
             offset: const Offset(2, 2),
@@ -97,17 +86,12 @@ class _PostCardState extends State<PostCard> {
                         ),
                       ),
                     ),
-                    onTap: () =>
-                        NavigationService.navigateTo(MemberProfileScreen()),
+                    onTap: () => NavigationService.navigateTo(MemberProfileScreen()),
                   ),
                   const SizedBox(width: 12),
                   Text(
                     _postOwnerName,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, overflow: TextOverflow.ellipsis),
                   ),
                 ],
               ),
@@ -115,37 +99,26 @@ class _PostCardState extends State<PostCard> {
                 Row(
                   children: [
                     GestureDetector(
-                      onTap: () => PostWidgetDialogs(widget.screenContext)
-                          .dialogCreateOrEditPost(
-                            context,
-                            widget.post,
-                            widget.post.imgUrl != ''
-                                ? Image.network(widget.post.imgUrl)
-                                : null,
-                          ),
+                      onTap: () => PostWidgetDialogs(widget.screenContext).dialogCreateOrEditPost(
+                        context,
+                        widget.post,
+                        widget.post.imgUrl != '' ? Image.network(widget.post.imgUrl) : null,
+                      ),
                       child: const Icon(Icons.edit, color: Colors.orangeAccent),
                     ),
                     const SizedBox(width: 12),
                     GestureDetector(
                       onTap: () async {
-                        final bool? result =
-                            await MessageDisplay.showYesOrNoDialog(
-                              context,
-                              S.of(context).messageDeletePost,
-                            );
+                        final bool? result = await MessageDisplay.showYesOrNoDialog(
+                          context,
+                          S.of(context).messageDeletePost,
+                        );
                         if (result == true) {
-                          await PostsService().deletePost(
-                            context,
-                            widget.post,
-                            widget.screenContext.household.id,
-                          );
+                          await PostsService().deletePost(context, widget.post, widget.screenContext.household.id);
                           widget.onPostDeleted?.call();
                         }
                       },
-                      child: const Icon(
-                        Icons.delete_outlined,
-                        color: Colors.redAccent,
-                      ),
+                      child: const Icon(Icons.delete_outlined, color: Colors.redAccent),
                     ),
                   ],
                 ),
@@ -173,9 +146,7 @@ class _PostCardState extends State<PostCard> {
                     icon: _likeManagerIsLoading
                         ? WidgetService().loadingCircle(color: Colors.orange)
                         : Icon(
-                            _postLikedByUser
-                                ? Icons.favorite
-                                : Icons.favorite_outline,
+                            _postLikedByUser ? Icons.favorite : Icons.favorite_outline,
                             color: Colors.deepOrange[400],
                             size: 20,
                           ),
@@ -186,7 +157,7 @@ class _PostCardState extends State<PostCard> {
                       bool isliked = await PostsService().toggleLikeManager(
                         contentId: widget.post.id,
                         relatedPostId: widget.post.id,
-                        contentCollection: SharedStaticValues.colPosts,
+                        postOrCommentCollectionName: FirebaseCollections.colPosts,
                         screenContext: widget.screenContext,
                       );
                       setState(() {
@@ -195,41 +166,22 @@ class _PostCardState extends State<PostCard> {
                       });
                     },
                   ),
-                  Text(
-                    widget.post.likesCount.toString(),
-                    style: TextStyle(
-                      color: Colors.deepOrange[400],
-                      fontSize: 16,
-                    ),
-                  ),
+                  Text(widget.post.likesCount.toString(), style: TextStyle(color: Colors.deepOrange[400], fontSize: 16)),
                   const SizedBox(width: 24),
                   IconButton(
-                    icon: Icon(
-                      Icons.comment,
-                      color: Colors.cyan[600],
-                      size: 20,
+                    icon: Icon(Icons.comment, color: Colors.cyan[600], size: 20),
+                    onPressed: () => PostWidgetDialogs(widget.screenContext).dialogReplyComment(
+                      context: context,
+                      contentDate: Helpers().displayTimeDuration(widget.post.date),
+                      contentDescr: widget.post.content,
+                      memberName: _postOwnerName,
+                      postOrCommentId: widget.post.id,
+                      relatedPostId: widget.post.id,
                     ),
-                    onPressed: () => PostWidgetDialogs(widget.screenContext)
-                        .dialogReplyComment(
-                          context: context,
-                          contentDate: Helpers().displayTimeDuration(
-                            widget.post.date,
-                          ),
-                          contentDescr: widget.post.content,
-                          memberName: _postOwnerName,
-                          postOrCommentId: widget.post.id,
-                          relatedPostId: widget.post.id,
-                        ),
                   ),
-                  Text(
-                    widget.post.commentCount.toString(),
-                    style: TextStyle(color: Colors.cyan[600], fontSize: 16),
-                  ),
+                  Text(widget.post.commentCount.toString(), style: TextStyle(color: Colors.cyan[600], fontSize: 16)),
                   const Spacer(),
-                  Text(
-                    Helpers().displayTimeDuration(widget.post.date),
-                    style: const TextStyle(fontStyle: FontStyle.italic),
-                  ),
+                  Text(Helpers().displayTimeDuration(widget.post.date), style: const TextStyle(fontStyle: FontStyle.italic)),
                 ],
               ),
             ],

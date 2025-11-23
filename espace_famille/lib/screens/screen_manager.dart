@@ -1,5 +1,5 @@
 import 'package:espace_famille/models/transfer_models.dart';
-import 'package:espace_famille/screens/grocery_screens/grocery_list_screen.dart';
+import 'package:espace_famille/screens/food_screens/food_list_screen.dart';
 import 'package:espace_famille/screens/household_screens/no_household_screen.dart';
 import 'package:espace_famille/screens/signin_screen.dart';
 import 'package:espace_famille/services/groceries_service.dart';
@@ -17,10 +17,7 @@ abstract class ScreenManagerBase<TCtx> extends StatefulWidget {
 
   static void goToSignInScreen(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const SignInScreen()),
-        (route) => false,
-      );
+      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const SignInScreen()), (route) => false);
     });
   }
 
@@ -53,19 +50,18 @@ class _ScreenManagerState extends State<ScreenManager> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CurrentUserProvider>();
-    final memberErrorScreen =
-        ScreenManagerBase.verifyUser(context, provider.member);
-    final houseHoldErrorScreen =
-        ScreenManagerBase.verifyHousehold(context, provider.household);
+    final memberErrorScreen = ScreenManagerBase.verifyUser(context, provider.member);
+    final houseHoldErrorScreen = ScreenManagerBase.verifyHousehold(context, provider.household);
 
     return memberErrorScreen ??
         houseHoldErrorScreen ??
         widget.screenToBuild(
           ScreenContext(
-              member: provider.member!,
-              household: provider.household!,
-              context: context,
-              connectionCheck: provider.connectionCheck),
+            member: provider.member!,
+            household: provider.household!,
+            context: context,
+            connectionCheck: provider.connectionCheck,
+          ),
         );
   }
 }
@@ -82,69 +78,61 @@ class _UserOnlyScreenManagerState extends State<UserOnlyScreenManager> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CurrentUserProvider>();
-    final memberErrorScreen =
-        ScreenManagerBase.verifyUser(context, provider.member);
+    final memberErrorScreen = ScreenManagerBase.verifyUser(context, provider.member);
     return memberErrorScreen ??
-        widget.screenToBuild(BaseContext(
-            member: provider.member!,
-            context: context,
-            connectionCheck: provider.connectionCheck));
+        widget.screenToBuild(
+          BaseContext(member: provider.member!, context: context, connectionCheck: provider.connectionCheck),
+        );
   }
 }
 
-class GroceryScreenManager
-    extends ScreenManagerBase<ScreenContextMultipleHouseholds> {
-  const GroceryScreenManager({super.key, required super.screenToBuild});
+class FoodListScreenManager extends ScreenManagerBase<ScreenContextMultipleHouseholds> {
+  const FoodListScreenManager({super.key, required super.screenToBuild});
   @override
-  State<GroceryScreenManager> createState() =>
-      _ScreenManagerMultipleHouseholdsState();
+  State<FoodListScreenManager> createState() => _ScreenManagerMultipleHouseholdsState();
 }
 
-class _ScreenManagerMultipleHouseholdsState
-    extends State<GroceryScreenManager> {
+class _ScreenManagerMultipleHouseholdsState extends State<FoodListScreenManager> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CurrentUserProvider>();
 
-    final memberErrorScreen =
-        ScreenManagerBase.verifyUser(context, provider.member);
-    final houseHoldErrorScreen =
-        ScreenManagerBase.verifyHousehold(context, provider.household);
+    final memberErrorScreen = ScreenManagerBase.verifyUser(context, provider.member);
+    final houseHoldErrorScreen = ScreenManagerBase.verifyHousehold(context, provider.household);
 
     if (memberErrorScreen != null) {
       return memberErrorScreen;
     }
 
     if (houseHoldErrorScreen != null) {
-      // Returning only member's grocery list
-      final groceryListByType = GroceryListByType(
-          householdOrUserId: provider.member!.id,
-          groceryTitleName: "My Grocery",
-          isUserGrocery: true,
-          groceryList: [],
-          groceryToStream:
-              GroceriesService().streamUserGrocery(provider.member!.id),
-          typeOfGroceryList: TypeOfGroceryList.userGrocery,
-          relatedImgUrl: '');
-
-      return GroceryListScreen(
-        groceryListByType: [groceryListByType],
-        currentGroceryList: groceryListByType,
+      // Returning only member's food list
+      final foodListByType = FoodListByType(
+        householdOrUserId: provider.member!.id,
+        foodListTitleName: "My Grocery",
+        isUserFoodList: true,
+        foodList: [],
+        foodListToStream: FoodService().streamMemberFoods(provider.member!.id),
+        typeOfFoodList: TypeOfFoodList.memberFoods,
+        relatedImgUrl: '',
       );
+
+      return FoodListScreen(foodListByType: [foodListByType], currentFoodList: foodListByType);
     }
 
-    // Returning all grocery lists by type from all member's households
+    // Returning all food lists by type from all member's households
     // including member's grocery list
-    return widget.screenToBuild(ScreenContextMultipleHouseholds(
+    return widget.screenToBuild(
+      ScreenContextMultipleHouseholds(
         member: provider.member!,
         context: context,
         connectionCheck: provider.connectionCheck,
-        households: provider.getAllHouseHoldsUserIncluded));
+        households: provider.getAllHouseHoldsUserIncluded,
+      ),
+    );
   }
 }
 
-class PostsScreenManager
-    extends ScreenManagerBase<ScreenContextMultipleHouseholds> {
+class PostsScreenManager extends ScreenManagerBase<ScreenContextMultipleHouseholds> {
   const PostsScreenManager({super.key, required super.screenToBuild});
   @override
   State<PostsScreenManager> createState() => _PostsScreenManagerState();
@@ -155,18 +143,19 @@ class _PostsScreenManagerState extends State<PostsScreenManager> {
   Widget build(BuildContext context) {
     final provider = context.watch<CurrentUserProvider>();
 
-    final memberErrorScreen =
-        ScreenManagerBase.verifyUser(context, provider.member);
-    final houseHoldErrorScreen =
-        ScreenManagerBase.verifyHousehold(context, provider.household);
+    final memberErrorScreen = ScreenManagerBase.verifyUser(context, provider.member);
+    final houseHoldErrorScreen = ScreenManagerBase.verifyHousehold(context, provider.household);
 
     return memberErrorScreen ??
         houseHoldErrorScreen ??
-        widget.screenToBuild(ScreenContextMultipleHouseholds(
+        widget.screenToBuild(
+          ScreenContextMultipleHouseholds(
             member: provider.member!,
             context: context,
             connectionCheck: provider.connectionCheck,
             households: provider.getAllHouseHolds,
-            currentHousehold: provider.member!.lastHouseholdSelected));
+            currentHousehold: provider.member!.lastHouseholdSelected,
+          ),
+        );
   }
 }

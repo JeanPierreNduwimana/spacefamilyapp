@@ -4,7 +4,7 @@ import 'package:espace_famille/screens/posts_screens/posts_widget_reply_card.dar
 import 'package:espace_famille/services/member_service.dart';
 import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/utils/helpers.dart';
-import 'package:espace_famille/utils/shared_static_values.dart';
+import 'package:espace_famille/utils/firebase_collections.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
 import 'package:espace_famille/models/context_models.dart';
@@ -13,12 +13,7 @@ class BuildComment extends StatefulWidget {
   final Comment comment;
   final String relatedPostId;
   final ScreenContext screenContext;
-  const BuildComment({
-    super.key,
-    required this.comment,
-    required this.screenContext,
-    required this.relatedPostId,
-  });
+  const BuildComment({super.key, required this.comment, required this.screenContext, required this.relatedPostId});
 
   @override
   State<BuildComment> createState() => _BuildCommentState();
@@ -55,9 +50,7 @@ class _BuildCommentState extends State<BuildComment> {
     return Column(
       children: [
         ListTile(
-          leading: CircleAvatar(
-            backgroundImage: AssetImage('assets/images/cat_profile_img.jpg'),
-          ),
+          leading: CircleAvatar(backgroundImage: AssetImage('assets/images/cat_profile_img.jpg')),
           title: Text(_commentOwnerName),
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -69,9 +62,7 @@ class _BuildCommentState extends State<BuildComment> {
                     icon: _likeManagerIsLoading
                         ? WidgetService().loadingCircle(color: Colors.orange)
                         : Icon(
-                            _commentLikedByUser
-                                ? Icons.favorite
-                                : Icons.favorite_outline,
+                            _commentLikedByUser ? Icons.favorite : Icons.favorite_outline,
                             color: Colors.deepOrange[400],
                             size: 20,
                           ),
@@ -83,7 +74,7 @@ class _BuildCommentState extends State<BuildComment> {
                         screenContext: widget.screenContext,
                         contentId: widget.comment.id,
                         relatedPostId: widget.relatedPostId,
-                        contentCollection: SharedStaticValues.colComments,
+                        postOrCommentCollectionName: FirebaseCollections.colComments,
                       );
                       setState(() {
                         _commentLikedByUser = isliked;
@@ -95,19 +86,12 @@ class _BuildCommentState extends State<BuildComment> {
                   const SizedBox(width: 16),
                   TextButton(
                     child: Text(
-                      widget.comment.showReplies
-                          ? 'Cacher'
-                          : '${widget.comment.replyCount} réponses',
-                      style: TextStyle(
-                        color: widget.comment.showReplies
-                            ? Colors.grey
-                            : Colors.cyan,
-                      ),
+                      widget.comment.showReplies ? 'Cacher' : '${widget.comment.replyCount} réponses',
+                      style: TextStyle(color: widget.comment.showReplies ? Colors.grey : Colors.cyan),
                     ),
                     onPressed: () {
                       setState(() {
-                        widget.comment.showReplies =
-                            !widget.comment.showReplies;
+                        widget.comment.showReplies = !widget.comment.showReplies;
                       });
                     },
                   ),
@@ -123,11 +107,8 @@ class _BuildCommentState extends State<BuildComment> {
             child: Column(
               children: widget.comment.replies
                   .map(
-                    (reply) => BuildReply(
-                      reply: reply,
-                      relatedPostId: widget.relatedPostId,
-                      screenContext: widget.screenContext,
-                    ),
+                    (reply) =>
+                        BuildReply(reply: reply, relatedPostId: widget.relatedPostId, screenContext: widget.screenContext),
                   )
                   .toList(),
             ),
@@ -139,15 +120,14 @@ class _BuildCommentState extends State<BuildComment> {
             children: [
               TextButton(
                 child: Text('Répondre', style: TextStyle(color: Colors.cyan)),
-                onPressed: () =>
-                    PostWidgetDialogs(widget.screenContext).dialogReplyComment(
-                      postOrCommentId: widget.comment.id,
-                      memberName: _commentOwnerName,
-                      contentDescr: widget.comment.content,
-                      contentDate: Helpers().formatDate(widget.comment.date),
-                      context: context,
-                      relatedPostId: widget.relatedPostId,
-                    ),
+                onPressed: () => PostWidgetDialogs(widget.screenContext).dialogReplyComment(
+                  postOrCommentId: widget.comment.id,
+                  memberName: _commentOwnerName,
+                  contentDescr: widget.comment.content,
+                  contentDate: Helpers().formatDate(widget.comment.date),
+                  context: context,
+                  relatedPostId: widget.relatedPostId,
+                ),
               ),
             ],
           ),

@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/services/member_service.dart';
 import 'package:espace_famille/services/request_handler.dart';
-import 'package:espace_famille/utils/shared_static_values.dart';
+import 'package:espace_famille/utils/firebase_collections.dart';
 
 class HouseholdService {
   HouseholdService();
@@ -20,7 +20,7 @@ class HouseholdService {
       }
 
       final querySnapshot = await _firestore
-          .collection(SharedStaticValues.colHouseholds)
+          .collection(FirebaseCollections.colHouseholds)
           .where('code', isEqualTo: codeRequested)
           .get();
 
@@ -38,7 +38,7 @@ class HouseholdService {
       final doc = querySnapshot.docs.first;
 
       await _firestore
-          .collection(SharedStaticValues.colMembers)
+          .collection(FirebaseCollections.colMembers)
           .doc(userId)
           .update({'householdId': doc.id});
 
@@ -49,7 +49,7 @@ class HouseholdService {
   Future<Household?> getHouseldById(String householdId) {
     return RequestHandler.runWithResult<Household?>(() async {
       final householdDoc = await _firestore
-          .collection(SharedStaticValues.colHouseholds)
+          .collection(FirebaseCollections.colHouseholds)
           .doc(householdId)
           .get();
 

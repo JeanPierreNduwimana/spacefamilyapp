@@ -4,7 +4,7 @@ import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/services/request_handler.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
 import 'package:espace_famille/utils/navigation_service.dart';
-import 'package:espace_famille/utils/shared_static_values.dart';
+import 'package:espace_famille/utils/firebase_collections.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
@@ -46,7 +46,7 @@ class SharedService {
     if (member != null) {
       final success = await RequestHandler.runWithResult<bool>(() async {
         await _db
-            .collection(SharedStaticValues.colMembers)
+            .collection(FirebaseCollections.colMembers)
             .doc(member.id)
             .set(member.toJson());
         return true; // succès
@@ -101,7 +101,7 @@ class SharedService {
 
       if (includeUser) {
         final userDoc = await FirebaseFirestore.instance
-            .collection(SharedStaticValues.colMembers)
+            .collection(FirebaseCollections.colMembers)
             .doc(userId)
             .get();
 
@@ -119,9 +119,9 @@ class SharedService {
       }
 
       final querySnapshot = await FirebaseFirestore.instance
-          .collection(SharedStaticValues.colMembers)
+          .collection(FirebaseCollections.colMembers)
           .doc(userId)
-          .collection(SharedStaticValues.colHouseholds)
+          .collection(FirebaseCollections.colHouseholds)
           .get();
 
       if (querySnapshot.docs.isEmpty) {

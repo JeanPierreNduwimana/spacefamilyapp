@@ -1,7 +1,7 @@
 import 'package:espace_famille/services/member_service.dart';
 import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/utils/helpers.dart';
-import 'package:espace_famille/utils/shared_static_values.dart';
+import 'package:espace_famille/utils/firebase_collections.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
 import '../../models/transfer_models.dart';
@@ -11,12 +11,7 @@ class BuildReply extends StatefulWidget {
   final Comment reply;
   final ScreenContext screenContext;
   final String relatedPostId;
-  const BuildReply({
-    super.key,
-    required this.reply,
-    required this.relatedPostId,
-    required this.screenContext,
-  });
+  const BuildReply({super.key, required this.reply, required this.relatedPostId, required this.screenContext});
 
   @override
   State<BuildReply> createState() => _BuildReplyState();
@@ -28,10 +23,7 @@ class _BuildReplyState extends State<BuildReply> {
   String _ownerName = '';
 
   Future<void> _initReplyComment() async {
-    bool result = await PostsService().isContentLikedByUser(
-      screenContext: widget.screenContext,
-      contentId: widget.reply.id,
-    );
+    bool result = await PostsService().isContentLikedByUser(screenContext: widget.screenContext, contentId: widget.reply.id);
     final member = await MemberService().getMember(widget.reply.owner);
     if (member != null) {
       _ownerName = member.username;
@@ -51,9 +43,7 @@ class _BuildReplyState extends State<BuildReply> {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: CircleAvatar(
-        backgroundImage: AssetImage('assets/images/cat_profile_img.jpg'),
-      ),
+      leading: CircleAvatar(backgroundImage: AssetImage('assets/images/cat_profile_img.jpg')),
       title: Text(_ownerName),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,9 +55,7 @@ class _BuildReplyState extends State<BuildReply> {
                 icon: _likeManagerIsLoading
                     ? WidgetService().loadingCircle(color: Colors.orange)
                     : Icon(
-                        _replyLikedByUser
-                            ? Icons.favorite
-                            : Icons.favorite_outline,
+                        _replyLikedByUser ? Icons.favorite : Icons.favorite_outline,
                         color: Colors.deepOrange[400],
                         size: 20,
                       ),
@@ -79,7 +67,7 @@ class _BuildReplyState extends State<BuildReply> {
                     screenContext: widget.screenContext,
                     contentId: widget.reply.id,
                     relatedPostId: widget.relatedPostId,
-                    contentCollection: SharedStaticValues.colComments,
+                    postOrCommentCollectionName: FirebaseCollections.colComments,
                   );
                   setState(() {
                     _replyLikedByUser = isliked;

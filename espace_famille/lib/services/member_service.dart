@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/services/request_handler.dart';
-import 'package:espace_famille/utils/shared_static_values.dart';
+import 'package:espace_famille/utils/firebase_collections.dart';
 
 class MemberService {
   MemberService();
@@ -12,7 +12,7 @@ class MemberService {
 
     return await RequestHandler.runWithResult<Member?>(() async {
       final doc = await _firestore
-          .collection(SharedStaticValues.colMembers)
+          .collection(FirebaseCollections.colMembers)
           .doc(userId)
           .get();
 

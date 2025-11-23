@@ -2,15 +2,16 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:espace_famille/services/request_handler.dart';
 import 'package:espace_famille/services/shared_service.dart';
-import 'package:espace_famille/utils/shared_static_values.dart';
+import 'package:espace_famille/utils/firebase_collections.dart';
 import 'package:espace_famille/widgets/message_display.dart';
 import 'package:flutter/cupertino.dart';
 import '../models/transfer_models.dart';
 import 'package:espace_famille/models/context_models.dart';
 
-class GroceriesService {
-  GroceriesService();
+class FoodService {
+  FoodService();
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  late final FirebaseCollections _col = FirebaseCollections(firestore: _firestore);
 
   void _checkConnection(bool connectionState) {
     if (connectionState) {
@@ -21,44 +22,33 @@ class GroceriesService {
   }
 
   /// Request of Grocery List
-  Future<List<GroceryListByType>> getGroceryListByType(
-    ScreenContextMultipleHouseholds screenManager,
-  ) async {
-    return RequestHandler.runWithResult<List<GroceryListByType>>(() async {
-      List<GroceryListByType> result = [];
+  Future<List<FoodListByType>> getFoodListByType(ScreenContextMultipleHouseholds screenManager) async {
+    return RequestHandler.runWithResult<List<FoodListByType>>(() async {
+      List<FoodListByType> result = [];
 
       for (int i = 0; i < screenManager.households.length; i++) {
         var household = screenManager.households[i];
 
         if (i == 0) {
           result.add(
-            GroceryListByType(
+            FoodListByType(
               householdOrUserId: household.id,
-              groceryTitleName: "My Grocery",
-              isUserGrocery: true,
-              groceryList: await _getUserGroceryList(
-                household.id,
-                screenManager.connectionCheck,
-              ),
-              groceryToStream: streamUserGrocery(screenManager.member.id),
-              typeOfGroceryList: TypeOfGroceryList.userGrocery,
+              foodListTitleName: "My Grocery",
+              isUserFoodList: true,
+              foodList: await _getMemberFoods(household.id, screenManager.connectionCheck),
+              foodListToStream: streamMemberFoods(screenManager.member.id),
+              typeOfFoodList: TypeOfFoodList.memberFoods,
               relatedImgUrl: household.imgUrl,
             ),
           );
         } else {
           result.add(
-            GroceryListByType(
+            FoodListByType(
               householdOrUserId: household.id,
-              groceryTitleName: household.name,
-              groceryList: await _getHouseholdGroceryList(
-                household.id,
-                screenManager.connectionCheck,
-              ),
-              groceryToStream: streamHouseholdGrocery(
-                screenManager.member.id,
-                household.id,
-              ),
-              typeOfGroceryList: TypeOfGroceryList.housholdGrocery,
+              foodListTitleName: household.name,
+              foodList: await _getHouseholdFoods(household.id, screenManager.connectionCheck),
+              foodListToStream: streamHouseholdFoods(household.id),
+              typeOfFoodList: TypeOfFoodList.householdFoods,
               relatedImgUrl: household.imgUrl,
             ),
           );
@@ -68,148 +58,102 @@ class GroceriesService {
     }, defaultValue: []);
   }
 
-  /// this method is called by [getGroceryListByType] to get user's grocery list
-  Future<List<Food>> _getUserGroceryList(
-    String userId,
-    bool connectionState,
-  ) async {
+  /// this method is called by [getFoodListByType] to get user's grocery list
+  Future<List<Food>> _getMemberFoods(String memberId, bool connectionState) async {
     _checkConnection(connectionState);
 
-    QuerySnapshot taskSnapshot = await _firestore
-        .collection(SharedStaticValues.colMembers)
-        .doc(userId)
-        .collection(SharedStaticValues.colFoods)
-        .get();
+    final taskSnapshot = await _col.getMemberFoods(memberId: memberId).get();
+
     return taskSnapshot.docs.map((doc) {
-      return Food.fromJson(doc.data() as Map<String, dynamic>);
+      return Food.fromJson(doc.data());
     }).toList()..sort((a, b) => b.dateAdded.compareTo(a.dateAdded));
   }
 
-  /// this method is called by [getGroceryListByType] to get household's grocery list
-  Future<List<Food>> _getHouseholdGroceryList(
-    String householdId,
-    bool connectionState,
-  ) async {
+  /// this method is called by [getFoodListByType] to get household's grocery list
+  Future<List<Food>> _getHouseholdFoods(String householdId, bool connectionState) async {
     _checkConnection(connectionState);
-    QuerySnapshot taskSnapshot = await _firestore
-        .collection(SharedStaticValues.colHouseholds)
-        .doc(householdId)
-        .collection(SharedStaticValues.colFoods)
-        .get();
+    final foodsSnap = await _col.getHouseholdFoods(householdId: householdId).get();
 
-    return taskSnapshot.docs.map((doc) {
-      return Food.fromJson(doc.data() as Map<String, dynamic>);
+    return foodsSnap.docs.map((doc) {
+      return Food.fromJson(doc.data());
     }).toList()..sort((a, b) => b.dateAdded.compareTo(a.dateAdded));
   }
 
-  Stream<List<SavedFood>> getSavedFood(GroceryContext groceryContext) {
-    final groceryRef = getGroceryReference(
-      groceryContext: groceryContext,
-      isSavedGroceryRef: true,
-    );
+  Stream<List<SavedFood>> streamSavedFood(FoodsContext foodsContext) {
+    final foodListRef = _getFoodsReference(foodsContext: foodsContext, isSavedfoodsRef: true);
 
-    return groceryRef.snapshots().map((snapshot) {
+    return foodListRef.snapshots().map((snapshot) {
       return snapshot.docs.map((doc) {
         return SavedFood.fromJson(doc.data() as Map<String, dynamic>);
       }).toList();
     });
   }
 
-  Stream<List<Food>> streamUserGrocery(String userId) {
-    return _firestore
-        .collection(SharedStaticValues.colMembers)
-        .doc(userId)
-        .collection(SharedStaticValues.colFoods)
-        .snapshots()
-        .map((snapshot) {
-          return snapshot.docs.map((doc) {
-            return Food.fromJson(doc.data());
-          }).toList()..sort((a, b) => b.dateAdded.compareTo(a.dateAdded));
-        });
+  Stream<List<Food>> streamMemberFoods(String memberId) {
+    return _col.getMemberFoods(memberId: memberId).snapshots().map((snapshot) {
+      return snapshot.docs.map((doc) {
+        return Food.fromJson(doc.data());
+      }).toList()..sort((a, b) => b.dateAdded.compareTo(a.dateAdded));
+    });
   }
 
-  Stream<List<Food>> streamHouseholdGrocery(
-    String userId,
-    String currentHouseholdId,
-  ) {
-    return _firestore
-        .collection(SharedStaticValues.colHouseholds)
-        .doc(currentHouseholdId)
-        .collection(SharedStaticValues.colFoods)
-        .snapshots()
-        .map((snapshot) {
-          return snapshot.docs.map((doc) {
-            return Food.fromJson(doc.data());
-          }).toList()..sort((a, b) => b.dateAdded.compareTo(a.dateAdded));
-        });
+  Stream<List<Food>> streamHouseholdFoods(String householdId) {
+    return _col.getHouseholdFoods(householdId: householdId).snapshots().map((snapshot) {
+      return snapshot.docs.map((doc) {
+        return Food.fromJson(doc.data());
+      }).toList()..sort((a, b) => b.dateAdded.compareTo(a.dateAdded));
+    });
   }
 
   /// Request to add a food item to the grocery list
-  Future<void> addFoodToGrocery({
-    required Food food,
-    required File? foodImageFile,
-    required GroceryContext groceryContext,
-  }) async {
+  Future<void> addFood({required Food food, required File? foodImageFile, required FoodsContext foodsContext}) async {
     await RequestHandler.run(() async {
       String? url;
       if (foodImageFile != null) {
-        url = await SharedService().uploadImage(
-          SharedStaticValues.storageGroceryImagesPath,
-          foodImageFile,
-        );
+        url = await SharedService().uploadImage(FirebaseCollections.storageFoodImagesPath, foodImageFile);
       }
 
       food.imgUrl = url ?? '';
 
-      CollectionReference groceryList = getGroceryReference(
-        groceryContext: groceryContext,
-      );
+      CollectionReference foodListRef = _getFoodsReference(foodsContext: foodsContext);
 
-      food.id = groceryList.doc().id;
-      await groceryList.doc(food.id).set(food.toJson());
+      food.id = foodListRef.doc().id;
+      await foodListRef.doc(food.id).set(food.toJson());
     });
   }
 
   Future<void> updateFoodImage({
     required Food food,
     required File? foodImageFile,
-    required GroceryContext groceryContext,
+    required FoodsContext foodsContext,
   }) async {
     await RequestHandler.run(() async {
       String? url;
       if (foodImageFile != null) {
-        url = await SharedService().uploadImage(
-          SharedStaticValues.storageGroceryImagesPath,
-          foodImageFile,
-        );
+        url = await SharedService().uploadImage(FirebaseCollections.storageFoodImagesPath, foodImageFile);
       }
 
       if (url != null) {
         food.imgUrl = url;
-        await updateFood(groceryContext, food);
+        await updateFood(foodsContext, food);
       }
     });
   }
 
-  Future<void> updateFood(GroceryContext groceryContext, Food food) async {
+  Future<void> updateFood(FoodsContext foodsContext, Food food) async {
     await RequestHandler.run(() async {
-      final groceryRef = getGroceryReference(groceryContext: groceryContext);
-      await groceryRef.doc(food.id).update(food.toJson());
+      final foodsRef = _getFoodsReference(foodsContext: foodsContext);
+      await foodsRef.doc(food.id).update(food.toJson());
     });
   }
 
   /// Request for registration of a food
-  Future<void> addSavedFoodToGrocery({
-    required SavedFood savedFood,
-    required GroceryContext groceryContext,
-  }) async {
+  Future<void> addSavedFood({required SavedFood savedFood, required FoodsContext foodsContext}) async {
     await RequestHandler.run(() async {
-      CollectionReference groceryList = getGroceryReference(
-        groceryContext: groceryContext,
-      );
-      String foodDocId = groceryList.doc().id;
+      CollectionReference foodListRef = _getFoodsReference(foodsContext: foodsContext);
+      String foodDocId = foodListRef.doc().id;
       Food foodToAdd = Food(
-        addedBy: groceryContext.member.id,
+        addedBy: foodsContext.member.id,
         dateAdded: DateTime.now(),
         description: '',
         imgUrl: savedFood.imgUrl,
@@ -219,84 +163,57 @@ class GroceriesService {
         quantity: savedFood.quantity,
       );
 
-      await groceryList.doc(foodDocId).set(foodToAdd.toJson());
+      await foodListRef.doc(foodDocId).set(foodToAdd.toJson());
 
-      await _changeStateSavedFoodAddedToGrocery(
-        food: foodToAdd,
-        groceryContext: groceryContext,
-        newStateValue: true,
-      );
+      await _setSavedFoodIsAddedToFoodList(food: foodToAdd, foodsContext: foodsContext, currentStateValue: true);
     });
   }
 
   /// Request to add a food item saved in the grocery store
   Future<void> addToSavedFoodList({
     required Food food,
-    required GroceryContext groceryContext,
+    required FoodsContext foodsContext,
     required BuildContext context,
   }) async {
     return await RequestHandler.run(() async {
-      CollectionReference groceryList = getGroceryReference(
-        groceryContext: groceryContext,
-        isSavedGroceryRef: true,
-      );
+      CollectionReference foodListRef = _getFoodsReference(foodsContext: foodsContext, isSavedfoodsRef: true);
 
-      bool isFoodAlreadySaved = await isFoodExists(
-        foodName: food.name,
-        groceryContext: groceryContext,
-        isSavedGroceryRef: true,
-      );
+      bool foodNameAlreadySaved = await isFoodExists(foodName: food.name, foodsContext: foodsContext, isSavedfoodsRef: true);
 
-      if (isFoodAlreadySaved) {
-        MessageDisplay.showDialogMessage(
-          context,
-          'This food is already saved 🍎\nTo delete it, go to saved food',
-        );
+      if (foodNameAlreadySaved) {
+        MessageDisplay.showDialogMessage(context, 'This food is already saved 🍎\nTo delete it, go to saved food');
         return;
       }
-      String foodDocId = groceryList.doc().id;
+      String foodDocId = foodListRef.doc().id;
       SavedFood savedFood = SavedFood(
         imgUrl: food.imgUrl,
         id: foodDocId,
         name: food.name,
         dateAdded: DateTime.now(),
-        addedToGrocery: false,
+        addedToFoodList: false,
       );
-      await groceryList.doc(foodDocId).set(savedFood.toJson());
-      await _changeStateSavedFoodAddedToGrocery(
-        food: food,
-        groceryContext: groceryContext,
-        newStateValue: true,
-      );
+      await foodListRef.doc(foodDocId).set(savedFood.toJson());
+      await _setSavedFoodIsAddedToFoodList(food: food, foodsContext: foodsContext, currentStateValue: true);
     });
   }
 
   Future<bool> isFoodExists({
     required String foodName,
-    required GroceryContext groceryContext,
-    bool isSavedGroceryRef = false,
+    required FoodsContext foodsContext,
+    bool isSavedfoodsRef = false,
   }) async {
-    CollectionReference groceryList = getGroceryReference(
-      groceryContext: groceryContext,
-      isSavedGroceryRef: isSavedGroceryRef,
-    );
+    CollectionReference foodListRef = _getFoodsReference(foodsContext: foodsContext, isSavedfoodsRef: isSavedfoodsRef);
 
-    QuerySnapshot existingFoods = await groceryList
-        .where('name', isEqualTo: foodName)
-        .limit(1)
-        .get();
+    QuerySnapshot existingFoods = await foodListRef.where('name', isEqualTo: foodName).limit(1).get();
 
     return existingFoods.docs.isNotEmpty;
   }
 
   /// Query that changes the status of a food (purchased / not purchased)
-  Future<Food?> setPurchasedFood({
-    required Food food,
-    required GroceryContext groceryContext,
-  }) async {
+  Future<Food?> setPurchasedFood({required Food food, required FoodsContext foodsContext}) async {
     return await RequestHandler.runWithResult<Food?>(() async {
-      final groceryRef = getGroceryReference(groceryContext: groceryContext);
-      DocumentReference foodDoc = groceryRef.doc(food.id);
+      final foodsRef = _getFoodsReference(foodsContext: foodsContext);
+      DocumentReference foodDoc = foodsRef.doc(food.id);
       foodDoc.update({'isPurchased': !food.isPurchased});
       DocumentSnapshot updatedFood = await foodDoc.get();
 
@@ -305,76 +222,58 @@ class GroceriesService {
   }
 
   /// Query that deletes a food item in the grocery store
-  Future<void> deleteFoodFromGrocery({
-    required Food food,
-    required GroceryContext groceryContext,
-  }) async {
+  Future<void> deleteFood({required Food food, required FoodsContext foodsContext}) async {
     await RequestHandler.run(() async {
-      final groceryRef = getGroceryReference(groceryContext: groceryContext);
-      await groceryRef.doc(food.id).delete();
+      final foodsRef = _getFoodsReference(foodsContext: foodsContext);
+      await foodsRef.doc(food.id).delete();
       if (food.imgUrl != '') {
         await SharedService().deleteImage(food.imgUrl);
       }
 
-      await _changeStateSavedFoodAddedToGrocery(
-        food: food,
-        groceryContext: groceryContext,
-        newStateValue: false,
-      );
+      await _setSavedFoodIsAddedToFoodList(food: food, foodsContext: foodsContext, currentStateValue: false);
     });
   }
 
-  Future<void> _changeStateSavedFoodAddedToGrocery({
+  Future<void> _setSavedFoodIsAddedToFoodList({
     required Food food,
-    required GroceryContext groceryContext,
-    required bool newStateValue,
+    required FoodsContext foodsContext,
+    required bool currentStateValue,
   }) async {
-    final groceryRef = await getGroceryReference(
-      groceryContext: groceryContext,
-      isSavedGroceryRef: true,
+    final foodListRef = await _getFoodsReference(
+      foodsContext: foodsContext,
+      isSavedfoodsRef: true,
     ).where('name', isEqualTo: food.name).get();
 
-    if (groceryRef.docs.isNotEmpty) {
-      for (final savedFoodDoc in groceryRef.docs) {
-        await savedFoodDoc.reference.update({'addedToGrocery': newStateValue});
+    if (foodListRef.docs.isNotEmpty) {
+      for (final savedFoodDoc in foodListRef.docs) {
+        await savedFoodDoc.reference.update({'addedToGrocery': currentStateValue});
       }
     }
   }
 
   /// Query that deletes a food from the list of saved foods
-  Future<void> deletesavedFood({
-    required SavedFood savedfood,
-    required GroceryContext groceryContext,
-  }) async {
+  Future<void> deletesavedFood({required SavedFood savedfood, required FoodsContext foodsContext}) async {
     await RequestHandler.run(() async {
-      final groceryRef = getGroceryReference(
-        groceryContext: groceryContext,
-        isSavedGroceryRef: true,
-      );
-      await groceryRef.doc(savedfood.id).delete();
+      final foodsRef = _getFoodsReference(foodsContext: foodsContext, isSavedfoodsRef: true);
+      await foodsRef.doc(savedfood.id).delete();
     });
   }
 
-  CollectionReference getGroceryReference({
-    required GroceryContext groceryContext,
-    isSavedGroceryRef = false,
-  }) {
-    if (groceryContext.typeOfGroceryList == TypeOfGroceryList.housholdGrocery) {
-      return _firestore
-          .collection(SharedStaticValues.colHouseholds)
-          .doc(groceryContext.household.id)
-          .collection(
-            isSavedGroceryRef ? 'SavedGroceries' : SharedStaticValues.colFoods,
-          );
+  CollectionReference _getFoodsReference({required FoodsContext foodsContext, isSavedfoodsRef = false}) {
+    if (foodsContext.typeOfFoodList == TypeOfFoodList.householdFoods) {
+      if (isSavedfoodsRef) {
+        return _col.getHouseholdSavedFoods(householdId: foodsContext.household.id);
+      } else {
+        return _col.getHouseholdFoods(householdId: foodsContext.household.id);
+      }
     } else {
-      return _firestore
-          .collection(SharedStaticValues.colMembers)
-          .doc(groceryContext.member.id)
-          .collection(
-            isSavedGroceryRef ? 'SavedGroceries' : SharedStaticValues.colFoods,
-          );
+      if (isSavedfoodsRef) {
+        return _col.getMemberSavedFoods(memberId: foodsContext.member.id);
+      } else {
+        return _col.getMemberFoods(memberId: foodsContext.member.id);
+      }
     }
   }
 }
 
-enum TypeOfGroceryList { housholdGrocery, userGrocery }
+enum TypeOfFoodList { householdFoods, memberFoods }

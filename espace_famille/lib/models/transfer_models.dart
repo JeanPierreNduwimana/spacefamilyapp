@@ -7,20 +7,14 @@ part 'transfer_models.g.dart';
 ///
 @JsonSerializable()
 class SignUpRequest {
-  SignUpRequest(
-    this.username,
-    this.birthday,
-    this.password,
-    this.confirmPassword,
-  );
+  SignUpRequest(this.username, this.birthday, this.password, this.confirmPassword);
 
   String username;
   String birthday;
   String password;
   String confirmPassword;
 
-  factory SignUpRequest.fromJson(Map<String, dynamic> json) =>
-      _$SignUpRequestFromJson(json);
+  factory SignUpRequest.fromJson(Map<String, dynamic> json) => _$SignUpRequestFromJson(json);
   Map<String, dynamic> toJson() => _$SignUpRequestToJson(this);
 }
 
@@ -31,20 +25,13 @@ class LogInRequest {
   String username;
   String password;
 
-  factory LogInRequest.fromJson(Map<String, dynamic> json) =>
-      _$LogInRequestFromJson(json);
+  factory LogInRequest.fromJson(Map<String, dynamic> json) => _$LogInRequestFromJson(json);
   Map<String, dynamic> toJson() => _$LogInRequestToJson(this);
 }
 
 @JsonSerializable()
 class Member {
-  Member(
-    this.birthday,
-    this.id,
-    this.profileDescr,
-    this.profileImgUrl,
-    this.username,
-  );
+  Member(this.birthday, this.id, this.profileDescr, this.profileImgUrl, this.username);
 
   @TimestampConverter()
   DateTime birthday;
@@ -66,12 +53,7 @@ abstract class FoodModel {
   @TimestampConverter()
   DateTime dateAdded;
 
-  FoodModel({
-    required this.id,
-    required this.imgUrl,
-    required this.name,
-    required this.dateAdded,
-  });
+  FoodModel({required this.id, required this.imgUrl, required this.name, required this.dateAdded});
 }
 
 @JsonSerializable()
@@ -103,17 +85,16 @@ class SavedFood extends FoodModel {
   int quantity = 0;
 
   @JsonKey(defaultValue: false)
-  bool addedToGrocery;
+  bool addedToFoodList;
 
   SavedFood({
     required super.imgUrl,
     required super.id,
     required super.name,
     required super.dateAdded,
-    required this.addedToGrocery,
+    required this.addedToFoodList,
   });
-  factory SavedFood.fromJson(Map<String, dynamic> json) =>
-      _$SavedFoodFromJson(json);
+  factory SavedFood.fromJson(Map<String, dynamic> json) => _$SavedFoodFromJson(json);
   Map<String, dynamic> toJson() => _$SavedFoodToJson(this);
 }
 
@@ -142,15 +123,7 @@ class Post {
   String imgUrl;
   int commentCount;
 
-  Post(
-    this.id,
-    this.owner,
-    this.content,
-    this.date,
-    this.likesCount,
-    this.imgUrl,
-    this.commentCount,
-  );
+  Post(this.id, this.owner, this.content, this.date, this.likesCount, this.imgUrl, this.commentCount);
 
   // Ajouter pour la sérialisation si nécessaire
   factory Post.fromJson(Map<String, dynamic> json) => _$PostFromJson(json);
@@ -173,17 +146,9 @@ class Comment {
   @JsonKey(includeFromJson: false)
   List<Comment> replies = [];
 
-  Comment(
-    this.id,
-    this.replyingTo,
-    this.owner,
-    this.content,
-    this.date,
-    this.likesCount,
-  );
+  Comment(this.id, this.replyingTo, this.owner, this.content, this.date, this.likesCount);
 
-  factory Comment.fromJson(Map<String, dynamic> json) =>
-      _$CommentFromJson(json);
+  factory Comment.fromJson(Map<String, dynamic> json) => _$CommentFromJson(json);
   Map<String, dynamic> toJson() => _$CommentToJson(this);
 }
 
@@ -195,27 +160,26 @@ class Household {
   String imgUrl;
   Household(this.id, this.name, this.code, this.imgUrl);
 
-  factory Household.fromJson(Map<String, dynamic> json) =>
-      _$HouseholdFromJson(json);
+  factory Household.fromJson(Map<String, dynamic> json) => _$HouseholdFromJson(json);
   Map<String, dynamic> toJson() => _$HouseholdToJson(this);
 }
 
-class GroceryListByType {
+class FoodListByType {
   final String householdOrUserId;
-  final String groceryTitleName;
+  final String foodListTitleName;
   final String relatedImgUrl;
-  final List<Food> groceryList;
-  final bool isUserGrocery;
-  final Stream<List<Food>> groceryToStream;
-  final TypeOfGroceryList typeOfGroceryList;
-  GroceryListByType({
+  final List<Food> foodList;
+  final bool isUserFoodList;
+  final Stream<List<Food>> foodListToStream;
+  final TypeOfFoodList typeOfFoodList;
+  FoodListByType({
     required this.householdOrUserId,
-    required this.groceryTitleName,
+    required this.foodListTitleName,
     required this.relatedImgUrl,
-    required this.groceryList,
-    this.isUserGrocery = false,
-    required this.groceryToStream,
-    required this.typeOfGroceryList,
+    required this.foodList,
+    this.isUserFoodList = false,
+    required this.foodListToStream,
+    required this.typeOfFoodList,
   });
 }
 
