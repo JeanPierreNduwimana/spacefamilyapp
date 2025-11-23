@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 class MainButton extends StatefulWidget {
   final Future<void> Function()? onPressed;
-  final String buttonText;
+  final String buttonLabel;
   final Color? foreGroundColor;
   final Color? backGroundColor;
   final Widget? icon;
@@ -12,7 +12,7 @@ class MainButton extends StatefulWidget {
   final double? elevation;
   const MainButton({
     super.key,
-    required this.buttonText,
+    required this.buttonLabel,
     this.onPressed,
     this.foreGroundColor,
     this.backGroundColor,
@@ -82,9 +82,7 @@ class _MainButtonState extends State<MainButton> {
         elevation: widget.elevation,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: widget.bordered
-              ? BorderSide(color: _primaryColor.withOpacity(0.4))
-              : BorderSide.none,
+          side: widget.bordered ? BorderSide(color: _primaryColor.withOpacity(0.4)) : BorderSide.none,
         ),
       ),
       icon: SizedBox(height: 20, child: widget.icon),
@@ -95,13 +93,10 @@ class _MainButtonState extends State<MainButton> {
             return const SizedBox(
               height: 20,
               width: 20,
-              child: CircularProgressIndicator(
-                color: Colors.white,
-                strokeWidth: 2.5,
-              ),
+              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
             );
           } else {
-            return Text(widget.buttonText);
+            return Text(widget.buttonLabel);
           }
         },
       ),
