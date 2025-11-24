@@ -1,3 +1,4 @@
+import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
 
 class MainButton extends StatefulWidget {
@@ -27,9 +28,8 @@ class MainButton extends StatefulWidget {
   State<MainButton> createState() => _MainButtonState();
 }
 
-bool _loadingStateTrigger = false;
-
 class _MainButtonState extends State<MainButton> {
+  bool _loadingStateTrigger = false;
   final Color _primaryColor = Color(0xFF008DA8);
   final Color _secondaryColor = Colors.white;
 
@@ -67,11 +67,12 @@ class _MainButtonState extends State<MainButton> {
           });
 
           if (widget.onPressed != null) {
-            await widget.onPressed!();
+            await widget.onPressed!().whenComplete(() {
+              setState(() {
+                _loadingStateTrigger = false;
+              });
+            });
           }
-          setState(() {
-            _loadingStateTrigger = false;
-          });
         }
       },
       style: ElevatedButton.styleFrom(
@@ -82,24 +83,110 @@ class _MainButtonState extends State<MainButton> {
         elevation: widget.elevation,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: widget.bordered ? BorderSide(color: _primaryColor.withOpacity(0.4)) : BorderSide.none,
+          side: widget.bordered ? BorderSide(color: _getForegroundColor().withOpacity(0.4)) : BorderSide.none,
         ),
       ),
-      icon: SizedBox(height: 20, child: widget.icon),
+      icon: _loadingStateTrigger ? SizedBox.shrink() : SizedBox(height: 20, child: widget.icon),
       iconAlignment: widget.iconAlignment,
       label: Builder(
         builder: (context) {
           if (_loadingStateTrigger) {
-            return const SizedBox(
+            return SizedBox(
               height: 20,
               width: 20,
-              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
+              child: CircularProgressIndicator(color: _getForegroundColor(), strokeWidth: 2.5),
             );
           } else {
             return Text(widget.buttonLabel);
           }
         },
       ),
+    );
+  }
+}
+
+///********************************************************************/////
+/// SMALL BUTTON
+/// *******************************************************************////
+
+class SmallButton extends StatefulWidget {
+  final void Function()? onPressed;
+  final Future<void> Function()? onPressedAsync;
+  final IconData iconData;
+  final double elevation;
+  final ShapeBorder shape;
+  final double size;
+  final bool secondaryButton;
+  final Color? backgroundColor;
+  final Color? foregroundColor;
+  const SmallButton({
+    super.key,
+    this.onPressed,
+    this.onPressedAsync,
+    required this.iconData,
+    this.elevation = 2,
+    this.shape = const CircleBorder(),
+    this.size = 36,
+    this.secondaryButton = false,
+    this.backgroundColor,
+    this.foregroundColor,
+  });
+
+  @override
+  State<SmallButton> createState() => _SmallButtonState();
+}
+
+class _SmallButtonState extends State<SmallButton> {
+  bool _loadingStateTrigger = false;
+
+  Color _getbackgroundColor() {
+    if (widget.backgroundColor != null) {
+      return widget.backgroundColor!;
+    }
+
+    if (widget.secondaryButton) {
+      return Colors.white;
+    } else {
+      return Colors.redAccent;
+    }
+  }
+
+  Color _getforegroundColor() {
+    if (widget.foregroundColor != null) {
+      return widget.foregroundColor!;
+    }
+
+    if (widget.secondaryButton) {
+      return Colors.redAccent;
+    } else {
+      return Colors.white;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RawMaterialButton(
+      onPressed: widget.onPressedAsync != null
+          ? () async {
+              if (!_loadingStateTrigger) {
+                setState(() {
+                  _loadingStateTrigger = true;
+                });
+                await widget.onPressedAsync!().whenComplete(() {
+                  setState(() {
+                    _loadingStateTrigger = false;
+                  });
+                });
+              }
+            }
+          : widget.onPressed,
+      elevation: widget.elevation,
+      constraints: BoxConstraints(minWidth: widget.size, minHeight: widget.size),
+      shape: widget.shape,
+      fillColor: _getbackgroundColor(),
+      child: _loadingStateTrigger
+          ? WidgetService().loadingCircle(size: 20)
+          : Icon(widget.iconData, color: _getforegroundColor()),
     );
   }
 }

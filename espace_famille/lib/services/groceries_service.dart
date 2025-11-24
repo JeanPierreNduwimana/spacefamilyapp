@@ -147,8 +147,8 @@ class FoodService {
     });
   }
 
-  /// Request for registration of a food
-  Future<void> addSavedFood({required SavedFood savedFood, required FoodsContext foodsContext}) async {
+  // Request to add a food from saved food
+  Future<void> addSavedFoodToFoodList({required SavedFood savedFood, required FoodsContext foodsContext}) async {
     await RequestHandler.run(() async {
       CollectionReference foodListRef = _getFoodsReference(foodsContext: foodsContext);
       String foodDocId = foodListRef.doc().id;
@@ -163,7 +163,9 @@ class FoodService {
         quantity: savedFood.quantity,
       );
 
-      await foodListRef.doc(foodDocId).set(foodToAdd.toJson());
+      await addFood(food: foodToAdd, foodImageFile: null, foodsContext: foodsContext);
+
+      //await foodListRef.doc(foodDocId).set(foodToAdd.toJson());
 
       await _setSavedFoodIsAddedToFoodList(food: foodToAdd, foodsContext: foodsContext, currentStateValue: true);
     });
