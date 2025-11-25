@@ -209,21 +209,45 @@ class SmallTextButton extends StatefulWidget {
   final void Function() onPressed;
   final String label;
   final bool bold;
+  final Color? backgroundColor;
+  final Color? foregroundColor;
 
-  const SmallTextButton({super.key, required this.onPressed, required this.label, this.bold = true});
+  const SmallTextButton({
+    super.key,
+    required this.onPressed,
+    required this.label,
+    this.bold = true,
+    this.backgroundColor,
+    this.foregroundColor,
+  });
 
   @override
   State<SmallTextButton> createState() => _SmallTextButtonState();
 }
 
 class _SmallTextButtonState extends State<SmallTextButton> {
+  bool _useStyle = false;
+
   @override
   Widget build(BuildContext context) {
+    _useStyle = (widget.backgroundColor != null || widget.foregroundColor != null);
+
     return TextButton(
       onPressed: widget.onPressed,
+      style: _useStyle
+          ? ElevatedButton.styleFrom(
+              backgroundColor: widget.backgroundColor,
+              foregroundColor: widget.foregroundColor,
+              side: widget.backgroundColor == null ? BorderSide(color: widget.foregroundColor!) : null,
+            )
+          : null,
       child: Text(
         widget.label,
-        style: TextStyle(color: Colors.black, fontSize: 16, fontWeight: widget.bold ? FontWeight.bold : FontWeight.normal),
+        style: TextStyle(
+          color: widget.foregroundColor ?? Colors.black,
+          fontSize: 16,
+          fontWeight: widget.bold ? FontWeight.bold : FontWeight.normal,
+        ),
       ),
     );
   }
