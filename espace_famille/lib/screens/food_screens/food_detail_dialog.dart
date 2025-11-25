@@ -130,6 +130,7 @@ class FoodDetailDialog {
       }
       setstate(() {
         descriptionLoading = false;
+        FormController.descr_aliment_controller.text = food.description;
         enableTextfield = !enableTextfield;
       });
     }
