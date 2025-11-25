@@ -1,19 +1,19 @@
+import 'package:espace_famille/generated/l10n.dart';
+import 'package:espace_famille/models/context_models.dart';
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/screens/member_screens/member_profile_screen.dart';
 import 'package:espace_famille/screens/posts_screens/dialog_create_edit_post.dart';
 import 'package:espace_famille/screens/posts_screens/dialog_reply_to.dart';
 import 'package:espace_famille/services/member_service.dart';
-import 'package:espace_famille/utils/navigation_service.dart';
+import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/utils/firebase_collections.dart';
+import 'package:espace_famille/utils/helpers.dart';
+import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/widgets/buttons.dart';
 import 'package:espace_famille/widgets/clickable_image_display.dart';
 import 'package:espace_famille/widgets/message_display.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:espace_famille/generated/l10n.dart';
-import 'package:espace_famille/services/posts_services.dart';
-import 'package:espace_famille/utils/helpers.dart';
-import 'package:espace_famille/models/context_models.dart';
 
 class PostCard extends StatefulWidget {
   final bool isDarkMode;

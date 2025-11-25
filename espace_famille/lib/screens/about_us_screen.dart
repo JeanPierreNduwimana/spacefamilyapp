@@ -1,8 +1,8 @@
 import 'package:espace_famille/widgets/shared_app_bar.dart';
 import 'package:flutter/material.dart';
 
-import '../widgets/widget_service.dart';
 import '../generated/l10n.dart';
+import '../widgets/widget_service.dart';
 
 class AboutUsScreen extends StatefulWidget {
   const AboutUsScreen({super.key});

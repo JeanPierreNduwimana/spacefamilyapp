@@ -1,10 +1,11 @@
 import 'dart:async';
+
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/services/member_service.dart';
+import 'package:espace_famille/services/network_monitor.dart';
 import 'package:espace_famille/services/shared_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:espace_famille/services/network_monitor.dart';
 
 class CurrentUserProvider with ChangeNotifier {
   ///Subscriptions

@@ -1,15 +1,15 @@
 import 'package:espace_famille/generated/l10n.dart';
+import 'package:espace_famille/models/context_models.dart';
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/screens/food_screens/food_list_screen.dart';
 import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/services/groceries_service.dart';
-import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/utils/helpers.dart';
+import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/message_display.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
-import 'package:espace_famille/models/context_models.dart';
 
 /// This class shows a liste of types of groceries
 ///  the first type is is the user's grocery

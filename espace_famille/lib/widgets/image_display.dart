@@ -1,7 +1,4 @@
-import 'dart:io';
-import 'package:espace_famille/widgets/image_uploader.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 
 class ImageDisplay extends StatelessWidget {

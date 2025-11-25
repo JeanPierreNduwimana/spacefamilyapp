@@ -1,6 +1,7 @@
 import 'package:espace_famille/widgets/message_display.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
 import 'package:flutter/material.dart';
+
 import '../widgets/widget_service.dart';
 
 class NotificationsScreen extends StatefulWidget {

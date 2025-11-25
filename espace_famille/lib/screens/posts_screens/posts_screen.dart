@@ -2,17 +2,17 @@ import 'package:espace_famille/models/context_models.dart';
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/screens/household_screens/no_household_screen.dart';
 import 'package:espace_famille/screens/posts_screens/dialog_create_edit_post.dart';
-import 'package:espace_famille/screens/posts_screens/post_comments_screen.dart';
 import 'package:espace_famille/screens/posts_screens/post_card.dart';
+import 'package:espace_famille/screens/posts_screens/post_comments_screen.dart';
 import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
 import 'package:espace_famille/widgets/shimmers_loading_state_handler.dart';
+import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:espace_famille/widgets/widget_service.dart';
 
 class PostsScreen extends StatefulWidget {
   const PostsScreen({super.key});

@@ -1,3 +1,4 @@
+import 'package:espace_famille/models/context_models.dart';
 import 'package:espace_famille/screens/home_page_screen.dart';
 import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/services/household_service.dart';
@@ -5,7 +6,6 @@ import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
-import 'package:espace_famille/models/context_models.dart';
 
 class NoHouseholdScreen extends StatefulWidget {
   const NoHouseholdScreen({super.key});

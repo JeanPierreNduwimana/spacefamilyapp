@@ -2,8 +2,9 @@ import 'package:espace_famille/widgets/shared_app_bar.dart';
 import 'package:espace_famille/widgets/shimmers_loading_state_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../widgets/widget_service.dart';
+
 import '../generated/l10n.dart';
+import '../widgets/widget_service.dart';
 
 class HomePageScreen extends StatefulWidget {
   const HomePageScreen({super.key});

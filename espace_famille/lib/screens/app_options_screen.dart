@@ -5,9 +5,10 @@ import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import '../generated/l10n.dart';
 import '../utils/current_user_provider.dart';
 import '../widgets/widget_service.dart';
-import '../generated/l10n.dart';
 import 'member_screens/member_profile_screen.dart';
 import 'notification_screen.dart';
 
