@@ -3,7 +3,7 @@ import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/screens/food_screens/food_list_screen.dart';
 import 'package:espace_famille/screens/household_screens/no_household_screen.dart';
 import 'package:espace_famille/screens/signin_screen.dart';
-import 'package:espace_famille/services/groceries_service.dart';
+import 'package:espace_famille/services/food_service.dart';
 import 'package:espace_famille/utils/current_user_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';

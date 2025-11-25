@@ -37,7 +37,7 @@ class FoodService {
               householdOrUserId: household.id,
               foodListTitleName: "My Grocery",
               isUserFoodList: true,
-              foodList: await _getMemberFoods(household.id, screenManager.connectionCheck),
+              foodList: await _get3UnpurchasedMemberFoods(household.id, screenManager.connectionCheck),
               foodListToStream: streamMemberFoods(screenManager.member.id),
               typeOfFoodList: TypeOfFoodList.memberFoods,
               relatedImgUrl: household.imgUrl,
@@ -48,7 +48,7 @@ class FoodService {
             FoodListByType(
               householdOrUserId: household.id,
               foodListTitleName: household.name,
-              foodList: await _getHouseholdFoods(household.id, screenManager.connectionCheck),
+              foodList: await _get3UnpurchasedHouseholdFoods(household.id, screenManager.connectionCheck),
               foodListToStream: streamHouseholdFoods(household.id),
               typeOfFoodList: TypeOfFoodList.householdFoods,
               relatedImgUrl: household.imgUrl,
@@ -60,21 +60,31 @@ class FoodService {
     }, defaultValue: []);
   }
 
-  /// this method is called by [getFoodListByType] to get user's grocery list
-  Future<List<Food>> _getMemberFoods(String memberId, bool connectionState) async {
+  /// this method is called by [getFoodListByType] to get a user's 3Unpurchased food list
+  Future<List<Food>> _get3UnpurchasedMemberFoods(String memberId, bool connectionState) async {
     _checkConnection(connectionState);
 
-    final taskSnapshot = await _col.getMemberFoods(memberId: memberId).get();
+    final taskSnapshot = await _col
+        .getMemberFoods(memberId: memberId)
+        .where('isPurchased', isEqualTo: false)
+        .orderBy('dateAdded', descending: true)
+        .limit(3)
+        .get();
 
     return taskSnapshot.docs.map((doc) {
       return Food.fromJson(doc.data());
     }).toList()..sort((a, b) => b.dateAdded.compareTo(a.dateAdded));
   }
 
-  /// this method is called by [getFoodListByType] to get household's grocery list
-  Future<List<Food>> _getHouseholdFoods(String householdId, bool connectionState) async {
+  /// this method is called by [getFoodListByType] to get a household's 3 Unpurchased food list
+  Future<List<Food>> _get3UnpurchasedHouseholdFoods(String householdId, bool connectionState) async {
     _checkConnection(connectionState);
-    final foodsSnap = await _col.getHouseholdFoods(householdId: householdId).get();
+    final foodsSnap = await _col
+        .getHouseholdFoods(householdId: householdId)
+        .where('isPurchased', isEqualTo: false)
+        .orderBy('dateAdded', descending: true)
+        .limit(3)
+        .get();
 
     return foodsSnap.docs.map((doc) {
       return Food.fromJson(doc.data());

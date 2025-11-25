@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:espace_famille/services/groceries_service.dart';
+import 'package:espace_famille/services/food_service.dart';
 import 'package:json_annotation/json_annotation.dart';
 part 'transfer_models.g.dart';
 

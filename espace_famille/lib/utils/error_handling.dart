@@ -82,7 +82,8 @@ class ErrorHandling {
       case "network-request-failed":
         return "Erreur de connection.\nVeuillez verifier votre réseau.";
       default:
-        return "Erreur d'authentification: ${e.message}";
+        // return "Erreur d'authentification: ${e.message}";
+        return 'Sorry, there is an error';
     }
   }
 
@@ -105,7 +106,8 @@ class ErrorHandling {
         return "Opération annulée";
 
       default:
-        return e.message ?? e.code;
+        //return e.message ?? e.code;
+        return 'Sorry, there is an error';
     }
   }
 }

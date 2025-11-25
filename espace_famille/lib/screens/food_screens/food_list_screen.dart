@@ -6,7 +6,7 @@ import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/screens/food_screens/add_food_dialog.dart';
 import 'package:espace_famille/screens/household_screens/no_household_screen.dart';
 import 'package:espace_famille/screens/screen_manager.dart';
-import 'package:espace_famille/services/groceries_service.dart';
+import 'package:espace_famille/services/food_service.dart';
 import 'package:espace_famille/utils/error_handling.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
 import 'package:espace_famille/utils/helpers.dart';

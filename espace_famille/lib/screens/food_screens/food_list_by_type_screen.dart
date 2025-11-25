@@ -3,7 +3,7 @@ import 'package:espace_famille/models/context_models.dart';
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/screens/food_screens/food_list_screen.dart';
 import 'package:espace_famille/screens/screen_manager.dart';
-import 'package:espace_famille/services/groceries_service.dart';
+import 'package:espace_famille/services/food_service.dart';
 import 'package:espace_famille/utils/helpers.dart';
 import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/widgets/image_display.dart';
@@ -98,10 +98,7 @@ class _FoodListByTypeScreenState extends State<FoodListByTypeScreen> {
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 spacing: 12,
-                                children: currentfoodListByType.foodList
-                                    .take(3)
-                                    .map((element) => _buildFoodCard(element))
-                                    .toList(),
+                                children: currentfoodListByType.foodList.map((element) => _buildFoodCard(element)).toList(),
                               ),
                             ],
                           )
