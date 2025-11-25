@@ -1,23 +1,26 @@
 import 'dart:async';
+
+import 'package:espace_famille/generated/l10n.dart';
+import 'package:espace_famille/models/context_models.dart';
+import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/screens/food_screens/add_food_dialog.dart';
 import 'package:espace_famille/screens/household_screens/no_household_screen.dart';
 import 'package:espace_famille/screens/screen_manager.dart';
+import 'package:espace_famille/services/groceries_service.dart';
 import 'package:espace_famille/utils/error_handling.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
 import 'package:espace_famille/utils/helpers.dart';
 import 'package:espace_famille/utils/navigation_service.dart';
+import 'package:espace_famille/widgets/buttons.dart';
+import 'package:espace_famille/widgets/clickable_image_display.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/message_display.dart';
 import 'package:espace_famille/widgets/shimmers_loading_state_handler.dart';
-import 'package:flutter/material.dart';
-import 'package:espace_famille/generated/l10n.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
-import 'package:espace_famille/models/transfer_models.dart';
-import 'package:espace_famille/services/groceries_service.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import 'food_detail_dialog.dart';
-import 'package:espace_famille/widgets/clickable_image_display.dart';
-import 'package:espace_famille/models/context_models.dart';
 
 class FoodListScreen extends StatefulWidget {
   final List<FoodListByType> foodListByType;
@@ -81,74 +84,98 @@ class _FoodListScreenState extends State<FoodListScreen> {
     }
   }
 
-  Widget buildScafford(FoodsContext fooodsContext, FoodListByType foodListToShow) {
+  Future<void> _setfoodPurchasedState({required FoodsContext foodsContext, required bool setToPurchased}) async {
+    if (!_multipleDeleteLoadingState && _selectedFoodList.isNotEmpty) {
+      for (final food in _selectedFoodList) {
+        if (food.isPurchased != setToPurchased) {
+          await FoodService().setPurchasedFood(food: food, foodsContext: foodsContext);
+        }
+      }
+
+      setState(() {
+        _selectedFoodList = [];
+        _multipleSelectActivated = false;
+      });
+    }
+  }
+
+  Widget buildScafford(FoodsContext foodsContext, FoodListByType foodListToShow) {
     return Scaffold(
-      appBar: _foodListAppBar(fooodsContext, foodListToShow),
-      body: _bodyStreamBuilder(fooodsContext, foodListToShow),
+      appBar: _foodListAppBar(foodsContext, foodListToShow),
+      body: _bodyStreamBuilder(foodsContext, foodListToShow),
       bottomNavigationBar: WidgetService().navigationBar(context, 1, setState),
       floatingActionButton: _multipleSelectActivated
           ? Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                FloatingActionButton.small(
+                _smallFAB(
                   onPressed: () async {
-                    if (!_multipleDeleteLoadingState && _selectedFoodList.isNotEmpty) {
-                      setState(() {
-                        _multipleDeleteLoadingState = true;
-                      });
-                      for (final food in _selectedFoodList) {
-                        await FoodService().deleteFood(food: food, foodsContext: fooodsContext);
-                      }
-                      setState(() {
-                        _selectedFoodList = [];
-                        _multipleSelectActivated = false;
-                        _multipleDeleteLoadingState = false;
-                      });
+                    for (final food in _selectedFoodList) {
+                      await FoodService().deleteFood(food: food, foodsContext: foodsContext);
                     }
                   },
+                  foodsContext: foodsContext,
+                  iconData: Icons.delete,
                   backgroundColor: Colors.redAccent.shade200,
-                  child: _multipleDeleteLoadingState
-                      ? WidgetService().loadingCircle()
-                      : Icon(Icons.delete, color: Colors.white),
+                  foregroundColor: Colors.white,
                 ),
                 SizedBox(width: 24),
-                FloatingActionButton.small(
-                  onPressed: () async {
-                    if (!_multipleValidateLoadingState && _selectedFoodList.isNotEmpty) {
-                      setState(() {
-                        _multipleValidateLoadingState = true;
-                      });
-                      for (final food in _selectedFoodList) {
-                        await FoodService().setPurchasedFood(food: food, foodsContext: fooodsContext);
-                      }
-                      setState(() {
-                        _selectedFoodList = [];
-                        _multipleSelectActivated = false;
-                        _multipleValidateLoadingState = false;
-                      });
-                    }
-                  },
+                _smallFAB(
+                  onPressed: () async => _setfoodPurchasedState(foodsContext: foodsContext, setToPurchased: true),
+                  foodsContext: foodsContext,
+                  iconData: Icons.check,
                   backgroundColor: Colors.green.shade200,
-                  child: _multipleDeleteLoadingState
-                      ? WidgetService().loadingCircle()
-                      : Icon(Icons.check_circle, color: Colors.white),
+                  foregroundColor: Colors.white,
                 ),
                 SizedBox(width: 24),
-                FloatingActionButton.small(
+                _smallFAB(
+                  onPressed: () async => _setfoodPurchasedState(foodsContext: foodsContext, setToPurchased: false),
+                  foodsContext: foodsContext,
+                  iconData: Icons.remove,
                   backgroundColor: Colors.white,
                   foregroundColor: Colors.redAccent,
-                  child: Icon(Icons.cancel_outlined),
-                  onPressed: () {
+                ),
+                SizedBox(width: 24),
+                _smallFAB(
+                  onPressed: () async {
                     setState(() {
                       _selectedFoodList = [];
                       _multipleSelectActivated = false;
                     });
                   },
+                  foodsContext: foodsContext,
+                  iconData: Icons.undo,
+                  backgroundColor: Colors.white,
+                  foregroundColor: Colors.redAccent,
                 ),
               ],
             )
           : null,
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+    );
+  }
+
+  Widget _smallFAB({
+    required Future<void> Function() onPressed,
+    required FoodsContext foodsContext,
+    required IconData iconData,
+    required Color backgroundColor,
+    required Color foregroundColor,
+  }) {
+    return FloatingActionButton.small(
+      onPressed: () async {
+        setState(() {
+          _multipleDeleteLoadingState = true;
+        });
+        await onPressed();
+        setState(() {
+          _selectedFoodList = [];
+          _multipleSelectActivated = false;
+          _multipleDeleteLoadingState = false;
+        });
+      },
+      backgroundColor: backgroundColor,
+      child: _multipleDeleteLoadingState ? WidgetService().loadingCircle(size: 20) : Icon(iconData, color: foregroundColor),
     );
   }
 
@@ -188,17 +215,15 @@ class _FoodListScreenState extends State<FoodListScreen> {
       color: Colors.redAccent,
       child: CustomScrollView(
         slivers: [
-          SliverToBoxAdapter(child: _headerOffoodList()),
+          SliverToBoxAdapter(child: _foodListHeader()),
           SliverToBoxAdapter(
             child: _multipleSelectActivated
                 ? Padding(
-                    padding: EdgeInsets.only(left: 100, right: 100),
-                    child: TextButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: allFoodSelected ? Colors.white : Colors.redAccent,
-                        foregroundColor: allFoodSelected ? Colors.redAccent : Colors.white,
-                      ),
-                      onPressed: () {
+                    padding: EdgeInsets.only(left: 100, right: 100, bottom: 10),
+                    child: MainButton(
+                      backgroundColor: allFoodSelected ? Colors.white : Colors.redAccent,
+                      foregroundColor: allFoodSelected ? Colors.redAccent : Colors.white,
+                      onPressed: () async {
                         _selectedFoodList = [];
 
                         if (!allFoodSelected) {
@@ -207,7 +232,7 @@ class _FoodListScreenState extends State<FoodListScreen> {
 
                         setState(() {});
                       },
-                      child: Text(allFoodSelected ? 'Déselectionner tout' : 'Selectionner tout'),
+                      buttonLabel: allFoodSelected ? 'Déselectionner tout' : 'Selectionner tout',
                     ),
                   )
                 : SizedBox.shrink(),
@@ -216,8 +241,8 @@ class _FoodListScreenState extends State<FoodListScreen> {
             key: ValueKey(foodList.hashCode),
             delegate: SliverChildBuilderDelegate((context, index) {
               return _multipleSelectActivated
-                  ? _foodListSelectMultipleItem(foodList[index])
-                  : _buildFoodItem(foodList[index], fooodsContext);
+                  ? _selectableFoodItem(foodList[index])
+                  : _dismissibleFoodItem(foodList[index], fooodsContext);
             }, childCount: foodList.length),
           ),
           SliverToBoxAdapter(child: _quickAddFoodItem(foodList.isEmpty, fooodsContext)),
@@ -227,7 +252,7 @@ class _FoodListScreenState extends State<FoodListScreen> {
     );
   }
 
-  Widget _headerOffoodList() {
+  Widget _foodListHeader() {
     return Container(
       margin: const EdgeInsets.all(8),
       padding: const EdgeInsets.all(8),
@@ -448,7 +473,7 @@ class _FoodListScreenState extends State<FoodListScreen> {
     );
   }
 
-  Widget _buildFoodItem(Food food, FoodsContext fooodsContext) {
+  Widget _dismissibleFoodItem(Food food, FoodsContext fooodsContext) {
     return Dismissible(
       key: Key(food.name),
       background: Container(
@@ -576,7 +601,7 @@ class _FoodListScreenState extends State<FoodListScreen> {
     );
   }
 
-  Widget _foodListSelectMultipleItem(Food food) {
+  Widget _selectableFoodItem(Food food) {
     final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
     bool isFoodCardSelected = _selectedFoodList.contains(food);
 
@@ -637,20 +662,27 @@ class _FoodListScreenState extends State<FoodListScreen> {
               child: Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  //border: ,
-                  color: food.isPurchased ? Colors.grey.withOpacity(0.3) : Colors.red.withOpacity(0.6),
+                  color: food.isPurchased ? Colors.green.shade600 : Colors.red.withOpacity(0.6),
                   shape: BoxShape.circle,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Text(
-                      food.quantity == 0 ? '-' : food.quantity.toString(),
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white),
-                    ),
-                    Text(S.of(context).labelQuantityShorted, style: const TextStyle(fontSize: 10, color: Colors.white)),
-                  ],
-                ),
+                child: food.isPurchased
+                    ? Padding(
+                        padding: const EdgeInsets.all(4.0),
+                        child: Icon(Icons.check_sharp, color: Colors.white),
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text(
+                            food.quantity == 0 ? '-' : food.quantity.toString(),
+                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white),
+                          ),
+                          Text(
+                            S.of(context).labelQuantityShorted,
+                            style: const TextStyle(fontSize: 10, color: Colors.white),
+                          ),
+                        ],
+                      ),
               ),
             ),
           ],
