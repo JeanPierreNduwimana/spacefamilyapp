@@ -1,10 +1,9 @@
 import 'package:espace_famille/generated/l10n.dart';
 import 'package:espace_famille/models/context_models.dart';
-import 'package:espace_famille/models/transfer_models.dart';
+import 'package:espace_famille/models/posts_models.dart';
 import 'package:espace_famille/screens/member_screens/member_profile_screen.dart';
 import 'package:espace_famille/screens/posts_screens/dialog_create_edit_post.dart';
 import 'package:espace_famille/screens/posts_screens/dialog_reply_to.dart';
-import 'package:espace_famille/services/member_service.dart';
 import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/utils/firebase_collections.dart';
 import 'package:espace_famille/utils/helpers.dart';
@@ -27,20 +26,11 @@ class PostCard extends StatefulWidget {
 }
 
 class _PostCardState extends State<PostCard> {
-  String _postOwnerName = '';
   bool _postLikedByUser = false;
 
   Future<void> _initPostCard() async {
     bool result = await PostsService().isContentLikedByUser(screenContext: widget.screenContext, contentId: widget.post.id);
-    final member = await MemberService().getMember(widget.post.owner);
-
     if (!mounted) return;
-
-    if (member == null) {
-      _postOwnerName = 'Owner not found';
-    } else {
-      _postOwnerName = member.username;
-    }
     _postLikedByUser = result;
     setState(() {});
   }
@@ -76,7 +66,7 @@ class _PostCardState extends State<PostCard> {
               Row(
                 children: [
                   ClickableImageDisplay(
-                    imageUrl: widget.screenContext.member.profileImgUrl,
+                    imageUrl: widget.post.ownerImgUrl,
                     connectionState: widget.screenContext.connectionCheck,
                     onTap: () => NavigationService.navigateTo(MemberProfileScreen()),
                     ovalShaped: true,
@@ -84,18 +74,18 @@ class _PostCardState extends State<PostCard> {
                   ),
                   const SizedBox(width: 12),
                   Text(
-                    _postOwnerName,
+                    widget.post.ownerName,
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, overflow: TextOverflow.ellipsis),
                   ),
                 ],
               ),
-              if (widget.post.owner == FirebaseAuth.instance.currentUser?.uid)
+              if (widget.post.ownerId == FirebaseAuth.instance.currentUser?.uid)
                 Row(
                   children: [
                     SmallButton(
                       onPressed: () => DialogCreateEditPost(
                         screenContext: widget.screenContext,
-                        currentImage: widget.post.imgUrl != '' ? Image.network(widget.post.imgUrl) : null,
+                        currentImage: widget.post.postImgUrl != '' ? Image.network(widget.post.postImgUrl) : null,
                         postToBeEdited: widget.post,
                       ).show(),
                       iconData: Icons.edit,
@@ -128,9 +118,9 @@ class _PostCardState extends State<PostCard> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(child: Text(widget.post.content)),
-              if (widget.post.imgUrl != '')
+              if (widget.post.postImgUrl != '')
                 ClickableImageDisplay(
-                  imageUrl: widget.post.imgUrl,
+                  imageUrl: widget.post.postImgUrl,
                   size: 60,
                   connectionState: widget.screenContext.connectionCheck,
                 ),
@@ -165,8 +155,10 @@ class _PostCardState extends State<PostCard> {
                   SmallButton(
                     onPressed: () => DialogReplyTo(
                       screenContext: widget.screenContext,
+                      contentOwnerName: widget.post.ownerName,
+                      contentOwnerImgUrl: widget.post.ownerImgUrl,
                       contentDescr: widget.post.content,
-                      contentDate: Helpers().displayTimeDuration(widget.post.date),
+                      contentDate: widget.post.date,
                       relatedPostId: widget.post.id,
                       postOrCommentId: widget.post.id,
                     ).show(),

@@ -6,27 +6,30 @@ part of 'transfer_models.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-SignUpRequest _$SignUpRequestFromJson(Map<String, dynamic> json) => SignUpRequest(
-  json['username'] as String,
-  json['birthday'] as String,
-  json['password'] as String,
-  json['confirmPassword'] as String,
-);
+SignUpRequest _$SignUpRequestFromJson(Map<String, dynamic> json) =>
+    SignUpRequest(
+      json['username'] as String,
+      json['birthday'] as String,
+      json['password'] as String,
+      json['confirmPassword'] as String,
+    );
 
-Map<String, dynamic> _$SignUpRequestToJson(SignUpRequest instance) => <String, dynamic>{
-  'username': instance.username,
-  'birthday': instance.birthday,
-  'password': instance.password,
-  'confirmPassword': instance.confirmPassword,
-};
+Map<String, dynamic> _$SignUpRequestToJson(SignUpRequest instance) =>
+    <String, dynamic>{
+      'username': instance.username,
+      'birthday': instance.birthday,
+      'password': instance.password,
+      'confirmPassword': instance.confirmPassword,
+    };
 
 LogInRequest _$LogInRequestFromJson(Map<String, dynamic> json) =>
     LogInRequest(json['username'] as String, json['password'] as String);
 
-Map<String, dynamic> _$LogInRequestToJson(LogInRequest instance) => <String, dynamic>{
-  'username': instance.username,
-  'password': instance.password,
-};
+Map<String, dynamic> _$LogInRequestToJson(LogInRequest instance) =>
+    <String, dynamic>{
+      'username': instance.username,
+      'password': instance.password,
+    };
 
 Member _$MemberFromJson(Map<String, dynamic> json) => Member(
   const TimestampConverter().fromJson(json['birthday'] as Timestamp),
@@ -46,7 +49,9 @@ Map<String, dynamic> _$MemberToJson(Member instance) => <String, dynamic>{
 
 Food _$FoodFromJson(Map<String, dynamic> json) => Food(
   addedBy: json['addedBy'] as String,
-  dateAdded: const TimestampConverter().fromJson(json['dateAdded'] as Timestamp),
+  dateAdded: const TimestampConverter().fromJson(
+    json['dateAdded'] as Timestamp,
+  ),
   description: json['description'] as String,
   imgUrl: json['imgUrl'] as String,
   id: json['id'] as String,
@@ -70,8 +75,10 @@ SavedFood _$SavedFoodFromJson(Map<String, dynamic> json) => SavedFood(
   imgUrl: json['imgUrl'] as String,
   id: json['id'] as String,
   name: json['name'] as String,
-  dateAdded: const TimestampConverter().fromJson(json['dateAdded'] as Timestamp),
-  addedToFoodList: json['addedToGrocery'] as bool? ?? false,
+  dateAdded: const TimestampConverter().fromJson(
+    json['dateAdded'] as Timestamp,
+  ),
+  addedToFoodList: json['addedToFoodList'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$SavedFoodToJson(SavedFood instance) => <String, dynamic>{
@@ -79,49 +86,15 @@ Map<String, dynamic> _$SavedFoodToJson(SavedFood instance) => <String, dynamic>{
   'imgUrl': instance.imgUrl,
   'name': instance.name,
   'dateAdded': const TimestampConverter().toJson(instance.dateAdded),
-  'addedToGrocery': instance.addedToFoodList,
+  'addedToFoodList': instance.addedToFoodList,
 };
 
-Post _$PostFromJson(Map<String, dynamic> json) => Post(
+Household _$HouseholdFromJson(Map<String, dynamic> json) => Household(
   json['id'] as String,
-  json['owner'] as String,
-  json['content'] as String,
-  const TimestampConverter().fromJson(json['date'] as Timestamp),
-  (json['likesCount'] as num).toInt(),
-  json['imgUrl'] as String? ?? '',
-  (json['commentCount'] as num).toInt(),
+  json['name'] as String,
+  json['code'] as String,
+  json['imgUrl'] as String,
 );
-
-Map<String, dynamic> _$PostToJson(Post instance) => <String, dynamic>{
-  'id': instance.id,
-  'owner': instance.owner,
-  'content': instance.content,
-  'date': const TimestampConverter().toJson(instance.date),
-  'likesCount': instance.likesCount,
-  'imgUrl': instance.imgUrl,
-  'commentCount': instance.commentCount,
-};
-
-Comment _$CommentFromJson(Map<String, dynamic> json) => Comment(
-  json['id'] as String,
-  json['replyingTo'] as String,
-  json['owner'] as String,
-  json['content'] as String,
-  const TimestampConverter().fromJson(json['date'] as Timestamp),
-  (json['likesCount'] as num).toInt(),
-);
-
-Map<String, dynamic> _$CommentToJson(Comment instance) => <String, dynamic>{
-  'id': instance.id,
-  'replyingTo': instance.replyingTo,
-  'owner': instance.owner,
-  'content': instance.content,
-  'date': const TimestampConverter().toJson(instance.date),
-  'likesCount': instance.likesCount,
-};
-
-Household _$HouseholdFromJson(Map<String, dynamic> json) =>
-    Household(json['id'] as String, json['name'] as String, json['code'] as String, json['imgUrl'] as String);
 
 Map<String, dynamic> _$HouseholdToJson(Household instance) => <String, dynamic>{
   'id': instance.id,

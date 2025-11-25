@@ -2,16 +2,22 @@ import 'package:espace_famille/generated/l10n.dart';
 import 'package:espace_famille/models/context_models.dart';
 import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
+import 'package:espace_famille/utils/helpers.dart';
+import 'package:espace_famille/widgets/image_display.dart';
 import 'package:flutter/material.dart';
 
 class DialogReplyTo {
   final ScreenContext screenContext;
+  final String contentOwnerName;
+  final String contentOwnerImgUrl;
   final String contentDescr;
-  final String contentDate;
+  final DateTime contentDate;
   final String relatedPostId;
   final String postOrCommentId;
   DialogReplyTo({
     required this.screenContext,
+    required this.contentOwnerName,
+    required this.contentOwnerImgUrl,
     required this.contentDescr,
     required this.contentDate,
     required this.relatedPostId,
@@ -48,24 +54,11 @@ class DialogReplyTo {
                             children: [
                               Row(
                                 children: [
-                                  SizedBox(
-                                    height: 30,
-                                    width: 30,
-                                    child: ClipOval(
-                                      child: Image.asset(
-                                        'assets/images/cat_profile_img.jpg',
-                                        semanticLabel: 'Image du profil',
-                                        fit: BoxFit.cover,
-                                      ),
-                                    ),
-                                  ),
+                                  ImageDisplay(imageUrl: contentOwnerImgUrl, ovalShaped: true, size: 30),
                                   const SizedBox(width: 12),
-                                  Text(
-                                    screenContext.member.username,
-                                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-                                  ),
+                                  Text(contentOwnerName, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                                   const SizedBox(width: 12),
-                                  Text(contentDate, style: TextStyle(fontSize: 14)),
+                                  Text(Helpers().displayTimeDuration(contentDate), style: TextStyle(fontSize: 14)),
                                 ],
                               ),
                               const SizedBox(height: 12),

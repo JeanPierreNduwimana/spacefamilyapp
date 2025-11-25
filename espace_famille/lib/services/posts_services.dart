@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:espace_famille/models/context_models.dart';
-import 'package:espace_famille/models/transfer_models.dart';
+import 'package:espace_famille/models/posts_models.dart';
 import 'package:espace_famille/services/request_handler.dart';
 import 'package:espace_famille/services/shared_service.dart';
 import 'package:espace_famille/utils/firebase_collections.dart';
@@ -37,14 +37,18 @@ class PostsService {
 
   Future<void> createPost({required String content, required ScreenContext screenContext, String? imageUrl}) async {
     await RequestHandler.run(() async {
-      await _col.getPosts(householdId: screenContext.household.id).add({
-        'content': content,
-        'date': Timestamp.now(),
-        'likesCount': 0,
-        'commentCount': 0,
-        'owner': screenContext.member.id,
-        'imgUrl': imageUrl ?? '',
-      });
+      final postsRef = _col.getPosts(householdId: screenContext.household.id);
+      final postNewID = postsRef.doc().id;
+      final postToCreate = Post(
+        id: postNewID,
+        ownerId: screenContext.member.id,
+        ownerName: screenContext.member.username,
+        ownerImgUrl: screenContext.member.profileImgUrl,
+        content: content,
+        date: DateTime.now(),
+        postImgUrl: imageUrl ?? '',
+      );
+      await postsRef.doc(postNewID).set(postToCreate.toJson());
     });
   }
 
@@ -55,17 +59,19 @@ class PostsService {
     required String newImgUrl,
   }) async {
     bool newImageUpdate = newImgUrl != '';
-    bool postHasImageAlready = post.imgUrl != '';
+    bool postHasImageAlready = post.postImgUrl != '';
 
     if (newImageUpdate) {
       if (postHasImageAlready) {
-        await SharedService().deleteImage(post.imgUrl);
+        await SharedService().deleteImage(post.postImgUrl);
       }
-      post.imgUrl = newImgUrl;
+      post.postImgUrl = newImgUrl;
     }
 
+    post.content = newContent;
+
     await RequestHandler.run(() async {
-      await _col.getPosts(householdId: householdId).doc(post.id).update({'imgUrl': post.imgUrl, 'content': newContent});
+      await _col.getPosts(householdId: householdId).doc(post.id).update(post.toJson());
     });
   }
 
@@ -116,20 +122,22 @@ class PostsService {
     required String content,
     required Function() onSuccess,
   }) async {
-    final batch = _col.firestore.batch();
-
     await RequestHandler.run(() async {
       // add comment
-      final commentRef = _col.getComments(householdId: screenContext.household.id).doc();
-      batch.set(commentRef, {
-        'content': content,
-        'owner': screenContext.member.id,
-        'date': Timestamp.now(),
-        'likesCount': 0,
-        'replyingTo': postOrCommentId,
-        'relatedPostId': relatedPostId,
-      });
-      await batch.commit();
+      final commentRef = _col.getComments(householdId: screenContext.household.id);
+      final commentNewID = commentRef.doc().id;
+      final commentToAdd = Comment(
+        id: commentNewID,
+        replyingTo: postOrCommentId,
+        relatedPostId: relatedPostId,
+        ownerId: screenContext.member.id,
+        ownerName: screenContext.member.username,
+        ownerImgUrl: screenContext.member.profileImgUrl,
+        content: content,
+        date: DateTime.now(),
+      );
+
+      await commentRef.doc(commentNewID).set(commentToAdd.toJson());
       onSuccess();
     });
   }
@@ -143,8 +151,7 @@ class PostsService {
   Stream<List<Comment>> streamComments(String householdId) {
     return _col.getComments(householdId: householdId).snapshots().map((snapshot) {
       return snapshot.docs.map((doc) {
-        final data = doc.data();
-        return Comment.fromJson({...data, 'id': doc.id});
+        return Comment.fromJson(doc.data());
       }).toList();
     });
   }
@@ -176,8 +183,8 @@ class PostsService {
       for (var doc in likes.docs) {
         await doc.reference.delete();
       }
-      if (post.imgUrl != '') {
-        await SharedService().deleteImage(post.imgUrl);
+      if (post.postImgUrl != '') {
+        await SharedService().deleteImage(post.postImgUrl);
       }
     });
   }

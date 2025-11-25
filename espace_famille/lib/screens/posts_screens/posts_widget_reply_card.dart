@@ -1,12 +1,10 @@
 import 'package:espace_famille/models/context_models.dart';
-import 'package:espace_famille/services/member_service.dart';
 import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/utils/firebase_collections.dart';
 import 'package:espace_famille/utils/helpers.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
-
-import '../../models/transfer_models.dart';
+import 'package:espace_famille/models/posts_models.dart';
 
 class BuildReply extends StatefulWidget {
   final Comment reply;
@@ -21,16 +19,9 @@ class BuildReply extends StatefulWidget {
 class _BuildReplyState extends State<BuildReply> {
   bool _replyLikedByUser = false;
   bool _likeManagerIsLoading = false;
-  String _ownerName = '';
 
   Future<void> _initReplyComment() async {
     bool result = await PostsService().isContentLikedByUser(screenContext: widget.screenContext, contentId: widget.reply.id);
-    final member = await MemberService().getMember(widget.reply.owner);
-    if (member != null) {
-      _ownerName = member.username;
-    } else {
-      _ownerName = 'Name not found';
-    }
     _replyLikedByUser = result;
     setState(() {});
   }
@@ -45,7 +36,7 @@ class _BuildReplyState extends State<BuildReply> {
   Widget build(BuildContext context) {
     return ListTile(
       leading: CircleAvatar(backgroundImage: AssetImage('assets/images/cat_profile_img.jpg')),
-      title: Text(_ownerName),
+      title: Text(widget.reply.ownerName),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

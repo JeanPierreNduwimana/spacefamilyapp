@@ -1,40 +1,33 @@
 import 'package:espace_famille/models/context_models.dart';
-import 'package:espace_famille/models/transfer_models.dart';
+import 'package:espace_famille/models/posts_models.dart';
 import 'package:espace_famille/screens/posts_screens/dialog_reply_to.dart';
 import 'package:espace_famille/screens/posts_screens/posts_widget_reply_card.dart';
-import 'package:espace_famille/services/member_service.dart';
 import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/utils/firebase_collections.dart';
 import 'package:espace_famille/utils/helpers.dart';
+import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
 
-class BuildComment extends StatefulWidget {
+class CommentCard extends StatefulWidget {
   final Comment comment;
   final String relatedPostId;
   final ScreenContext screenContext;
-  const BuildComment({super.key, required this.comment, required this.screenContext, required this.relatedPostId});
+  const CommentCard({super.key, required this.comment, required this.screenContext, required this.relatedPostId});
 
   @override
-  State<BuildComment> createState() => _BuildCommentState();
+  State<CommentCard> createState() => _CommentCardState();
 }
 
-class _BuildCommentState extends State<BuildComment> {
+class _CommentCardState extends State<CommentCard> {
   bool _commentLikedByUser = false;
   bool _likeManagerIsLoading = false;
-  String _commentOwnerName = '';
 
   Future<void> _initCommentCard() async {
     bool result = await PostsService().isContentLikedByUser(
       screenContext: widget.screenContext,
       contentId: widget.comment.id,
     );
-    final member = await MemberService().getMember(widget.comment.owner);
-    if (member != null) {
-      _commentOwnerName = member.username;
-    } else {
-      _commentOwnerName = 'Name Not Found';
-    }
     _commentLikedByUser = result;
     setState(() {});
   }
@@ -50,8 +43,8 @@ class _BuildCommentState extends State<BuildComment> {
     return Column(
       children: [
         ListTile(
-          leading: CircleAvatar(backgroundImage: AssetImage('assets/images/cat_profile_img.jpg')),
-          title: Text(_commentOwnerName),
+          leading: ImageDisplay(imageUrl: widget.comment.ownerImgUrl, ovalShaped: true, size: 46),
+          title: Text(widget.comment.ownerName),
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -99,7 +92,7 @@ class _BuildCommentState extends State<BuildComment> {
               ),
             ],
           ),
-          trailing: Text(Helpers().formatDate(widget.comment.date)),
+          trailing: Text(Helpers().displayTimeDuration(widget.comment.date)),
         ),
         if (widget.comment.showReplies && widget.comment.replies.isNotEmpty)
           Padding(
@@ -122,8 +115,10 @@ class _BuildCommentState extends State<BuildComment> {
                 child: Text('Répondre', style: TextStyle(color: Colors.cyan)),
                 onPressed: () => DialogReplyTo(
                   screenContext: widget.screenContext,
+                  contentOwnerName: widget.comment.ownerName,
+                  contentOwnerImgUrl: widget.comment.ownerImgUrl,
                   contentDescr: widget.comment.content,
-                  contentDate: Helpers().formatDate(widget.comment.date),
+                  contentDate: widget.comment.date,
                   relatedPostId: widget.relatedPostId,
                   postOrCommentId: widget.comment.id,
                 ).show(),

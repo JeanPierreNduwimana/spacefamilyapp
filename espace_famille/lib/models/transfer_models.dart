@@ -111,46 +111,6 @@ class TimestampConverter implements JsonConverter<DateTime, Timestamp> {
 
 ///MOVED MODELS
 ///
-@JsonSerializable()
-class Post {
-  String id;
-  String owner;
-  String content;
-  @TimestampConverter()
-  DateTime date;
-  int likesCount;
-  @JsonKey(defaultValue: '')
-  String imgUrl;
-  int commentCount;
-
-  Post(this.id, this.owner, this.content, this.date, this.likesCount, this.imgUrl, this.commentCount);
-
-  // Ajouter pour la sérialisation si nécessaire
-  factory Post.fromJson(Map<String, dynamic> json) => _$PostFromJson(json);
-  Map<String, dynamic> toJson() => _$PostToJson(this);
-}
-
-@JsonSerializable()
-class Comment {
-  String id;
-  String replyingTo;
-  String owner;
-  String content;
-  @TimestampConverter()
-  DateTime date;
-  int likesCount;
-  @JsonKey(includeFromJson: false)
-  int replyCount = 0;
-  @JsonKey(includeFromJson: false)
-  bool showReplies = false;
-  @JsonKey(includeFromJson: false)
-  List<Comment> replies = [];
-
-  Comment(this.id, this.replyingTo, this.owner, this.content, this.date, this.likesCount);
-
-  factory Comment.fromJson(Map<String, dynamic> json) => _$CommentFromJson(json);
-  Map<String, dynamic> toJson() => _$CommentToJson(this);
-}
 
 @JsonSerializable()
 class Household {

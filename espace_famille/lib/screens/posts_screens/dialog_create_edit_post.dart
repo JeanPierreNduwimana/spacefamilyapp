@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:espace_famille/generated/l10n.dart';
 import 'package:espace_famille/models/context_models.dart';
-import 'package:espace_famille/models/transfer_models.dart';
+import 'package:espace_famille/models/posts_models.dart';
 import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/services/shared_service.dart';
 import 'package:espace_famille/utils/firebase_collections.dart';

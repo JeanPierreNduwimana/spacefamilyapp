@@ -1,8 +1,8 @@
 import 'package:espace_famille/models/context_models.dart';
-import 'package:espace_famille/models/transfer_models.dart';
+import 'package:espace_famille/models/posts_models.dart';
 import 'package:espace_famille/screens/posts_screens/post_card.dart';
 import 'package:espace_famille/screens/posts_screens/posts_screen.dart';
-import 'package:espace_famille/screens/posts_screens/posts_widget_comment_card.dart';
+import 'package:espace_famille/screens/posts_screens/comment_card.dart';
 import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
@@ -47,19 +47,22 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
   }
 
   Widget buildBody() {
-    return StreamBuilder<Post>(
-      stream: PostsService().streamSinglePost(widget.screenContext.household.id, widget.postId),
-      builder: (context, snapshot) {
-        final streamedPost = snapshot.data;
-        if (snapshot.hasError || streamedPost == null) {
-          return _message(
-            'Chargement... \n \n'
-            'Si le chargement persiste, il se pourrait que ce post soit supprimer \n'
-            ' Si ce n\'est pas le cas, veuillez revenir en arrière et recharger le post.',
-          );
-        }
-        return _buildPostCommentScreen(streamedPost);
-      },
+    return RefreshIndicator(
+      onRefresh: () async => _onRefresh(),
+      child: StreamBuilder<Post>(
+        stream: PostsService().streamSinglePost(widget.screenContext.household.id, widget.postId),
+        builder: (context, snapshot) {
+          final streamedPost = snapshot.data;
+          if (snapshot.hasError || streamedPost == null) {
+            return _message(
+              'Chargement... \n \n'
+              'Si le chargement persiste, il se pourrait que ce post soit supprimer \n'
+              ' Si ce n\'est pas le cas, veuillez revenir en arrière et recharger le post.',
+            );
+          }
+          return _buildPostCommentScreen(streamedPost);
+        },
+      ),
     );
   }
 
@@ -128,7 +131,7 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
       child: Column(
         children: [
           Text(
-            '${_commentsListToShow.length} Commentaires',
+            '${_getCommentCount()} Commentaires',
             textAlign: TextAlign.right,
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
@@ -142,7 +145,7 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
               itemCount: _commentsListToShow.length,
               itemBuilder: (BuildContext context, int index) {
                 final comment = _commentsListToShow[index];
-                return BuildComment(comment: comment, relatedPostId: widget.postId, screenContext: widget.screenContext);
+                return CommentCard(comment: comment, relatedPostId: widget.postId, screenContext: widget.screenContext);
               },
             ),
           ),
@@ -181,9 +184,22 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
     );
   }
 
+  int _getCommentCount() {
+    int count = _commentsListToShow.length;
+    for (final c in _commentsListToShow) {
+      count += c.replies.length;
+    }
+
+    return count;
+  }
+
   void afficheSousCommentaire(int index) {
     setState(() {
       _commentsListToShow[index].showReplies = !_commentsListToShow[index].showReplies;
     });
+  }
+
+  void _onRefresh() {
+    setState(() {});
   }
 }
