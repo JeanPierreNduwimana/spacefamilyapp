@@ -15,6 +15,7 @@ class MainButton extends StatefulWidget {
   final bool mainButton;
   final bool bordered;
   final double? elevation;
+
   const MainButton({
     super.key,
     this.buttonLabel = '',
@@ -126,6 +127,7 @@ class SmallButton extends StatefulWidget {
   final bool secondaryButton;
   final Color? backgroundColor;
   final Color? foregroundColor;
+
   const SmallButton({
     super.key,
     this.onPressed,
@@ -207,6 +209,7 @@ class SmallTextButton extends StatefulWidget {
   final void Function() onPressed;
   final String label;
   final bool bold;
+
   const SmallTextButton({super.key, required this.onPressed, required this.label, this.bold = true});
 
   @override

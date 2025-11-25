@@ -27,8 +27,7 @@ class _AppOptionsScreenState extends State<AppOptionsScreen> {
     final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: SharedAppBar(
-          title: 'Profile', showProfileAction: false, titleColor: Colors.cyan),
+      appBar: SharedAppBar(title: 'Profile', showProfileAction: false, titleColor: Colors.cyan),
       body: ListView(
         children: [
           _buildListTile(
@@ -37,21 +36,13 @@ class _AppOptionsScreenState extends State<AppOptionsScreen> {
               height: 38,
               width: 38,
               child: ClipOval(
-                child: Image.asset(
-                  'assets/images/cat_profile_img.jpg',
-                  semanticLabel: 'Image du profil',
-                  fit: BoxFit.cover,
-                ),
+                child: Image.asset('assets/images/cat_profile_img.jpg', semanticLabel: 'Image du profil', fit: BoxFit.cover),
               ),
             ),
             S.of(context).appOptionProfile,
             Colors.cyan,
             () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (context) => const MemberProfileScreen()),
-              );
+              Navigator.push(context, MaterialPageRoute(builder: (context) => const MemberProfileScreen()));
             },
           ),
           _buildListTile(
@@ -61,11 +52,7 @@ class _AppOptionsScreenState extends State<AppOptionsScreen> {
               width: 36,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(4),
-                child: Image.asset(
-                  'assets/images/cat_profile_img.jpg',
-                  semanticLabel: 'Image du profil',
-                  fit: BoxFit.cover,
-                ),
+                child: Image.asset('assets/images/cat_profile_img.jpg', semanticLabel: 'Image du profil', fit: BoxFit.cover),
               ),
             ),
             S.of(context).appOptionFamily,
@@ -96,11 +83,7 @@ class _AppOptionsScreenState extends State<AppOptionsScreen> {
             S.of(context).appOptionNotifications,
             Colors.green,
             () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (context) => const NotificationsScreen()),
-              );
+              Navigator.push(context, MaterialPageRoute(builder: (context) => const NotificationsScreen()));
             },
           ),
           _buildListTile(
@@ -132,10 +115,7 @@ class _AppOptionsScreenState extends State<AppOptionsScreen> {
             S.of(context).appOptionAboutUs,
             Colors.blueAccent,
             () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const AboutUsScreen()),
-              );
+              Navigator.push(context, MaterialPageRoute(builder: (context) => const AboutUsScreen()));
             },
           ),
         ],
@@ -145,24 +125,15 @@ class _AppOptionsScreenState extends State<AppOptionsScreen> {
     );
   }
 
-  Widget _buildListTile(BuildContext context, Widget? icon, String title,
-      Color iconColor, Function() onTap) {
+  Widget _buildListTile(BuildContext context, Widget? icon, String title, Color iconColor, Function() onTap) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5.0),
       child: Column(
         children: [
           ListTile(
-            contentPadding:
-                const EdgeInsets.symmetric(vertical: 15, horizontal: 20),
-            leading: CircleAvatar(
-              radius: 20,
-              backgroundColor: iconColor.withOpacity(0.2),
-              child: icon,
-            ),
-            title: Text(
-              title,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-            ),
+            contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 20),
+            leading: CircleAvatar(radius: 20, backgroundColor: iconColor.withOpacity(0.2), child: icon),
+            title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             trailing: const Icon(Icons.arrow_forward_ios, size: 20),
             onTap: onTap,
           ),
@@ -185,22 +156,15 @@ class _AppOptionsScreenState extends State<AppOptionsScreen> {
               onPressed: () {
                 Navigator.pop(context); // Close dialog
               },
-              child: const Text(
-                'Cancel',
-                style: TextStyle(color: Colors.cyan),
-              ),
+              child: const Text('Cancel', style: TextStyle(color: Colors.cyan)),
             ),
             TextButton(
               onPressed: () async {
                 final provider = context.read<CurrentUserProvider>();
                 await provider.clear();
-                NavigationService.navigateTo(SignInScreen(),
-                    navType: NavType.pushRemoveUntil);
+                NavigationService.navigateTo(SignInScreen(), navType: NavType.pushRemoveUntil);
               },
-              child: const Text(
-                'Logout',
-                style: TextStyle(color: Colors.cyan),
-              ),
+              child: const Text('Logout', style: TextStyle(color: Colors.cyan)),
             ),
           ],
         );

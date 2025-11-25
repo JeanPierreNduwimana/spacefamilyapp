@@ -8,10 +8,7 @@ class HouseholdService {
   HouseholdService();
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  Future<bool> joinHouseholdWithCode(
-    String codeRequested,
-    String userId,
-  ) async {
+  Future<bool> joinHouseholdWithCode(String codeRequested, String userId) async {
     return RequestHandler.runWithResult<bool>(() async {
       final currentMember = await MemberService().getMember(userId);
 
@@ -37,10 +34,7 @@ class HouseholdService {
       }
       final doc = querySnapshot.docs.first;
 
-      await _firestore
-          .collection(FirebaseCollections.colMembers)
-          .doc(userId)
-          .update({'householdId': doc.id});
+      await _firestore.collection(FirebaseCollections.colMembers).doc(userId).update({'householdId': doc.id});
 
       return true; //join succesfully
     }, defaultValue: false);
@@ -48,10 +42,7 @@ class HouseholdService {
 
   Future<Household?> getHouseldById(String householdId) {
     return RequestHandler.runWithResult<Household?>(() async {
-      final householdDoc = await _firestore
-          .collection(FirebaseCollections.colHouseholds)
-          .doc(householdId)
-          .get();
+      final householdDoc = await _firestore.collection(FirebaseCollections.colHouseholds).doc(householdId).get();
 
       if (householdDoc.data() == null) {
         return null;

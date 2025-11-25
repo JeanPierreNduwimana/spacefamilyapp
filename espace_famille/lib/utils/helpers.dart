@@ -33,8 +33,7 @@ class Helpers {
     }
   }
 
-  List<T> sortThisList<T, R>(List<T> listToSort,
-      {required R Function(T) sortBy, bool ascending = true}) {
+  List<T> sortThisList<T, R>(List<T> listToSort, {required R Function(T) sortBy, bool ascending = true}) {
     listToSort.sort((a, b) {
       final aValue = sortBy(a);
       final bValue = sortBy(b);
@@ -46,9 +45,7 @@ class Helpers {
 
       // Handle bool separately
       if (aValue is bool && bValue is bool) {
-        return ascending
-            ? (aValue == bValue ? 0 : (aValue ? 1 : -1))
-            : (aValue == bValue ? 0 : (aValue ? -1 : 1));
+        return ascending ? (aValue == bValue ? 0 : (aValue ? 1 : -1)) : (aValue == bValue ? 0 : (aValue ? -1 : 1));
       }
 
       // Handle Comparable types (int, double, String, DateTime, etc.)

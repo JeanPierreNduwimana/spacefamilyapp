@@ -40,20 +40,16 @@ class _MainScreenState extends State<MainScreen> {
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
-            image:
-                DecorationImage(image: AssetImage('assets/images/splash.png'))),
+        decoration: const BoxDecoration(image: DecorationImage(image: AssetImage('assets/images/splash.png'))),
         child: const Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              'Espace Famille',
-              style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
-            ),
+            Text('Espace Famille', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
             SizedBox(height: 8),
-            Text('Bienvenue...',
-                style: TextStyle(
-                    color: Colors.white70, fontStyle: FontStyle.italic)),
+            Text(
+              'Bienvenue...',
+              style: TextStyle(color: Colors.white70, fontStyle: FontStyle.italic),
+            ),
           ],
         ),
       ),

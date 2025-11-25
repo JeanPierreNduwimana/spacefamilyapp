@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 enum NavType { pushReplacement, pushRemoveUntil }
 
 class NavigationService {
-  static final GlobalKey<NavigatorState> navigatorKey =
-      GlobalKey<NavigatorState>();
+  static final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
   static BuildContext? get context => navigatorKey.currentContext;
 
@@ -19,10 +18,7 @@ class NavigationService {
   static Future navigateTo(Widget screen, {NavType? navType}) {
     switch (navType) {
       case NavType.pushReplacement:
-        return Navigator.pushReplacement(
-          context!,
-          MaterialPageRoute(builder: (context) => screen),
-        );
+        return Navigator.pushReplacement(context!, MaterialPageRoute(builder: (context) => screen));
 
       case NavType.pushRemoveUntil:
         return Navigator.pushAndRemoveUntil(
@@ -32,10 +28,7 @@ class NavigationService {
         );
 
       default:
-        return Navigator.push(
-          context!,
-          MaterialPageRoute(builder: (context) => screen),
-        );
+        return Navigator.push(context!, MaterialPageRoute(builder: (context) => screen));
     }
   }
 }

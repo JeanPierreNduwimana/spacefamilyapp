@@ -14,10 +14,7 @@ class RequestHandler {
     }
   }
 
-  static Future<T> runWithResult<T>(
-    Future<T> Function() action, {
-    required T defaultValue,
-  }) async {
+  static Future<T> runWithResult<T>(Future<T> Function() action, {required T defaultValue}) async {
     BuildContext context = NavigationService.context!;
     late T output;
 

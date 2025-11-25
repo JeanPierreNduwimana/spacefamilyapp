@@ -5,11 +5,13 @@ class ShimmerLoadingState extends StatelessWidget {
   final bool loadingTriggerValue;
   final ShimmerToShow shimmerToShow;
   final Widget Function() widgetToShow;
-  const ShimmerLoadingState(
-      {super.key,
-      required this.loadingTriggerValue,
-      required this.shimmerToShow,
-      required this.widgetToShow});
+
+  const ShimmerLoadingState({
+    super.key,
+    required this.loadingTriggerValue,
+    required this.shimmerToShow,
+    required this.widgetToShow,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -61,10 +63,7 @@ class ShimmerLoadingState extends StatelessWidget {
               Container(
                 height: 400,
                 margin: const EdgeInsets.only(top: 16),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  color: Colors.grey[300],
-                ),
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: Colors.grey[300]),
               ),
               // Un autre titre shimmer
               Container(
@@ -80,19 +79,13 @@ class ShimmerLoadingState extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          color: Colors.grey[300],
-                        ),
+                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: Colors.grey[300]),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          color: Colors.grey[300],
-                        ),
+                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: Colors.grey[300]),
                       ),
                     ),
                   ],
@@ -102,10 +95,7 @@ class ShimmerLoadingState extends StatelessWidget {
               Container(
                 height: 200,
                 margin: const EdgeInsets.only(top: 32, bottom: 4),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  color: Colors.grey[300],
-                ),
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: Colors.grey[300]),
               ),
             ],
           ),
@@ -116,10 +106,11 @@ class ShimmerLoadingState extends StatelessWidget {
 
   static Widget generate({required Widget child}) {
     return Shimmer.fromColors(
-        baseColor: Colors.grey.shade300,
-        highlightColor: Colors.grey.shade100,
-        enabled: true,
-        child: child);
+      baseColor: Colors.grey.shade300,
+      highlightColor: Colors.grey.shade100,
+      enabled: true,
+      child: child,
+    );
   }
 
   static Widget shimmerPostsScreen(BuildContext context) {
@@ -136,10 +127,7 @@ class ShimmerLoadingState extends StatelessWidget {
             height: 200,
             margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.grey[300],
-              borderRadius: BorderRadius.circular(10),
-            ),
+            decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(10)),
           );
         },
       ),
@@ -159,21 +147,15 @@ class ShimmerLoadingState extends StatelessWidget {
             height: 200,
             margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.grey[300],
-              borderRadius: BorderRadius.circular(10),
-            ),
+            decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(10)),
           ),
           Expanded(
             child: Container(
               margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                borderRadius: BorderRadius.circular(10),
-              ),
+              decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(10)),
             ),
-          )
+          ),
         ],
       ),
     );
@@ -189,17 +171,11 @@ class ShimmerLoadingState extends StatelessWidget {
         itemCount: 6,
         itemBuilder: (context, index) {
           return index == 0
-              ? const SizedBox(
-                  height: 210,
-                )
+              ? const SizedBox(height: 210)
               : Container(
                   height: 90,
-                  margin:
-                      const EdgeInsets.symmetric(vertical: 12, horizontal: 15),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+                  margin: const EdgeInsets.symmetric(vertical: 12, horizontal: 15),
+                  decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(10)),
                 );
         },
       ),
@@ -217,17 +193,11 @@ class ShimmerLoadingState extends StatelessWidget {
         itemCount: 6,
         itemBuilder: (context, index) {
           return index == 0
-              ? const SizedBox(
-                  height: 210,
-                )
+              ? const SizedBox(height: 210)
               : Container(
                   height: 150,
-                  margin:
-                      const EdgeInsets.symmetric(vertical: 12, horizontal: 15),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+                  margin: const EdgeInsets.symmetric(vertical: 12, horizontal: 15),
+                  decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(10)),
                 );
         },
       ),
@@ -247,21 +217,13 @@ class ShimmerLoadingState extends StatelessWidget {
           return index == 0
               ? Container(
                   height: 240,
-                  margin: const EdgeInsets.only(
-                      top: 24, left: 8, right: 8, bottom: 40),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+                  margin: const EdgeInsets.only(top: 24, left: 8, right: 8, bottom: 40),
+                  decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(10)),
                 )
               : Container(
                   height: 100,
-                  margin:
-                      const EdgeInsets.symmetric(vertical: 12, horizontal: 15),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+                  margin: const EdgeInsets.symmetric(vertical: 12, horizontal: 15),
+                  decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(10)),
                 );
         },
       ),
@@ -279,16 +241,11 @@ class ShimmerLoadingState extends StatelessWidget {
         itemCount: 6,
         itemBuilder: (context, index) {
           return index == 0
-              ? const SizedBox(
-                  height: 180,
-                )
+              ? const SizedBox(height: 180)
               : Container(
                   height: 150,
                   margin: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+                  decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(10)),
                 );
         },
       ),
@@ -303,5 +260,5 @@ enum ShimmerToShow {
   groceriesShimmer,
   tasksShimmer,
   memberProfileShimmer,
-  tasksRatingsShimmer
+  tasksRatingsShimmer,
 }

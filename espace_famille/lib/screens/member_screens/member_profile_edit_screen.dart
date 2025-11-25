@@ -4,8 +4,7 @@ class MemberProfileEditScreen extends StatefulWidget {
   const MemberProfileEditScreen({super.key});
 
   @override
-  State<MemberProfileEditScreen> createState() =>
-      _MemberProfileEditScreenState();
+  State<MemberProfileEditScreen> createState() => _MemberProfileEditScreenState();
 }
 
 class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {

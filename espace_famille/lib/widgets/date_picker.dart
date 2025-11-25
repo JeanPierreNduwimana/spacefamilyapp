@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 
 class DatePicker {
-  static Future<String> open(
-      BuildContext context, Color primaryColor, bool wihFutureDates) async {
+  static Future<String> open(BuildContext context, Color primaryColor, bool wihFutureDates) async {
     DateTime? selectedDate;
     final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
     final DateTime? pickedDate = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(), // Date par défaut
-      firstDate:
-          wihFutureDates ? DateTime.now() : DateTime(1900), // Date minimale
-      lastDate:
-          wihFutureDates ? DateTime(2065) : DateTime.now(), // Date maximale
+      initialDate: DateTime.now(),
+      // Date par défaut
+      firstDate: wihFutureDates ? DateTime.now() : DateTime(1900),
+      // Date minimale
+      lastDate: wihFutureDates ? DateTime(2065) : DateTime.now(),
+      // Date maximale
       builder: (context, child) {
         return Theme(
           data: ThemeData(
@@ -30,8 +30,8 @@ class DatePicker {
                   ),
             textButtonTheme: TextButtonThemeData(
               style: TextButton.styleFrom(
-                  foregroundColor: primaryColor // Button text color
-                  ),
+                foregroundColor: primaryColor, // Button text color
+              ),
             ), // Background color of the dialog
             scaffoldBackgroundColor: Colors.white,
             dialogTheme: DialogThemeData(backgroundColor: Colors.white),

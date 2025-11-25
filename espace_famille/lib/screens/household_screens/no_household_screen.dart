@@ -20,14 +20,15 @@ bool _showFailedErrorMessage = false;
 class _NoHouseholdScreenState extends State<NoHouseholdScreen> {
   @override
   Widget build(BuildContext context) {
-    return UserOnlyScreenManager(screenToBuild: (baseContext) {
-      return Scaffold(
-        appBar: SharedAppBar(title: '', titleColor: Colors.cyan),
-        body: _buidBody(baseContext),
-        bottomNavigationBar:
-            WidgetService().navigationBar(context, 2, setState),
-      );
-    });
+    return UserOnlyScreenManager(
+      screenToBuild: (baseContext) {
+        return Scaffold(
+          appBar: SharedAppBar(title: '', titleColor: Colors.cyan),
+          body: _buidBody(baseContext),
+          bottomNavigationBar: WidgetService().navigationBar(context, 2, setState),
+        );
+      },
+    );
   }
 
   Widget _buidBody(BaseContext baseContext) {
@@ -42,19 +43,9 @@ class _NoHouseholdScreenState extends State<NoHouseholdScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(100),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.cyan.withOpacity(0.2),
-                    blurRadius: 20,
-                    spreadRadius: 5,
-                  ),
-                ],
+                boxShadow: [BoxShadow(color: Colors.cyan.withOpacity(0.2), blurRadius: 20, spreadRadius: 5)],
               ),
-              child: const Icon(
-                Icons.home_work_rounded,
-                size: 80,
-                color: Colors.cyan,
-              ),
+              child: const Icon(Icons.home_work_rounded, size: 80, color: Colors.cyan),
             ),
             const SizedBox(height: 48),
             const Text(
@@ -62,17 +53,12 @@ class _NoHouseholdScreenState extends State<NoHouseholdScreen> {
               "Pas de panique 😎\n\n"
               "Rejoins une famille existante ou crée la tienne pour commencer à organiser votre quotidien ensemble !",
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                height: 1.5,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, height: 1.5),
             ),
             const SizedBox(height: 40),
             Container(
               width: double.infinity,
-              decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16), color: Colors.cyan),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: Colors.cyan),
               child: ElevatedButton(
                 onPressed: () {
                   setState(() {
@@ -84,26 +70,16 @@ class _NoHouseholdScreenState extends State<NoHouseholdScreen> {
                   backgroundColor: Colors.transparent,
                   shadowColor: Colors.transparent,
                   padding: const EdgeInsets.symmetric(vertical: 18),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: const [
-                    Icon(
-                      Icons.group_add_rounded,
-                      color: Colors.white,
-                      size: 24,
-                    ),
+                    Icon(Icons.group_add_rounded, color: Colors.white, size: 24),
                     SizedBox(width: 12),
                     Text(
                       "Rejoindre un ménage",
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
                     ),
                   ],
                 ),
@@ -115,10 +91,7 @@ class _NoHouseholdScreenState extends State<NoHouseholdScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: Colors.cyan.withOpacity(0.4),
-                  width: 2,
-                ),
+                border: Border.all(color: Colors.cyan.withOpacity(0.4), width: 2),
               ),
               child: OutlinedButton(
                 onPressed: () {
@@ -128,26 +101,16 @@ class _NoHouseholdScreenState extends State<NoHouseholdScreen> {
                   backgroundColor: Colors.transparent,
                   padding: const EdgeInsets.symmetric(vertical: 18),
                   side: BorderSide.none,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: const [
-                    Icon(
-                      Icons.add_home_rounded,
-                      color: Colors.cyan,
-                      size: 24,
-                    ),
+                    Icon(Icons.add_home_rounded, color: Colors.cyan, size: 24),
                     SizedBox(width: 12),
                     Text(
                       "Créer un ménage",
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.cyan,
-                      ),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.cyan),
                     ),
                   ],
                 ),
@@ -168,9 +131,7 @@ class _NoHouseholdScreenState extends State<NoHouseholdScreen> {
       builder: (context) {
         return AlertDialog(
           backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
           title: const Text(
             'Create Organization',
             style: TextStyle(color: Colors.cyan, fontWeight: FontWeight.bold),
@@ -194,21 +155,17 @@ class _NoHouseholdScreenState extends State<NoHouseholdScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child:
-                  const Text('Cancel', style: TextStyle(color: Colors.black)),
+              child: const Text('Cancel', style: TextStyle(color: Colors.black)),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.cyan,
-              ),
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.cyan),
               onPressed: () {
                 String organizationName = orgNameController.text.trim();
                 if (organizationName.isNotEmpty) {
                   Navigator.pop(context);
                 }
               },
-              child:
-                  const Text('Create', style: TextStyle(color: Colors.white)),
+              child: const Text('Create', style: TextStyle(color: Colors.white)),
             ),
           ],
         );
@@ -220,19 +177,16 @@ class _NoHouseholdScreenState extends State<NoHouseholdScreen> {
   void _dialogJoinOrganizationDialog(BaseContext baseContext) {
     final TextEditingController orgCodeController = TextEditingController();
     showDialog(
-        context: context,
-        builder: (context) {
-          return StatefulBuilder(
-              builder: (BuildContext context, StateSetter dialogSetState) {
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (BuildContext context, StateSetter dialogSetState) {
             return AlertDialog(
               backgroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(15),
-              ),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
               title: const Text(
                 'Join Organization',
-                style:
-                    TextStyle(color: Colors.cyan, fontWeight: FontWeight.bold),
+                style: TextStyle(color: Colors.cyan, fontWeight: FontWeight.bold),
               ),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -248,8 +202,7 @@ class _NoHouseholdScreenState extends State<NoHouseholdScreen> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderSide:
-                            const BorderSide(color: Colors.cyan, width: 2),
+                        borderSide: const BorderSide(color: Colors.cyan, width: 2),
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
@@ -264,19 +217,16 @@ class _NoHouseholdScreenState extends State<NoHouseholdScreen> {
                             Text('Failed to join'),
                           ],
                         )
-                      : SizedBox.shrink()
+                      : SizedBox.shrink(),
                 ],
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel',
-                      style: TextStyle(color: Colors.black)),
+                  child: const Text('Cancel', style: TextStyle(color: Colors.black)),
                 ),
                 ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.cyan,
-                      foregroundColor: Colors.white),
+                  style: ElevatedButton.styleFrom(backgroundColor: Colors.cyan, foregroundColor: Colors.white),
                   onPressed: () async {
                     if (!_isLoadingOkButton) {
                       dialogSetState(() {
@@ -285,15 +235,15 @@ class _NoHouseholdScreenState extends State<NoHouseholdScreen> {
 
                       String organizationCode = orgCodeController.text.trim();
                       if (organizationCode.isNotEmpty) {
-                        final isResultSucceded = await HouseholdService()
-                            .joinHouseholdWithCode(
-                                organizationCode, baseContext.member.id);
+                        final isResultSucceded = await HouseholdService().joinHouseholdWithCode(
+                          organizationCode,
+                          baseContext.member.id,
+                        );
                         dialogSetState(() {
                           _isLoadingOkButton = false;
                         });
                         if (isResultSucceded) {
-                          NavigationService.navigateTo(HomePageScreen(),
-                              navType: NavType.pushRemoveUntil);
+                          NavigationService.navigateTo(HomePageScreen(), navType: NavType.pushRemoveUntil);
                         } else {
                           dialogSetState(() {
                             _showFailedErrorMessage = true;
@@ -302,13 +252,13 @@ class _NoHouseholdScreenState extends State<NoHouseholdScreen> {
                       }
                     }
                   },
-                  child: _isLoadingOkButton
-                      ? WidgetService().loadingCircle()
-                      : const Text('Join'),
+                  child: _isLoadingOkButton ? WidgetService().loadingCircle() : const Text('Join'),
                 ),
               ],
             );
-          });
-        });
+          },
+        );
+      },
+    );
   }
 }

@@ -23,41 +23,28 @@ class SharedService {
 
     final member = await RequestHandler.runWithResult<Member?>(() async {
       // Requête d'authentification
-      final userCredential = await FirebaseAuth.instance
-          .createUserWithEmailAndPassword(
-            email: email,
-            password: signUpRequest.password,
-          );
+      final userCredential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: email,
+        password: signUpRequest.password,
+      );
 
       if (userCredential.user != null) {
         // Instantiation d'un membre relié à l'utilisateur
         String memberId = userCredential.user!.uid;
-        return Member(
-          DateFormat('d/M/yyyy').parse(signUpRequest.birthday),
-          memberId,
-          '',
-          '',
-          signUpRequest.username,
-        );
+        return Member(DateFormat('d/M/yyyy').parse(signUpRequest.birthday), memberId, '', '', signUpRequest.username);
       }
       return null;
     }, defaultValue: null);
 
     if (member != null) {
       final success = await RequestHandler.runWithResult<bool>(() async {
-        await _db
-            .collection(FirebaseCollections.colMembers)
-            .doc(member.id)
-            .set(member.toJson());
+        await _db.collection(FirebaseCollections.colMembers).doc(member.id).set(member.toJson());
         return true; // succès
       }, defaultValue: false);
 
       // 4. Login seulement si l’ajout DB a marché
       if (success) {
-        final logInRequest = LogInRequest(
-          signUpRequest.username,
-          signUpRequest.password,
-        );
+        final logInRequest = LogInRequest(signUpRequest.username, signUpRequest.password);
         await logIn(logInRequest);
       }
     }
@@ -70,18 +57,12 @@ class SharedService {
 
     final result = await RequestHandler.runWithResult(() async {
       // Requête d'authentification
-      return await FirebaseAuth.instance.signInWithEmailAndPassword(
-        email: logInEmail,
-        password: logInRequest.password,
-      );
+      return await FirebaseAuth.instance.signInWithEmailAndPassword(email: logInEmail, password: logInRequest.password);
     }, defaultValue: null);
 
     if (result != null) {
       FormController().clearAllControllers();
-      NavigationService.navigateTo(
-        HomePageScreen(),
-        navType: NavType.pushRemoveUntil,
-      );
+      NavigationService.navigateTo(HomePageScreen(), navType: NavType.pushRemoveUntil);
     }
   }
 
@@ -92,27 +73,16 @@ class SharedService {
     });
   }
 
-  Future<List<Household>> getUserhouseholds({
-    required String userId,
-    bool includeUser = false,
-  }) async {
+  Future<List<Household>> getUserhouseholds({required String userId, bool includeUser = false}) async {
     return await RequestHandler.runWithResult<List<Household>>(() async {
       List<Household> houseHolds = [];
 
       if (includeUser) {
-        final userDoc = await FirebaseFirestore.instance
-            .collection(FirebaseCollections.colMembers)
-            .doc(userId)
-            .get();
+        final userDoc = await FirebaseFirestore.instance.collection(FirebaseCollections.colMembers).doc(userId).get();
 
         if (userDoc.data() != null) {
-          Member member = Member.fromJson({
-            ...userDoc.data()!,
-            'id': userDoc.id,
-          });
-          houseHolds.add(
-            Household(member.id, member.username, '', member.profileImgUrl),
-          );
+          Member member = Member.fromJson({...userDoc.data()!, 'id': userDoc.id});
+          houseHolds.add(Household(member.id, member.username, '', member.profileImgUrl));
         } else {
           return houseHolds;
         }

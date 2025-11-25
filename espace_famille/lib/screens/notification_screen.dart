@@ -23,8 +23,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     },
     {
       'title': 'Mise à jour disponible',
-      'description':
-          'Une nouvelle mise à jour est disponible pour votre application.',
+      'description': 'Une nouvelle mise à jour est disponible pour votre application.',
       'date': '14 Janvier 2025',
       'read': true,
       'important': true,
@@ -64,10 +63,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       bottomNavigationBar: _designService.navigationBar(context, 0, setState),
       body: notifications.isEmpty
           ? const Center(
-              child: Text(
-                'Aucune notification',
-                style: TextStyle(fontSize: 16, color: Colors.grey),
-              ),
+              child: Text('Aucune notification', style: TextStyle(fontSize: 16, color: Colors.grey)),
             )
           : ListView.builder(
               itemCount: notifications.length,
@@ -79,7 +75,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   confirmDismiss: (direction) async {
                     if (notification['important']) {
                       bool? result = await MessageDisplay.showYesOrNoDialog(
-                          context, 'Notification importante! \n Le supprimer?');
+                        context,
+                        'Notification importante! \n Le supprimer?',
+                      );
                       if (result != null) {
                         return result;
                       }
@@ -90,10 +88,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   onDismissed: (direction) async {
                     removeNotification(index);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('${notification['title']} supprimée.'),
-                        duration: const Duration(seconds: 2),
-                      ),
+                      SnackBar(content: Text('${notification['title']} supprimée.'), duration: const Duration(seconds: 2)),
                     );
                   },
                   background: Container(
@@ -110,24 +105,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   ),
                   child: ListTile(
                     leading: Icon(
-                      notification['read']
-                          ? Icons.notifications
-                          : Icons.notifications_active,
+                      notification['read'] ? Icons.notifications : Icons.notifications_active,
                       color: notification['read'] ? Colors.grey : Colors.cyan,
                     ),
                     title: Text(
                       notification['title'],
-                      style: TextStyle(
-                        fontWeight: notification['read']
-                            ? FontWeight.normal
-                            : FontWeight.bold,
-                      ),
+                      style: TextStyle(fontWeight: notification['read'] ? FontWeight.normal : FontWeight.bold),
                     ),
                     subtitle: Text(notification['description']),
-                    trailing: Text(
-                      notification['date'],
-                      style: const TextStyle(color: Colors.grey, fontSize: 12),
-                    ),
+                    trailing: Text(notification['date'], style: const TextStyle(color: Colors.grey, fontSize: 12)),
                     onTap: () {
                       if (!notification['read']) {
                         markAsRead(index);

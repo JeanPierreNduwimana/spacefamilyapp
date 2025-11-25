@@ -11,10 +11,7 @@ class MemberService {
     if (userId.isEmpty) return null;
 
     return await RequestHandler.runWithResult<Member?>(() async {
-      final doc = await _firestore
-          .collection(FirebaseCollections.colMembers)
-          .doc(userId)
-          .get();
+      final doc = await _firestore.collection(FirebaseCollections.colMembers).doc(userId).get();
 
       if (doc.exists && doc.data() != null) {
         Member member = Member.fromJson({...doc.data()!, 'id': doc.id});

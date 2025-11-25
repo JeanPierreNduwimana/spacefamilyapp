@@ -61,8 +61,7 @@ class CurrentUserProvider with ChangeNotifier {
     _households = await SharedService().getUserhouseholds(userId: user.uid);
     // [_householdsUserIncluded] is a property used to display household groceries
     // at the sametime as user's household.
-    _householdsUserIncluded = await SharedService()
-        .getUserhouseholds(userId: user.uid, includeUser: true);
+    _householdsUserIncluded = await SharedService().getUserhouseholds(userId: user.uid, includeUser: true);
     notifyListeners();
   }
 

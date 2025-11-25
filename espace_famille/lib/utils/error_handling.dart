@@ -25,8 +25,7 @@ class ErrorHandling {
     return null;
   }
 
-  static String? errorpasswordController(
-      String password, String confirmPassword) {
+  static String? errorpasswordController(String password, String confirmPassword) {
     if (password.trim() == '') {
       return _emptyFieldMessage;
     }
@@ -39,8 +38,7 @@ class ErrorHandling {
     return null;
   }
 
-  static String? errorconfirmPasswordController(
-      String password, String confirmPassword) {
+  static String? errorconfirmPasswordController(String password, String confirmPassword) {
     if (confirmPassword == '') {
       return _emptyFieldMessage;
     }
@@ -50,8 +48,7 @@ class ErrorHandling {
     return null;
   }
 
-  static bool errorpasswordsNotTheSame(
-      String password, String confirmPassword) {
+  static bool errorpasswordsNotTheSame(String password, String confirmPassword) {
     if (password != confirmPassword) {
       return true;
     }

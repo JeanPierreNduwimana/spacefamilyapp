@@ -30,10 +30,7 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  S.of(context).dialogUserSuggestionsSubTitle,
-                  style: const TextStyle(fontSize: 14),
-                ),
+                Text(S.of(context).dialogUserSuggestionsSubTitle, style: const TextStyle(fontSize: 14)),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _messageController,
@@ -42,8 +39,7 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
                   decoration: InputDecoration(
                     hintText: S.of(context).labelHintMessage,
                     border: const OutlineInputBorder(),
-                    focusedBorder: const OutlineInputBorder(
-                        borderSide: BorderSide(color: Colors.cyan, width: 1.0)),
+                    focusedBorder: const OutlineInputBorder(borderSide: BorderSide(color: Colors.cyan, width: 1.0)),
                   ),
                 ),
               ],
@@ -53,16 +49,14 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
-                child: Text(S.of(context).buttonCancel,
-                    style: const TextStyle(color: Colors.cyan)),
+                child: Text(S.of(context).buttonCancel, style: const TextStyle(color: Colors.cyan)),
               ),
               TextButton(
                 onPressed: () {
                   _messageController.clear();
                   Navigator.of(context).pop();
                 },
-                child: Text(S.of(context).buttonSend,
-                    style: const TextStyle(color: Colors.cyan)),
+                child: Text(S.of(context).buttonSend, style: const TextStyle(color: Colors.cyan)),
               ),
             ],
           );
@@ -71,8 +65,7 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
     }
 
     return Scaffold(
-      appBar: SharedAppBar(
-          title: S.of(context).appBaraboutUsPageTitle, titleColor: Colors.cyan),
+      appBar: SharedAppBar(title: S.of(context).appBaraboutUsPageTitle, titleColor: Colors.cyan),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -91,26 +84,16 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
-                S.of(context).AboutUsText,
-                style: const TextStyle(
-                  fontSize: 16,
-                ),
-                textAlign: TextAlign.center,
-              ),
+              Text(S.of(context).AboutUsText, style: const TextStyle(fontSize: 16), textAlign: TextAlign.center),
               const SizedBox(height: 20),
               ElevatedButton(
                 onPressed: _showFeedbackDialog,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.cyan,
                   foregroundColor: Colors.white,
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
                 ),
-                child: Text(
-                  S.of(context).buttonSendCommentOrSuggestions,
-                  style: const TextStyle(fontSize: 16),
-                ),
+                child: Text(S.of(context).buttonSendCommentOrSuggestions, style: const TextStyle(fontSize: 16)),
               ),
             ],
           ),

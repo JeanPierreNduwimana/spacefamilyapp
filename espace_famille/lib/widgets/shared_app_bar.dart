@@ -5,6 +5,7 @@ class SharedAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool showProfileAction;
   final Color titleColor;
   final Widget? widgetTitle;
+
   const SharedAppBar({
     super.key,
     this.title = "",
@@ -56,11 +57,7 @@ class SharedAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget _getTitle() {
     return Text(
       title,
-      style: TextStyle(
-        color: titleColor,
-        fontSize: 20,
-        fontWeight: FontWeight.bold,
-      ),
+      style: TextStyle(color: titleColor, fontSize: 20, fontWeight: FontWeight.bold),
     );
   }
 

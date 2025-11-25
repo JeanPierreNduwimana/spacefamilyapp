@@ -3,8 +3,7 @@ import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 
 class NetworkMonitor {
-  final StreamController<bool> _connectionController =
-      StreamController<bool>.broadcast();
+  final StreamController<bool> _connectionController = StreamController<bool>.broadcast();
 
   Stream<bool> get onConnectionChange => _connectionController.stream;
 
@@ -13,9 +12,7 @@ class NetworkMonitor {
   /// Démarre l'écoute continue de la connectivité réseau
   void startListening() {
     // Évite de démarrer plusieurs écoutes
-    _subscription ??= Connectivity()
-        .onConnectivityChanged
-        .listen((List<ConnectivityResult> results) async {
+    _subscription ??= Connectivity().onConnectivityChanged.listen((List<ConnectivityResult> results) async {
       final hasInternet = await _verifyInternet(results);
       _connectionController.add(hasInternet);
     });
