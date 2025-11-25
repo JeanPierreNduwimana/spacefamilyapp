@@ -6,6 +6,7 @@ import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/services/food_service.dart';
 import 'package:espace_famille/utils/helpers.dart';
 import 'package:espace_famille/utils/navigation_service.dart';
+import 'package:espace_famille/widgets/buttons.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/message_display.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
@@ -87,9 +88,17 @@ class _FoodListByTypeScreenState extends State<FoodListByTypeScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      currentfoodListByType.foodListTitleName,
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          currentfoodListByType.foodListTitleName,
+                          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                        ),
+                        currentfoodListByType.foodList.isEmpty
+                            ? SmallButton(iconData: Icons.check_sharp, backgroundColor: Colors.green.shade600)
+                            : SizedBox.shrink(),
+                      ],
                     ),
                     currentfoodListByType.foodList.isNotEmpty
                         ? Column(
@@ -107,7 +116,7 @@ class _FoodListByTypeScreenState extends State<FoodListByTypeScreen> {
                 ),
               ),
               SizedBox(width: 16),
-              Icon(Icons.arrow_forward_ios),
+              currentfoodListByType.foodList.isNotEmpty ? Icon(Icons.arrow_forward_ios) : SizedBox.shrink(),
             ],
           ),
         ),

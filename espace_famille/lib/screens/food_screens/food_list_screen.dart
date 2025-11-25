@@ -567,6 +567,7 @@ class _FoodListScreenState extends State<FoodListScreen> {
                   onTap: () async {
                     await FoodService().setPurchasedFood(food: food, foodsContext: fooodsContext);
                   },
+
                   child: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
