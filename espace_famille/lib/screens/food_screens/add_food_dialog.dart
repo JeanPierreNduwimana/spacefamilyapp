@@ -37,9 +37,9 @@ class AddFoodDialog {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      builder: (context) {
+      builder: (dialogContext) {
         return SizedBox(
-          height: MediaQuery.of(context).size.height * 0.9, // takes 90% of the height,
+          height: MediaQuery.of(dialogContext).size.height * 0.9, // takes 90% of the height,
           child: StatefulBuilder(
             builder: (BuildContext context, StateSetter setState) {
               return Column(
@@ -90,7 +90,7 @@ class AddFoodDialog {
                   ),
                   GestureDetector(
                     onTap: () {
-                      Navigator.of(context).pop();
+                      Navigator.of(dialogContext).pop();
                     },
                     child: Container(
                       height: 60,
@@ -206,7 +206,7 @@ class AddFoodDialog {
             }
           },
           elevation: 0,
-          foreGroundColor: Colors.red,
+          foregroundColor: Colors.red,
         ),
         ImageUploader.uploadedImage != null
             ? Padding(
@@ -216,8 +216,8 @@ class AddFoodDialog {
                   icon: const Icon(Icons.delete_outlined),
                   onPressed: () async => ImageUploader.removeImage(setState),
                   elevation: 0,
-                  backGroundColor: Colors.red.shade50,
-                  foreGroundColor: Colors.red,
+                  backgroundColor: Colors.red.shade50,
+                  foregroundColor: Colors.red,
                 ),
               )
             : const SizedBox(),
@@ -227,9 +227,9 @@ class AddFoodDialog {
           buttonLabel: S.of(context).buttonAddFood,
           icon: const Icon(Icons.add),
           onPressed: () async {
-            await addFoodButton(context);
+            await _addFoodButtonRequest(context);
           },
-          backGroundColor: Colors.red,
+          backgroundColor: Colors.red,
         ),
       ],
     );
@@ -363,7 +363,7 @@ class AddFoodDialog {
     );
   }
 
-  Future<void> addFoodButton(BuildContext context) async {
+  Future<void> _addFoodButtonRequest(BuildContext context) async {
     if (_foodNameFormKey.currentState!.validate()) {
       try {
         final stringQuantity = FormController.quantite_aliment_controller.text;

@@ -2,7 +2,7 @@ import 'package:espace_famille/models/context_models.dart';
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/screens/posts_screens/posts_screen.dart';
 import 'package:espace_famille/screens/posts_screens/posts_widget_comment_card.dart';
-import 'package:espace_famille/screens/posts_screens/posts_widget_post_card.dart';
+import 'package:espace_famille/screens/posts_screens/post_card.dart';
 import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';

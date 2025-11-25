@@ -1,11 +1,15 @@
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
 
+///********************************************************************/////
+/// MAIN BUTTON
+/// *******************************************************************////
+
 class MainButton extends StatefulWidget {
   final Future<void> Function()? onPressed;
   final String buttonLabel;
-  final Color? foreGroundColor;
-  final Color? backGroundColor;
+  final Color? foregroundColor;
+  final Color? backgroundColor;
   final Widget? icon;
   final IconAlignment iconAlignment;
   final bool mainButton;
@@ -13,10 +17,10 @@ class MainButton extends StatefulWidget {
   final double? elevation;
   const MainButton({
     super.key,
-    required this.buttonLabel,
+    this.buttonLabel = '',
     this.onPressed,
-    this.foreGroundColor,
-    this.backGroundColor,
+    this.foregroundColor,
+    this.backgroundColor,
     this.icon,
     this.iconAlignment = IconAlignment.start,
     this.mainButton = true,
@@ -34,8 +38,8 @@ class _MainButtonState extends State<MainButton> {
   final Color _secondaryColor = Colors.white;
 
   Color _getBackgroundColor() {
-    if (widget.backGroundColor != null) {
-      return widget.backGroundColor!;
+    if (widget.backgroundColor != null) {
+      return widget.backgroundColor!;
     }
 
     if (widget.mainButton) {
@@ -46,8 +50,8 @@ class _MainButtonState extends State<MainButton> {
   }
 
   Color _getForegroundColor() {
-    if (widget.foreGroundColor != null) {
-      return widget.foreGroundColor!;
+    if (widget.foregroundColor != null) {
+      return widget.foregroundColor!;
     }
 
     if (widget.mainButton) {
@@ -59,54 +63,56 @@ class _MainButtonState extends State<MainButton> {
 
   @override
   Widget build(BuildContext context) {
-    return ElevatedButton.icon(
-      onPressed: () async {
-        if (!_loadingStateTrigger) {
-          setState(() {
-            _loadingStateTrigger = true;
-          });
-
-          if (widget.onPressed != null) {
-            await widget.onPressed!().whenComplete(() {
-              setState(() {
-                _loadingStateTrigger = false;
-              });
+    return Flexible(
+      child: ElevatedButton.icon(
+        onPressed: () async {
+          if (!_loadingStateTrigger) {
+            setState(() {
+              _loadingStateTrigger = true;
             });
-          }
-        }
-      },
-      style: ElevatedButton.styleFrom(
-        backgroundColor: _getBackgroundColor(),
-        foregroundColor: _getForegroundColor(),
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        textStyle: const TextStyle(fontWeight: FontWeight.bold),
-        elevation: widget.elevation,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: widget.bordered ? BorderSide(color: _getForegroundColor().withOpacity(0.4)) : BorderSide.none,
-        ),
-      ),
-      icon: _loadingStateTrigger ? SizedBox.shrink() : SizedBox(height: 20, child: widget.icon),
-      iconAlignment: widget.iconAlignment,
-      label: Builder(
-        builder: (context) {
-          if (_loadingStateTrigger) {
-            return SizedBox(
-              height: 20,
-              width: 20,
-              child: CircularProgressIndicator(color: _getForegroundColor(), strokeWidth: 2.5),
-            );
-          } else {
-            return Text(widget.buttonLabel);
+
+            if (widget.onPressed != null) {
+              await widget.onPressed!().whenComplete(() {
+                setState(() {
+                  _loadingStateTrigger = false;
+                });
+              });
+            }
           }
         },
+        style: ElevatedButton.styleFrom(
+          backgroundColor: _getBackgroundColor(),
+          foregroundColor: _getForegroundColor(),
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          textStyle: const TextStyle(fontWeight: FontWeight.bold),
+          elevation: widget.elevation,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: widget.bordered ? BorderSide(color: _getForegroundColor().withOpacity(0.4)) : BorderSide.none,
+          ),
+        ),
+        icon: _loadingStateTrigger ? SizedBox.shrink() : SizedBox(height: 20, child: widget.icon),
+        iconAlignment: widget.iconAlignment,
+        label: Builder(
+          builder: (context) {
+            if (_loadingStateTrigger) {
+              return SizedBox(
+                height: 20,
+                width: 20,
+                child: CircularProgressIndicator(color: _getForegroundColor(), strokeWidth: 2.5),
+              );
+            } else {
+              return Text(widget.buttonLabel);
+            }
+          },
+        ),
       ),
     );
   }
 }
 
 ///********************************************************************/////
-/// SMALL BUTTON
+/// SMALL ICON BUTTON
 /// *******************************************************************////
 
 class SmallButton extends StatefulWidget {
@@ -116,6 +122,7 @@ class SmallButton extends StatefulWidget {
   final double elevation;
   final ShapeBorder shape;
   final double size;
+  final double? iconSize;
   final bool secondaryButton;
   final Color? backgroundColor;
   final Color? foregroundColor;
@@ -127,6 +134,7 @@ class SmallButton extends StatefulWidget {
     this.elevation = 2,
     this.shape = const CircleBorder(),
     this.size = 36,
+    this.iconSize,
     this.secondaryButton = false,
     this.backgroundColor,
     this.foregroundColor,
@@ -185,8 +193,35 @@ class _SmallButtonState extends State<SmallButton> {
       shape: widget.shape,
       fillColor: _getbackgroundColor(),
       child: _loadingStateTrigger
-          ? WidgetService().loadingCircle(size: 20)
-          : Icon(widget.iconData, color: _getforegroundColor()),
+          ? WidgetService().loadingCircle(size: widget.size / 2)
+          : Icon(widget.iconData, color: _getforegroundColor(), size: widget.iconSize),
+    );
+  }
+}
+
+///********************************************************************/////
+/// SMALL TEXT BUTTON
+/// *******************************************************************////
+
+class SmallTextButton extends StatefulWidget {
+  final void Function() onPressed;
+  final String label;
+  final bool bold;
+  const SmallTextButton({super.key, required this.onPressed, required this.label, this.bold = true});
+
+  @override
+  State<SmallTextButton> createState() => _SmallTextButtonState();
+}
+
+class _SmallTextButtonState extends State<SmallTextButton> {
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: widget.onPressed,
+      child: Text(
+        widget.label,
+        style: TextStyle(color: Colors.black, fontSize: 16, fontWeight: widget.bold ? FontWeight.bold : FontWeight.normal),
+      ),
     );
   }
 }

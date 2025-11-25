@@ -1,9 +1,11 @@
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/screens/member_screens/member_profile_screen.dart';
-import 'package:espace_famille/screens/posts_screens/post_widget_dialogs.dart';
+import 'package:espace_famille/screens/posts_screens/dialog_create_edit_post.dart';
+import 'package:espace_famille/screens/posts_screens/dialog_reply_to.dart';
 import 'package:espace_famille/services/member_service.dart';
 import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/utils/firebase_collections.dart';
+import 'package:espace_famille/widgets/buttons.dart';
 import 'package:espace_famille/widgets/clickable_image_display.dart';
 import 'package:espace_famille/widgets/message_display.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -11,7 +13,6 @@ import 'package:flutter/material.dart';
 import 'package:espace_famille/generated/l10n.dart';
 import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/utils/helpers.dart';
-import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:espace_famille/models/context_models.dart';
 
 class PostCard extends StatefulWidget {
@@ -28,7 +29,6 @@ class PostCard extends StatefulWidget {
 class _PostCardState extends State<PostCard> {
   String _postOwnerName = '';
   bool _postLikedByUser = false;
-  bool _likeManagerIsLoading = false;
 
   Future<void> _initPostCard() async {
     bool result = await PostsService().isContentLikedByUser(screenContext: widget.screenContext, contentId: widget.post.id);
@@ -98,17 +98,19 @@ class _PostCardState extends State<PostCard> {
               if (widget.post.owner == FirebaseAuth.instance.currentUser?.uid)
                 Row(
                   children: [
-                    GestureDetector(
-                      onTap: () => PostWidgetDialogs(widget.screenContext).dialogCreateOrEditPost(
-                        context,
-                        widget.post,
-                        widget.post.imgUrl != '' ? Image.network(widget.post.imgUrl) : null,
-                      ),
-                      child: const Icon(Icons.edit, color: Colors.orangeAccent),
+                    SmallButton(
+                      onPressed: () => DialogCreateEditPost(
+                        screenContext: widget.screenContext,
+                        currentImage: widget.post.imgUrl != '' ? Image.network(widget.post.imgUrl) : null,
+                        postToBeEdited: widget.post,
+                      ).show(),
+                      iconData: Icons.edit,
+                      foregroundColor: Colors.orangeAccent,
+                      secondaryButton: true,
+                      elevation: 0,
                     ),
-                    const SizedBox(width: 12),
-                    GestureDetector(
-                      onTap: () async {
+                    SmallButton(
+                      onPressedAsync: () async {
                         final bool? result = await MessageDisplay.showYesOrNoDialog(
                           context,
                           S.of(context).messageDeletePost,
@@ -118,7 +120,10 @@ class _PostCardState extends State<PostCard> {
                           widget.onPostDeleted?.call();
                         }
                       },
-                      child: const Icon(Icons.delete_outlined, color: Colors.redAccent),
+                      iconData: Icons.delete_outlined,
+                      foregroundColor: Colors.redAccent,
+                      secondaryButton: true,
+                      elevation: 0,
                     ),
                   ],
                 ),
@@ -142,44 +147,43 @@ class _PostCardState extends State<PostCard> {
               Divider(thickness: 1, color: Colors.cyan[200], height: 20),
               Row(
                 children: [
-                  IconButton(
-                    icon: _likeManagerIsLoading
-                        ? WidgetService().loadingCircle(color: Colors.orange)
-                        : Icon(
-                            _postLikedByUser ? Icons.favorite : Icons.favorite_outline,
-                            color: Colors.deepOrange[400],
-                            size: 20,
-                          ),
-                    onPressed: () async {
-                      setState(() {
-                        _likeManagerIsLoading = true;
-                      });
+                  SmallButton(
+                    onPressedAsync: () async {
                       bool isliked = await PostsService().toggleLikeManager(
                         contentId: widget.post.id,
                         relatedPostId: widget.post.id,
                         postOrCommentCollectionName: FirebaseCollections.colPosts,
                         screenContext: widget.screenContext,
                       );
-                      setState(() {
-                        _postLikedByUser = isliked;
-                        _likeManagerIsLoading = false;
-                      });
+                      _postLikedByUser = isliked;
                     },
+                    iconData: _postLikedByUser ? Icons.favorite : Icons.favorite_outline,
+                    foregroundColor: Colors.deepOrange[400],
+                    secondaryButton: true,
+                    //elevation: _postLikedByUser ? 0 : 2,
                   ),
-                  Text(widget.post.likesCount.toString(), style: TextStyle(color: Colors.deepOrange[400], fontSize: 16)),
+                  Text(
+                    widget.post.likesCount.toString(),
+                    style: TextStyle(color: Colors.deepOrange[400], fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
                   const SizedBox(width: 24),
-                  IconButton(
-                    icon: Icon(Icons.comment, color: Colors.cyan[600], size: 20),
-                    onPressed: () => PostWidgetDialogs(widget.screenContext).dialogReplyComment(
-                      context: context,
-                      contentDate: Helpers().displayTimeDuration(widget.post.date),
+
+                  SmallButton(
+                    onPressed: () => DialogReplyTo(
+                      screenContext: widget.screenContext,
                       contentDescr: widget.post.content,
-                      memberName: _postOwnerName,
-                      postOrCommentId: widget.post.id,
+                      contentDate: Helpers().displayTimeDuration(widget.post.date),
                       relatedPostId: widget.post.id,
-                    ),
+                      postOrCommentId: widget.post.id,
+                    ).show(),
+                    iconData: Icons.mode_comment_outlined,
+                    foregroundColor: Colors.cyan[600],
+                    secondaryButton: true,
                   ),
-                  Text(widget.post.commentCount.toString(), style: TextStyle(color: Colors.cyan[600], fontSize: 16)),
+                  Text(
+                    widget.post.commentCount.toString(),
+                    style: TextStyle(color: Colors.cyan[600], fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
                   const Spacer(),
                   Text(Helpers().displayTimeDuration(widget.post.date), style: const TextStyle(fontStyle: FontStyle.italic)),
                 ],

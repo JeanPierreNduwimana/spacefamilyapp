@@ -1,5 +1,5 @@
 import 'package:espace_famille/models/transfer_models.dart';
-import 'package:espace_famille/screens/posts_screens/post_widget_dialogs.dart';
+import 'package:espace_famille/screens/posts_screens/dialog_reply_to.dart';
 import 'package:espace_famille/screens/posts_screens/posts_widget_reply_card.dart';
 import 'package:espace_famille/services/member_service.dart';
 import 'package:espace_famille/services/posts_services.dart';
@@ -120,14 +120,13 @@ class _BuildCommentState extends State<BuildComment> {
             children: [
               TextButton(
                 child: Text('Répondre', style: TextStyle(color: Colors.cyan)),
-                onPressed: () => PostWidgetDialogs(widget.screenContext).dialogReplyComment(
-                  postOrCommentId: widget.comment.id,
-                  memberName: _commentOwnerName,
+                onPressed: () => DialogReplyTo(
+                  screenContext: widget.screenContext,
                   contentDescr: widget.comment.content,
                   contentDate: Helpers().formatDate(widget.comment.date),
-                  context: context,
                   relatedPostId: widget.relatedPostId,
-                ),
+                  postOrCommentId: widget.comment.id,
+                ).show(),
               ),
             ],
           ),

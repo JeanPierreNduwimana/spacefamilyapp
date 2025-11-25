@@ -1,9 +1,9 @@
 import 'package:espace_famille/models/context_models.dart';
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/screens/household_screens/no_household_screen.dart';
+import 'package:espace_famille/screens/posts_screens/dialog_create_edit_post.dart';
 import 'package:espace_famille/screens/posts_screens/post_comments_screen.dart';
-import 'package:espace_famille/screens/posts_screens/post_widget_dialogs.dart';
-import 'package:espace_famille/screens/posts_screens/posts_widget_post_card.dart';
+import 'package:espace_famille/screens/posts_screens/post_card.dart';
 import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/utils/navigation_service.dart';
@@ -50,21 +50,13 @@ class _PostsScreenState extends State<PostsScreen> {
         return Scaffold(
           appBar: _getAppBar(screenContext),
           body: _widgetStreamBuilder(screenContext),
-          bottomNavigationBar: WidgetService().navigationBar(
-            context,
-            2,
-            setState,
-          ),
+          bottomNavigationBar: WidgetService().navigationBar(context, 2, setState),
           floatingActionButton: FloatingActionButton(
-            backgroundColor: _isPostsListloading
-                ? Colors.grey
-                : Colors.cyan.shade400,
+            backgroundColor: _isPostsListloading ? Colors.grey : Colors.cyan.shade400,
             foregroundColor: Colors.white,
             onPressed: () {
               if (!_isPostsListloading) {
-                PostWidgetDialogs(
-                  ScreenContext.getFrom(screenContext),
-                ).dialogCreateOrEditPost(context, null, null);
+                DialogCreateEditPost(screenContext: ScreenContext.getFrom(screenContext)).show();
               }
             },
             child: const Icon(Icons.add),
@@ -82,8 +74,7 @@ class _PostsScreenState extends State<PostsScreen> {
           return Center(child: Text('Erreur: ${snapshot.error}'));
         }
 
-        _isPostsListloading =
-            snapshot.connectionState == ConnectionState.waiting;
+        _isPostsListloading = snapshot.connectionState == ConnectionState.waiting;
 
         _postsListToShow = snapshot.data ?? [];
 
@@ -110,10 +101,7 @@ class _PostsScreenState extends State<PostsScreen> {
           final post = _postsListToShow[index];
           return GestureDetector(
             onTap: () => NavigationService.navigateTo(
-              PostCommentsScreen(
-                postId: post.id,
-                screenContext: ScreenContext.getFrom(screenContext),
-              ),
+              PostCommentsScreen(postId: post.id, screenContext: ScreenContext.getFrom(screenContext)),
             ),
             child: PostCard(
               isDarkMode: Theme.of(context).brightness == Brightness.dark,
@@ -126,9 +114,7 @@ class _PostsScreenState extends State<PostsScreen> {
     );
   }
 
-  PreferredSizeWidget _getAppBar(
-    ScreenContextMultipleHouseholds screenContext,
-  ) {
+  PreferredSizeWidget _getAppBar(ScreenContextMultipleHouseholds screenContext) {
     return SharedAppBar(
       titleColor: Colors.cyan,
       widgetTitle: PopupMenuButton<Household>(
@@ -147,11 +133,7 @@ class _PostsScreenState extends State<PostsScreen> {
                 value: household,
                 child: Row(
                   children: [
-                    ImageDisplay(
-                      imageUrl: household.imgUrl,
-                      ovalShaped: true,
-                      size: 24,
-                    ),
+                    ImageDisplay(imageUrl: household.imgUrl, ovalShaped: true, size: 24),
                     SizedBox(width: 10),
                     Text(household.name),
                   ],
@@ -170,10 +152,7 @@ class _PostsScreenState extends State<PostsScreen> {
                 children: [
                   Icon(Icons.join_full, color: Colors.cyan),
                   SizedBox(width: 10),
-                  Text(
-                    'Join a household',
-                    style: TextStyle(color: Colors.cyan),
-                  ),
+                  Text('Join a household', style: TextStyle(color: Colors.cyan)),
                 ],
               ),
             ),
@@ -182,19 +161,11 @@ class _PostsScreenState extends State<PostsScreen> {
         },
         icon: Row(
           children: [
-            ImageDisplay(
-              imageUrl: screenContext.currentHousehold!.imgUrl,
-              ovalShaped: true,
-              size: 24,
-            ),
+            ImageDisplay(imageUrl: screenContext.currentHousehold!.imgUrl, ovalShaped: true, size: 24),
             SizedBox(width: 6),
             Text(
               'Family Space',
-              style: TextStyle(
-                color: Colors.cyan,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(color: Colors.cyan, fontSize: 20, fontWeight: FontWeight.bold),
             ),
             Icon(Icons.arrow_drop_down),
           ],
