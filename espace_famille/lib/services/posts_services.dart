@@ -52,16 +52,16 @@ class PostsService {
     required String householdId,
     required Post post,
     required String newContent,
-    required String imgUrl,
+    required String newImgUrl,
   }) async {
-    bool newImageUpdate = imgUrl != '';
+    bool newImageUpdate = newImgUrl != '';
     bool postHasImageAlready = post.imgUrl != '';
 
     if (newImageUpdate) {
       if (postHasImageAlready) {
         await SharedService().deleteImage(post.imgUrl);
       }
-      post.imgUrl = imgUrl;
+      post.imgUrl = newImgUrl;
     }
 
     await RequestHandler.run(() async {

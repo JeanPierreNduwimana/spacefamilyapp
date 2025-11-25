@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:espace_famille/utils/helpers.dart';
 import 'package:espace_famille/widgets/buttons.dart';
 import 'package:espace_famille/widgets/message_display.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
@@ -11,6 +12,7 @@ import 'image_uploader.dart';
 
 class ClickableImageDisplay extends ImageDisplay {
   final Future<void> Function(File image)? onImageSave;
+  final void Function()? onTap;
   final bool connectionState;
 
   const ClickableImageDisplay({
@@ -18,23 +20,27 @@ class ClickableImageDisplay extends ImageDisplay {
     required super.imageUrl,
     required this.connectionState,
     super.size,
+    super.ovalShaped,
     this.onImageSave,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () async {
-        if (connectionState) {
-          // As we have network, we check the image before rendering.
-          _displayImageSizeLargeVerifyBefore(context);
-        } else {
-          // As we don't have network, we render the image directly,
-          // Minor errors may happen, as the user is offline.
-          // Ex: Trying to render an image no longer on server or unavailable
-          _displayImageSizeLarge(context);
-        }
-      },
+      onTap:
+          onTap ??
+          () async {
+            if (connectionState) {
+              // As we have network, we check the image before rendering.
+              _displayImageSizeLargeVerifyBefore(context);
+            } else {
+              // As we don't have network, we render the image directly,
+              // Minor errors may happen, as the user is offline.
+              // Ex: Trying to render an image no longer on server or unavailable
+              _displayImageSizeLarge(context);
+            }
+          },
       child: super.build(context),
     );
   }
@@ -85,6 +91,8 @@ class ClickableImageDisplay extends ImageDisplay {
       if (result) {
         _uploadImageDialog(context, onImageSave!);
       }
+    } else {
+      MessageDisplay.showDialogMessage(context, 'Failed to display the image');
     }
   }
 

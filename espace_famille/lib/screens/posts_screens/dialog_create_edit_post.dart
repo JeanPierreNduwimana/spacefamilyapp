@@ -187,7 +187,7 @@ class DialogCreateEditPost {
       return;
     }
 
-    if (isEditing && postToBeEdited != null) {
+    if (isEditing && postToBeEdited != null && _uploadedImageFile == null) {
       if (postToBeEdited.content == FormController.controllerPostContent.text) {
         Navigator.pop(context);
         return;
@@ -205,7 +205,7 @@ class DialogCreateEditPost {
           householdId: famId,
           post: postToBeEdited!,
           newContent: FormController.controllerPostContent.text,
-          imgUrl: uploadedImageUrl,
+          newImgUrl: uploadedImageUrl,
         );
       } else {
         await PostsService().createPost(

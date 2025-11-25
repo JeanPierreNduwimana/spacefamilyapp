@@ -75,18 +75,12 @@ class _PostCardState extends State<PostCard> {
             children: [
               Row(
                 children: [
-                  GestureDetector(
-                    child: SizedBox(
-                      height: 40,
-                      width: 40,
-                      child: ClipOval(
-                        child: Image.asset(
-                          'assets/images/cat_profile_img.jpg', // TODO: Replace with actual profile image from Firestore
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                    ),
+                  ClickableImageDisplay(
+                    imageUrl: widget.screenContext.member.profileImgUrl,
+                    connectionState: widget.screenContext.connectionCheck,
                     onTap: () => NavigationService.navigateTo(MemberProfileScreen()),
+                    ovalShaped: true,
+                    size: 46,
                   ),
                   const SizedBox(width: 12),
                   Text(

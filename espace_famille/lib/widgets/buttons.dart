@@ -178,15 +178,23 @@ class _SmallButtonState extends State<SmallButton> {
     return RawMaterialButton(
       onPressed: widget.onPressedAsync != null
           ? () async {
-              if (!_loadingStateTrigger) {
-                setState(() {
-                  _loadingStateTrigger = true;
-                });
-                await widget.onPressedAsync!().whenComplete(() {
+              if (_loadingStateTrigger) return;
+
+              if (!mounted) return; // if the widget not existent
+
+              setState(() {
+                _loadingStateTrigger = true;
+              });
+
+              try {
+                await widget.onPressedAsync!();
+              } finally {
+                if (mounted) {
+                  // if the widget not existent
                   setState(() {
                     _loadingStateTrigger = false;
                   });
-                });
+                }
               }
             }
           : widget.onPressed,
