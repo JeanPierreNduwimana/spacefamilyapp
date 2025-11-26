@@ -148,12 +148,17 @@ class PostsService {
     });
   }
 
-  Stream<List<Comment>> streamComments(String householdId) {
-    return _col.getComments(householdId: householdId).snapshots().map((snapshot) {
-      return snapshot.docs.map((doc) {
-        return Comment.fromJson(doc.data());
-      }).toList();
-    });
+  Stream<List<Comment>> streamComments({required String householdId, required String relatedPostId}) {
+    return _col
+        .getComments(householdId: householdId)
+        .where('relatedPostId', isEqualTo: relatedPostId)
+        .orderBy('date')
+        .snapshots()
+        .map((snapshot) {
+          return snapshot.docs.map((doc) {
+            return Comment.fromJson(doc.data());
+          }).toList();
+        });
   }
 
   Future<bool> isContentLikedByUser({required ScreenContext screenContext, required String contentId}) async {

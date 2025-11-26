@@ -25,7 +25,7 @@ class PostCommentsScreen extends StatefulWidget {
 
 class _PostCommentsScreenState extends State<PostCommentsScreen> {
   final ScrollController _scrollController = ScrollController();
-  List<Comment> _commentsListToShow = [];
+  List<Comment> _mainCommentsToShow = [];
 
   @override
   void initState() {
@@ -70,10 +70,9 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
       onRefresh: _onRefresh,
       color: Colors.cyan,
       child: StreamBuilder<List<Comment>>(
-        stream: PostsService().streamComments(widget.screenContext.household.id),
+        stream: PostsService().streamComments(householdId: widget.screenContext.household.id, relatedPostId: widget.postId),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            // On garde le post en haut + un message en dessous
             return CustomScrollView(
               controller: _scrollController,
               slivers: [
@@ -104,13 +103,13 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
 
           final streamedComments = snapshot.data ?? [];
 
-          _commentsListToShow = streamedComments.where((c) => c.replyingTo == widget.postId).toList()
-            ..sort((a, b) => a.date.compareTo(b.date));
+          //adding the main comments only, so we can replies comments to every comment related
+          _mainCommentsToShow = streamedComments.where((c) => c.replyingTo == widget.postId).toList();
 
-          for (Comment comment in _commentsListToShow) {
-            comment.replies = streamedComments.where((c) => c.replyingTo == comment.id).toList()
-              ..sort((a, b) => a.date.compareTo(b.date));
-            comment.replyCount = comment.replies.length;
+          //adding replies on every related comment
+          for (Comment mainComment in _mainCommentsToShow) {
+            mainComment.replies = streamedComments.where((c) => c.replyingTo == mainComment.id).toList();
+            mainComment.replyCount = mainComment.replies.length;
           }
 
           return CustomScrollView(
@@ -171,9 +170,9 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
           ListView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            itemCount: _commentsListToShow.length,
+            itemCount: _mainCommentsToShow.length,
             itemBuilder: (BuildContext context, int index) {
-              final comment = _commentsListToShow[index];
+              final comment = _mainCommentsToShow[index];
               return CommentCard(comment: comment, relatedPostId: widget.postId, screenContext: widget.screenContext);
             },
           ),
@@ -213,8 +212,8 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
   }
 
   int _getCommentCount() {
-    int count = _commentsListToShow.length;
-    for (final c in _commentsListToShow) {
+    int count = _mainCommentsToShow.length;
+    for (final c in _mainCommentsToShow) {
       count += c.replies.length;
     }
 
@@ -223,7 +222,7 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
 
   void afficheSousCommentaire(int index) {
     setState(() {
-      _commentsListToShow[index].showReplies = !_commentsListToShow[index].showReplies;
+      _mainCommentsToShow[index].showReplies = !_mainCommentsToShow[index].showReplies;
     });
   }
 

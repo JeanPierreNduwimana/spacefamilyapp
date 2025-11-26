@@ -72,7 +72,7 @@ class _BuildReplyState extends State<BuildReply> {
           ),
         ],
       ),
-      trailing: Text(Helpers().formatDate(widget.reply.date)),
+      trailing: Text(Helpers().displayTimeDuration(widget.reply.date)),
     );
   }
 }
