@@ -9,7 +9,7 @@ class ImageUploader {
   static Future<File?> getImage() async {
     ImagePicker picker = ImagePicker();
     XFile? pickedImage = await picker.pickImage(source: ImageSource.gallery);
-    String? imagePath = pickedImage!.path;
+    String? imagePath = pickedImage != null ? pickedImage.path : "";
 
     if (imagePath != "") {
       return File(imagePath);
