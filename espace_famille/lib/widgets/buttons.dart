@@ -127,8 +127,11 @@ class _MainButtonState extends State<MainButton> {
             : () async {
                 if (_loadingStateTrigger) return;
 
-                setState(() {
-                  _loadingStateTrigger = true;
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (!mounted) return;
+                  setState(() {
+                    _loadingStateTrigger = true;
+                  });
                 });
                 WidgetsBinding.instance.addPostFrameCallback((_) {
                   _loadingController?.startLoading();
@@ -140,11 +143,12 @@ class _MainButtonState extends State<MainButton> {
                   WidgetsBinding.instance.addPostFrameCallback((_) {
                     _loadingController?.stopLoading();
                   });
-                  if (mounted) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (!mounted) return;
                     setState(() {
                       _loadingStateTrigger = false;
                     });
-                  }
+                  });
                 }
               },
         style: ElevatedButton.styleFrom(
