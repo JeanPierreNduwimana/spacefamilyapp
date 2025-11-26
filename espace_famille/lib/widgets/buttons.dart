@@ -120,55 +120,53 @@ class _MainButtonState extends State<MainButton> {
   Widget build(BuildContext context) {
     final isBusy = _loadingStateTrigger || _sharedLoadingState;
 
-    return Flexible(
-      child: ElevatedButton.icon(
-        onPressed: widget.onPressed == null || isBusy
-            ? null
-            : () async {
-                if (_loadingStateTrigger) return;
+    return ElevatedButton.icon(
+      onPressed: widget.onPressed == null || isBusy
+          ? null
+          : () async {
+              if (_loadingStateTrigger) return;
 
-                setState(() {
-                  _loadingStateTrigger = true;
-                });
-                _loadingController?.startLoading();
+              setState(() {
+                _loadingStateTrigger = true;
+              });
+              _loadingController?.startLoading();
 
-                try {
-                  await widget.onPressed!();
-                } finally {
-                  _loadingController?.stopLoading();
-                  if (mounted) {
-                    setState(() {
-                      _loadingStateTrigger = false;
-                    });
-                  }
+              try {
+                await widget.onPressed!();
+              } finally {
+                _loadingController?.stopLoading();
+                if (mounted) {
+                  setState(() {
+                    _loadingStateTrigger = false;
+                  });
                 }
-              },
-        style: ElevatedButton.styleFrom(
-          backgroundColor: _getBackgroundColor(),
-          foregroundColor: _getForegroundColor(),
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          textStyle: const TextStyle(fontWeight: FontWeight.bold),
-          elevation: widget.elevation,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: widget.bordered ? BorderSide(color: _getForegroundColor().withOpacity(0.4)) : BorderSide.none,
-          ),
+              }
+            },
+      style: ElevatedButton.styleFrom(
+        backgroundColor: _getBackgroundColor(),
+        foregroundColor: _getForegroundColor(),
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        textStyle: const TextStyle(fontWeight: FontWeight.bold),
+        elevation: widget.elevation,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: widget.bordered ? BorderSide(color: _getForegroundColor().withOpacity(0.4)) : BorderSide.none,
         ),
-        icon: _loadingStateTrigger ? SizedBox.shrink() : SizedBox(height: 20, child: widget.icon),
-        iconAlignment: widget.iconAlignment,
-        label: Builder(
-          builder: (context) {
-            if (_loadingStateTrigger) {
-              return SizedBox(
-                height: 20,
-                width: 20,
-                child: CircularProgressIndicator(color: _getForegroundColor(), strokeWidth: 2.5),
-              );
-            } else {
-              return Text(widget.buttonLabel);
-            }
-          },
-        ),
+      ),
+      icon: _loadingStateTrigger ? SizedBox.shrink() : SizedBox(height: 20, child: widget.icon),
+      iconAlignment: widget.iconAlignment,
+      label: Builder(
+        builder: (context) {
+          if (_loadingStateTrigger) {
+            return SizedBox(
+              height: 20,
+              width: 20,
+              child: CircularProgressIndicator(color: _getForegroundColor(), strokeWidth: 2.5),
+            );
+          } else {
+            return Text(widget.buttonLabel);
+          }
+        },
       ),
     );
   }
@@ -289,29 +287,29 @@ class _SmallButtonState extends State<SmallButton> {
       onPressed: isBusy
           ? null
           : widget.onPressedAsync != null
-              ? () async {
-                  if (_loadingStateTrigger) return;
+          ? () async {
+              if (_loadingStateTrigger) return;
 
-                  if (!mounted) return; // if the widget not existent
+              if (!mounted) return; // if the widget not existent
 
+              setState(() {
+                _loadingStateTrigger = true;
+              });
+              _loadingController?.startLoading();
+
+              try {
+                await widget.onPressedAsync!();
+              } finally {
+                _loadingController?.stopLoading();
+                if (mounted) {
+                  // if the widget is still existent
                   setState(() {
-                    _loadingStateTrigger = true;
+                    _loadingStateTrigger = false;
                   });
-                  _loadingController?.startLoading();
-
-                  try {
-                    await widget.onPressedAsync!();
-                  } finally {
-                    _loadingController?.stopLoading();
-                    if (mounted) {
-                      // if the widget is still existent
-                      setState(() {
-                        _loadingStateTrigger = false;
-                      });
-                    }
-                  }
                 }
-              : widget.onPressed,
+              }
+            }
+          : widget.onPressed,
       elevation: widget.elevation,
       constraints: BoxConstraints(minWidth: widget.size, minHeight: widget.size),
       shape: widget.shape,
