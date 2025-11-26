@@ -47,68 +47,96 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
   }
 
   Widget buildBody() {
-    return RefreshIndicator(
-      onRefresh: () async => _onRefresh(),
-      child: StreamBuilder<Post>(
-        stream: PostsService().streamSinglePost(widget.screenContext.household.id, widget.postId),
-        builder: (context, snapshot) {
-          final streamedPost = snapshot.data;
-          if (snapshot.hasError || streamedPost == null) {
-            return _message(
-              'Chargement... \n \n'
-              'Si le chargement persiste, il se pourrait que ce post soit supprimer \n'
-              ' Si ce n\'est pas le cas, veuillez revenir en arrière et recharger le post.',
-            );
-          }
-          return _buildPostCommentScreen(streamedPost);
-        },
-      ),
+    return StreamBuilder<Post>(
+      stream: PostsService().streamSinglePost(widget.screenContext.household.id, widget.postId),
+      builder: (context, snapshot) {
+        final streamedPost = snapshot.data;
+        if (snapshot.hasError || streamedPost == null) {
+          return _message(
+            'Chargement... \n \n'
+            'Si le chargement persiste, il se pourrait que ce post soit supprimer \n'
+            ' Si ce n\'est pas le cas, veuillez revenir en arrière et recharger le post.',
+          );
+        }
+        return _buildPostCommentScreen(streamedPost);
+      },
     );
   }
 
   Widget _buildPostCommentScreen(Post streamedPost) {
     final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
-    return Column(
-      children: [
-        PostCard(
-          post: streamedPost,
-          isDarkMode: isDarkMode,
-          onPostDeleted: () {
-            if (Navigator.canPop(context)) {
-              Navigator.pop(context);
-            } else {
-              NavigationService.navigateTo(PostsScreen(), navType: NavType.pushReplacement);
-            }
-          },
-          screenContext: widget.screenContext,
-        ),
-        Expanded(
-          child: StreamBuilder<List<Comment>>(
-            stream: PostsService().streamComments(widget.screenContext.household.id),
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return _message(
-                  'Chargement des commentaires... \n \n'
-                  'Si le chargement persiste, veuillez revenir en arrière et recharger le post.',
-                );
-              }
-              final streamedComments = snapshot.data ?? [];
+    return RefreshIndicator(
+      onRefresh: _onRefresh,
+      color: Colors.cyan,
+      child: StreamBuilder<List<Comment>>(
+        stream: PostsService().streamComments(widget.screenContext.household.id),
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            // On garde le post en haut + un message en dessous
+            return CustomScrollView(
+              controller: _scrollController,
+              slivers: [
+                SliverToBoxAdapter(
+                  child: PostCard(
+                    post: streamedPost,
+                    isDarkMode: isDarkMode,
+                    onPostDeleted: () {
+                      if (Navigator.canPop(context)) {
+                        Navigator.pop(context);
+                      } else {
+                        NavigationService.navigateTo(PostsScreen(), navType: NavType.pushReplacement);
+                      }
+                    },
+                    screenContext: widget.screenContext,
+                  ),
+                ),
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: _message(
+                    'Chargement des commentaires... \n \n'
+                    'Si le chargement persiste, veuillez revenir en arrière et recharger le post.',
+                  ),
+                ),
+              ],
+            );
+          }
 
-              _commentsListToShow = streamedComments.where((c) => c.replyingTo == widget.postId).toList()
-                ..sort((a, b) => a.date.compareTo(b.date));
+          final streamedComments = snapshot.data ?? [];
 
-              for (Comment comment in _commentsListToShow) {
-                comment.replies = streamedComments.where((c) => c.replyingTo == comment.id).toList()
-                  ..sort((a, b) => a.date.compareTo(b.date));
-                comment.replyCount = comment.replies.length;
-              }
+          _commentsListToShow = streamedComments.where((c) => c.replyingTo == widget.postId).toList()
+            ..sort((a, b) => a.date.compareTo(b.date));
 
-              return _buildCommentsList(isDarkMode);
-            },
-          ),
-        ),
-      ],
+          for (Comment comment in _commentsListToShow) {
+            comment.replies = streamedComments.where((c) => c.replyingTo == comment.id).toList()
+              ..sort((a, b) => a.date.compareTo(b.date));
+            comment.replyCount = comment.replies.length;
+          }
+
+          return CustomScrollView(
+            controller: _scrollController,
+            slivers: [
+              SliverToBoxAdapter(
+                child: PostCard(
+                  post: streamedPost,
+                  isDarkMode: isDarkMode,
+                  onPostDeleted: () {
+                    if (Navigator.canPop(context)) {
+                      Navigator.pop(context);
+                    } else {
+                      NavigationService.navigateTo(PostsScreen(), navType: NavType.pushReplacement);
+                    }
+                  },
+                  screenContext: widget.screenContext,
+                ),
+              ),
+
+              // Bloc de commentaires en dessous (design conservé)
+              SliverToBoxAdapter(child: _buildCommentsList(isDarkMode)),
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -138,16 +166,16 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
           MediaQuery.of(context).viewInsets.bottom > 0
               ? const SizedBox()
               : Divider(thickness: 1, color: Colors.grey[400], height: 20),
-          Expanded(
-            child: ListView.builder(
-              shrinkWrap: true,
-              controller: _scrollController,
-              itemCount: _commentsListToShow.length,
-              itemBuilder: (BuildContext context, int index) {
-                final comment = _commentsListToShow[index];
-                return CommentCard(comment: comment, relatedPostId: widget.postId, screenContext: widget.screenContext);
-              },
-            ),
+
+          // ⬇️ ici la différence : plus de Expanded, et la ListView ne scrolle plus
+          ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: _commentsListToShow.length,
+            itemBuilder: (BuildContext context, int index) {
+              final comment = _commentsListToShow[index];
+              return CommentCard(comment: comment, relatedPostId: widget.postId, screenContext: widget.screenContext);
+            },
           ),
         ],
       ),
@@ -199,7 +227,7 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
     });
   }
 
-  void _onRefresh() {
+  Future<void> _onRefresh() async {
     setState(() {});
   }
 }
