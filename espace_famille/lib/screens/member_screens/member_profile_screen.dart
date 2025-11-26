@@ -675,35 +675,36 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
             if (!isDarkMode) BoxShadow(color: Colors.cyan.withOpacity(0.12), blurRadius: 18, offset: const Offset(0, 8)),
           ],
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-        child: Row(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CircleAvatar(
-              radius: 22,
-              backgroundColor: iconColor.withOpacity(0.12),
-              child: Icon(icon, color: iconColor),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
+            Row(
+              children: [
+                Icon(icon, color: iconColor, size: 24),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
                     title,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                  ),
-                  if (subtitle != null) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      subtitle,
-                      style: TextStyle(color: isDarkMode ? Colors.grey.shade300 : Colors.grey.shade700, height: 1.4),
+                    style: TextStyle(
+                      color: isDarkMode ? Colors.cyan.shade200 : Colors.cyan.shade700,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
                     ),
-                  ],
-                ],
-              ),
+                  ),
+                ),
+              ],
             ),
-            const Icon(Icons.arrow_forward_ios, size: 18),
+            if (subtitle != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                subtitle,
+                style: TextStyle(
+                  color: isDarkMode ? Colors.grey.shade100 : Colors.grey.shade800,
+                  height: 1.45,
+                ),
+              ),
+            ],
           ],
         ),
       ),
