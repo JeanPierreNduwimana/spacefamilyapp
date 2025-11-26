@@ -29,6 +29,15 @@ class _PostCardState extends State<PostCard> {
   bool _postLikedByUser = false;
   final LoadingController _loadingController = LoadingController();
 
+  Future<void> _withLoading(Future<void> Function() task) async {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadingController.startLoading());
+    try {
+      await task();
+    } finally {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _loadingController.stopLoading());
+    }
+  }
+
   Future<void> _initPostCard() async {
     bool result = await PostsService().isContentLikedByUser(screenContext: widget.screenContext, contentId: widget.post.id);
     if (!mounted) return;
@@ -103,14 +112,16 @@ class _PostCardState extends State<PostCard> {
                     ),
                     SmallButton(
                       onPressedAsync: () async {
-                        final bool? result = await MessageDisplay.showYesOrNoDialog(
-                          context,
-                          S.of(context).messageDeletePost,
-                        );
-                        if (result == true) {
-                          await PostsService().deletePost(context, widget.post, widget.screenContext.household.id);
-                          widget.onPostDeleted?.call();
-                        }
+                        await _withLoading(() async {
+                          final bool? result = await MessageDisplay.showYesOrNoDialog(
+                            context,
+                            S.of(context).messageDeletePost,
+                          );
+                          if (result == true) {
+                            await PostsService().deletePost(context, widget.post, widget.screenContext.household.id);
+                            widget.onPostDeleted?.call();
+                          }
+                        });
                       },
                       iconData: Icons.delete_outlined,
                       foregroundColor: Colors.redAccent,
@@ -142,13 +153,18 @@ class _PostCardState extends State<PostCard> {
                 children: [
                   SmallButton(
                     onPressedAsync: () async {
-                      bool isliked = await PostsService().toggleLikeManager(
-                        contentId: widget.post.id,
-                        relatedPostId: widget.post.id,
-                        postOrCommentCollectionName: FirebaseCollections.colPosts,
-                        screenContext: widget.screenContext,
-                      );
-                      _postLikedByUser = isliked;
+                      await _withLoading(() async {
+                        bool isliked = await PostsService().toggleLikeManager(
+                          contentId: widget.post.id,
+                          relatedPostId: widget.post.id,
+                          postOrCommentCollectionName: FirebaseCollections.colPosts,
+                          screenContext: widget.screenContext,
+                        );
+                        _postLikedByUser = isliked;
+                        if (mounted) {
+                          setState(() {});
+                        }
+                      });
                     },
                     iconData: _postLikedByUser ? Icons.favorite : Icons.favorite_outline,
                     foregroundColor: Colors.deepOrange[400],

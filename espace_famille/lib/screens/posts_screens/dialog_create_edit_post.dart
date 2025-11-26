@@ -26,6 +26,15 @@ class DialogCreateEditPost {
     FormController.controllerPostContent.text = isEditing ? postToBeEdited!.content : '';
     final loadingController = LoadingController();
 
+    Future<void> runWithLoading(Future<void> Function() task) async {
+      WidgetsBinding.instance.addPostFrameCallback((_) => loadingController.startLoading());
+      try {
+        await task();
+      } finally {
+        WidgetsBinding.instance.addPostFrameCallback((_) => loadingController.stopLoading());
+      }
+    }
+
     showModalBottomSheet(
       context: screenContext.context,
       isScrollControlled: true,
@@ -49,23 +58,23 @@ class DialogCreateEditPost {
                       Padding(
                         padding: const EdgeInsets.only(left: 4, right: 4),
                         child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            SmallTextButton(onPressed: () => Navigator.pop(context), label: S.of(context).buttonCancel),
-                            SmallButton(
-                              onPressedAsync: () async {
-                                await _createEditPostActionButton(
-                                  context,
-                                  isEditing,
-                                  screenContext.household.id,
-                                  postToBeEdited,
-                                  setState,
-                                );
-                              },
-                              iconData: isEditing ? Icons.mode_edit_outlined : Icons.send,
-                              foregroundColor: isEditing ? Colors.orangeAccent : Colors.cyan,
-                              backgroundColor: isEditing ? Colors.orange.shade50 : Colors.cyan.shade50,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              SmallTextButton(onPressed: () => Navigator.pop(context), label: S.of(context).buttonCancel),
+                              SmallButton(
+                                onPressedAsync: () async {
+                                await runWithLoading(() => _createEditPostActionButton(
+                                      context,
+                                      isEditing,
+                                      screenContext.household.id,
+                                      postToBeEdited,
+                                      setState,
+                                    ));
+                                },
+                                iconData: isEditing ? Icons.mode_edit_outlined : Icons.send,
+                                foregroundColor: isEditing ? Colors.orangeAccent : Colors.cyan,
+                                backgroundColor: isEditing ? Colors.orange.shade50 : Colors.cyan.shade50,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                               loadingController: loadingController,
                             ),
                           ],
@@ -108,12 +117,14 @@ class DialogCreateEditPost {
 
                       MainButton(
                         onPressed: () async {
-                          File? result = await ImageUploader.getImage();
-                          if (result != null) {
-                            setState(() {
-                              _uploadedImageFile = result;
-                            });
-                          }
+                          await runWithLoading(() async {
+                            File? result = await ImageUploader.getImage();
+                            if (result != null) {
+                              setState(() {
+                                _uploadedImageFile = result;
+                              });
+                            }
+                          });
                         },
                         buttonLabel: S.of(context).buttonUploadImage,
                         icon: Icon(Icons.upload_outlined),
@@ -139,8 +150,10 @@ class DialogCreateEditPost {
                       _uploadedImageFile != null
                           ? MainButton(
                               onPressed: () async {
-                                setState(() {
-                                  _uploadedImageFile = null;
+                                await runWithLoading(() async {
+                                  setState(() {
+                                    _uploadedImageFile = null;
+                                  });
                                 });
                               },
                               buttonLabel: S.of(context).buttonDeleteImage,
@@ -152,13 +165,13 @@ class DialogCreateEditPost {
                           : const SizedBox(),
 
                       MainButton(
-                        onPressed: () => _createEditPostActionButton(
-                          context,
-                          isEditing,
-                          screenContext.household.id,
-                          postToBeEdited,
-                          setState,
-                        ),
+                        onPressed: () => runWithLoading(() => _createEditPostActionButton(
+                              context,
+                              isEditing,
+                              screenContext.household.id,
+                              postToBeEdited,
+                              setState,
+                            )),
                         buttonLabel: isEditing ? 'Modifier' : 'Envoyer',
                         icon: Icon(isEditing ? Icons.edit : Icons.send),
                         foregroundColor: isEditing ? Colors.orange : Colors.cyan,

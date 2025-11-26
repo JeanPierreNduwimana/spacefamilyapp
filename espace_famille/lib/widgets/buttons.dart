@@ -13,7 +13,7 @@ class LoadingController extends ValueNotifier<bool> {
 /// MAIN BUTTON
 /// *******************************************************************////
 
-class MainButton extends StatefulWidget {
+class MainButton extends StatelessWidget {
   final Future<void> Function()? onPressed;
   final String buttonLabel;
   final Color? foregroundColor;
@@ -24,6 +24,7 @@ class MainButton extends StatefulWidget {
   final bool bordered;
   final double? elevation;
   final LoadingController? loadingController;
+  final bool? isLoading;
 
   const MainButton({
     super.key,
@@ -37,46 +38,22 @@ class MainButton extends StatefulWidget {
     this.bordered = false,
     this.elevation,
     this.loadingController,
+    this.isLoading,
   });
 
-  @override
-  State<MainButton> createState() => _MainButtonState();
-}
+  bool _resolveLoadingState(bool controllerValue) {
+    return (isLoading ?? false) || controllerValue;
+  }
 
-class _MainButtonState extends State<MainButton> {
-  bool _loadingStateTrigger = false;
   final Color _primaryColor = Color(0xFF008DA8);
   final Color _secondaryColor = Colors.white;
-  LoadingController? _loadingController;
-  bool _sharedLoadingState = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _syncLoadingController();
-  }
-
-  @override
-  void didUpdateWidget(covariant MainButton oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.loadingController != widget.loadingController) {
-      _removeControllerListener(oldWidget.loadingController);
-      _syncLoadingController();
-    }
-  }
-
-  @override
-  void dispose() {
-    _removeControllerListener(_loadingController);
-    super.dispose();
-  }
 
   Color _getBackgroundColor() {
-    if (widget.backgroundColor != null) {
-      return widget.backgroundColor!;
+    if (backgroundColor != null) {
+      return backgroundColor!;
     }
 
-    if (widget.mainButton) {
+    if (mainButton) {
       return _primaryColor;
     } else {
       return _secondaryColor;
@@ -84,101 +61,65 @@ class _MainButtonState extends State<MainButton> {
   }
 
   Color _getForegroundColor() {
-    if (widget.foregroundColor != null) {
-      return widget.foregroundColor!;
+    if (foregroundColor != null) {
+      return foregroundColor!;
     }
 
-    if (widget.mainButton) {
+    if (mainButton) {
       return _secondaryColor;
     } else {
       return _primaryColor;
     }
   }
 
-  void _onControllerChanged() {
-    final controllerValue = _loadingController?.value ?? false;
-    if (controllerValue != _sharedLoadingState && mounted) {
-      setState(() {
-        _sharedLoadingState = controllerValue;
-      });
-    } else {
-      _sharedLoadingState = controllerValue;
-    }
-  }
-
-  void _syncLoadingController() {
-    _loadingController = widget.loadingController;
-    _sharedLoadingState = _loadingController?.value ?? false;
-    _loadingController?.addListener(_onControllerChanged);
-  }
-
-  void _removeControllerListener(LoadingController? controller) {
-    controller?.removeListener(_onControllerChanged);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final isBusy = _loadingStateTrigger || _sharedLoadingState;
-
+  Widget _buildButton(BuildContext context, bool isBusy) {
     return Flexible(
       child: ElevatedButton.icon(
-        onPressed: widget.onPressed == null || isBusy
-            ? null
-            : () async {
-                if (_loadingStateTrigger) return;
-
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (!mounted) return;
-                  setState(() {
-                    _loadingStateTrigger = true;
-                  });
-                });
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  _loadingController?.startLoading();
-                });
-
-                try {
-                  await widget.onPressed!();
-                } finally {
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    _loadingController?.stopLoading();
-                  });
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (!mounted) return;
-                    setState(() {
-                      _loadingStateTrigger = false;
-                    });
-                  });
-                }
-              },
+        onPressed: onPressed == null || isBusy ? null : () async => onPressed!.call(),
         style: ElevatedButton.styleFrom(
           backgroundColor: _getBackgroundColor(),
           foregroundColor: _getForegroundColor(),
           padding: const EdgeInsets.symmetric(vertical: 16),
           textStyle: const TextStyle(fontWeight: FontWeight.bold),
-          elevation: widget.elevation,
+          elevation: elevation,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: widget.bordered ? BorderSide(color: _getForegroundColor().withOpacity(0.4)) : BorderSide.none,
+            side: bordered ? BorderSide(color: _getForegroundColor().withOpacity(0.4)) : BorderSide.none,
           ),
         ),
-        icon: _loadingStateTrigger ? SizedBox.shrink() : SizedBox(height: 20, child: widget.icon),
-        iconAlignment: widget.iconAlignment,
+        icon: isBusy ? SizedBox.shrink() : SizedBox(height: 20, child: icon),
+        iconAlignment: iconAlignment,
         label: Builder(
           builder: (context) {
-            if (_loadingStateTrigger) {
+            if (isBusy) {
               return SizedBox(
                 height: 20,
                 width: 20,
                 child: CircularProgressIndicator(color: _getForegroundColor(), strokeWidth: 2.5),
               );
             } else {
-              return Text(widget.buttonLabel);
+              return Text(buttonLabel);
             }
           },
         ),
       ),
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (loadingController != null) {
+      return ValueListenableBuilder<bool>(
+        valueListenable: loadingController!,
+        builder: (context, controllerValue, _) {
+          final isBusy = _resolveLoadingState(controllerValue);
+          return _buildButton(context, isBusy);
+        },
+      );
+    }
+
+    final isBusy = _resolveLoadingState(false);
+    return _buildButton(context, isBusy);
   }
 }
 
@@ -186,7 +127,7 @@ class _MainButtonState extends State<MainButton> {
 /// SMALL ICON BUTTON
 /// *******************************************************************////
 
-class SmallButton extends StatefulWidget {
+class SmallButton extends StatelessWidget {
   final void Function()? onPressed;
   final Future<void> Function()? onPressedAsync;
   final IconData iconData;
@@ -198,6 +139,7 @@ class SmallButton extends StatefulWidget {
   final Color? backgroundColor;
   final Color? foregroundColor;
   final LoadingController? loadingController;
+  final bool? isLoading;
 
   const SmallButton({
     super.key,
@@ -212,44 +154,19 @@ class SmallButton extends StatefulWidget {
     this.backgroundColor,
     this.foregroundColor,
     this.loadingController,
+    this.isLoading,
   });
 
-  @override
-  State<SmallButton> createState() => _SmallButtonState();
-}
-
-class _SmallButtonState extends State<SmallButton> {
-  bool _loadingStateTrigger = false;
-  LoadingController? _loadingController;
-  bool _sharedLoadingState = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _syncLoadingController();
-  }
-
-  @override
-  void didUpdateWidget(covariant SmallButton oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.loadingController != widget.loadingController) {
-      _removeControllerListener(oldWidget.loadingController);
-      _syncLoadingController();
-    }
-  }
-
-  @override
-  void dispose() {
-    _removeControllerListener(_loadingController);
-    super.dispose();
+  bool _resolveLoadingState(bool controllerValue) {
+    return (isLoading ?? false) || controllerValue;
   }
 
   Color _getbackgroundColor() {
-    if (widget.backgroundColor != null) {
-      return widget.backgroundColor!;
+    if (backgroundColor != null) {
+      return backgroundColor!;
     }
 
-    if (widget.secondaryButton) {
+    if (secondaryButton) {
       return Colors.white;
     } else {
       return Colors.redAccent;
@@ -257,81 +174,48 @@ class _SmallButtonState extends State<SmallButton> {
   }
 
   Color _getforegroundColor() {
-    if (widget.foregroundColor != null) {
-      return widget.foregroundColor!;
+    if (foregroundColor != null) {
+      return foregroundColor!;
     }
 
-    if (widget.secondaryButton) {
+    if (secondaryButton) {
       return Colors.redAccent;
     } else {
       return Colors.white;
     }
   }
 
-  void _onControllerChanged() {
-    final controllerValue = _loadingController?.value ?? false;
-    if (controllerValue != _sharedLoadingState && mounted) {
-      setState(() {
-        _sharedLoadingState = controllerValue;
-      });
-    } else {
-      _sharedLoadingState = controllerValue;
-    }
-  }
-
-  void _syncLoadingController() {
-    _loadingController = widget.loadingController;
-    _sharedLoadingState = _loadingController?.value ?? false;
-    _loadingController?.addListener(_onControllerChanged);
-  }
-
-  void _removeControllerListener(LoadingController? controller) {
-    controller?.removeListener(_onControllerChanged);
+  Widget _buildButton(BuildContext context, bool isBusy) {
+    return RawMaterialButton(
+      onPressed: isBusy
+          ? null
+          : onPressedAsync != null
+              ? () async => onPressedAsync!.call()
+              : onPressed,
+      elevation: elevation,
+      constraints: BoxConstraints(minWidth: size, minHeight: size),
+      shape: shape,
+      fillColor: _getbackgroundColor(),
+      child: isBusy
+          ? WidgetService().loadingCircle(size: size / 2)
+          : Icon(iconData, color: _getforegroundColor(), size: iconSize),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final isBusy = _loadingStateTrigger || _sharedLoadingState;
+    if (loadingController != null) {
+      return ValueListenableBuilder<bool>(
+        valueListenable: loadingController!,
+        builder: (context, controllerValue, _) {
+          final isBusy = _resolveLoadingState(controllerValue);
+          return _buildButton(context, isBusy);
+        },
+      );
+    }
 
-    return RawMaterialButton(
-      onPressed: isBusy
-          ? null
-          : widget.onPressedAsync != null
-              ? () async {
-                  if (_loadingStateTrigger) return;
-
-                  if (!mounted) return; // if the widget not existent
-
-                  setState(() {
-                    _loadingStateTrigger = true;
-                  });
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    _loadingController?.startLoading();
-                  });
-
-                  try {
-                    await widget.onPressedAsync!();
-                  } finally {
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      _loadingController?.stopLoading();
-                    });
-                    if (mounted) {
-                      // if the widget is still existent
-                      setState(() {
-                        _loadingStateTrigger = false;
-                      });
-                    }
-                  }
-                }
-              : widget.onPressed,
-      elevation: widget.elevation,
-      constraints: BoxConstraints(minWidth: widget.size, minHeight: widget.size),
-      shape: widget.shape,
-      fillColor: _getbackgroundColor(),
-      child: _loadingStateTrigger
-          ? WidgetService().loadingCircle(size: widget.size / 2)
-          : Icon(widget.iconData, color: _getforegroundColor(), size: widget.iconSize),
-    );
+    final isBusy = _resolveLoadingState(false);
+    return _buildButton(context, isBusy);
   }
 }
 

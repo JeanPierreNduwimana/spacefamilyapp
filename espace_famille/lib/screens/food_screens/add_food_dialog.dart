@@ -27,6 +27,15 @@ class AddFoodDialog {
   final _foodNameFormKey = GlobalKey<FormState>();
   List<SavedFood> _savedFoodList = [];
 
+  Future<void> _runWithLoading(LoadingController controller, Future<void> Function() task) async {
+    WidgetsBinding.instance.addPostFrameCallback((_) => controller.startLoading());
+    try {
+      await task();
+    } finally {
+      WidgetsBinding.instance.addPostFrameCallback((_) => controller.stopLoading());
+    }
+  }
+
   void show() {
     final formLoadingController = LoadingController();
     final savedFoodLoadingController = LoadingController();
@@ -212,15 +221,15 @@ class AddFoodDialog {
           mainButton: false,
           bordered: true,
           onPressed: () async {
-            var result = await ImageUploader.getImage();
-            if (result != null) {
-              if (context.mounted) {
+            await _runWithLoading(formLoadingController, () async {
+              var result = await ImageUploader.getImage();
+              if (result != null && context.mounted) {
                 setState(() {
                   _imageToUpload = result;
                   ImageUploader.uploadedImage = Image.file(result, fit: BoxFit.cover);
                 });
               }
-            }
+            });
           },
           elevation: 0,
           foregroundColor: Colors.red,
@@ -232,7 +241,11 @@ class AddFoodDialog {
                 child: MainButton(
                   buttonLabel: S.of(context).buttonDeleteImage,
                   icon: const Icon(Icons.delete_outlined),
-                  onPressed: () async => ImageUploader.removeImage(setState),
+                  onPressed: () async {
+                    await _runWithLoading(formLoadingController, () async {
+                      await ImageUploader.removeImage(setState);
+                    });
+                  },
                   elevation: 0,
                   backgroundColor: Colors.red.shade50,
                   foregroundColor: Colors.red,
@@ -245,9 +258,7 @@ class AddFoodDialog {
         MainButton(
           buttonLabel: S.of(context).buttonAddFood,
           icon: const Icon(Icons.add),
-          onPressed: () async {
-            await _addFoodButtonRequest(context);
-          },
+          onPressed: () async => _runWithLoading(formLoadingController, () => _addFoodButtonRequest(context)),
           backgroundColor: Colors.red,
           loadingController: formLoadingController,
         ),
@@ -306,7 +317,10 @@ class AddFoodDialog {
                   iconData: Icons.delete_outlined,
                   secondaryButton: true,
                   onPressedAsync: () async {
-                    await FoodService().deletesavedFood(savedfood: _savedFoodList[index], foodsContext: foodsContext);
+                    await _runWithLoading(
+                      savedFoodLoadingController,
+                      () => FoodService().deletesavedFood(savedfood: _savedFoodList[index], foodsContext: foodsContext),
+                    );
                   },
                   elevation: 0,
                   backgroundColor: Colors.transparent,
@@ -375,9 +389,12 @@ class AddFoodDialog {
                 SmallButton(
                   onPressedAsync: () async {
                     if (!isaddedToFoodList) {
-                      await FoodService().addSavedFoodToFoodList(
-                        savedFood: _savedFoodList[index],
-                        foodsContext: foodsContext,
+                      await _runWithLoading(
+                        savedFoodLoadingController,
+                        () => FoodService().addSavedFoodToFoodList(
+                          savedFood: _savedFoodList[index],
+                          foodsContext: foodsContext,
+                        ),
                       );
                     }
                   },

@@ -19,13 +19,20 @@ class SignUpScreen extends StatefulWidget {
   State<SignUpScreen> createState() => _SignUpScreenState();
 }
 
-bool isLoading = false;
-
 class _SignUpScreenState extends State<SignUpScreen> {
   final _signUpFormKey = GlobalKey<FormState>();
   bool _isPasswordVisible = false;
   bool _isConfirmPasswordVisible = false;
   final LoadingController _loadingController = LoadingController();
+
+  Future<void> _withLoading(Future<void> Function() task) async {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadingController.startLoading());
+    try {
+      await task();
+    } finally {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _loadingController.stopLoading());
+    }
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(body: buildBody());
@@ -198,7 +205,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             children: [
                               MainButton(
                                 buttonLabel: S.of(context).buttonCreateAccont,
-                                onPressed: () async => _signUpRequest(),
+                                onPressed: () async => _withLoading(_signUpRequest),
                                 loadingController: _loadingController,
                               ),
                               const SizedBox(height: 16),
@@ -277,25 +284,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
     );
   }
 
-  void _signUpRequest() async {
-    if (_signUpFormKey.currentState!.validate()) {
-      SignUpRequest signUpRequest = SignUpRequest(
-        FormController.username_controller.text,
-        FormController.dateController.text,
-        FormController.password_controller.text,
-        FormController.passwordConfirm_controller.text,
-      );
-      try {
-        await SharedService().signUp(signUpRequest, context);
-      } finally {
-        setState(() {
-          isLoading = false;
-        });
-      }
-    } else {
-      setState(() {
-        isLoading = false;
-      });
+  Future<void> _signUpRequest() async {
+    if (!_signUpFormKey.currentState!.validate()) {
+      return;
     }
+
+    SignUpRequest signUpRequest = SignUpRequest(
+      FormController.username_controller.text,
+      FormController.dateController.text,
+      FormController.password_controller.text,
+      FormController.passwordConfirm_controller.text,
+    );
+
+    await SharedService().signUp(signUpRequest, context);
   }
 }

@@ -23,6 +23,15 @@ class _SignInScreenState extends State<SignInScreen> {
   bool _isPasswordVisible = false;
   final LoadingController _loadingController = LoadingController();
 
+  Future<void> _withLoading(Future<void> Function() task) async {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadingController.startLoading());
+    try {
+      await task();
+    } finally {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _loadingController.stopLoading());
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(body: buildBody());
@@ -146,7 +155,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             children: [
                               MainButton(
                                 buttonLabel: S.of(context).buttonConnexion,
-                                onPressed: () async => await _signInRequest(),
+                                onPressed: () async => _withLoading(_signInRequest),
                                 loadingController: _loadingController,
                               ),
                               const SizedBox(height: 16),
