@@ -39,7 +39,6 @@ class _PostCardState extends State<PostCard> {
   @override
   void initState() {
     super.initState();
-    _postLikedByUser = widget.post.likedByUser;
     _initPostCard();
   }
 
@@ -141,22 +140,22 @@ class _PostCardState extends State<PostCard> {
               Divider(thickness: 1, color: Colors.cyan[200], height: 20),
               Row(
                 children: [
-                    SmallButton(
-                      onPressedAsync: () async {
-                        bool isliked = await PostsService().toggleLikeManager(
-                          contentId: widget.post.id,
-                          relatedPostId: widget.post.id,
+                  SmallButton(
+                    onPressedAsync: () async {
+                      bool isliked = await PostsService().toggleLikeManager(
+                        contentId: widget.post.id,
+                        relatedPostId: widget.post.id,
                         postOrCommentCollectionName: FirebaseCollections.colPosts,
                         screenContext: widget.screenContext,
                       );
                       _postLikedByUser = isliked;
                     },
-                      iconData: _postLikedByUser ? Icons.favorite : Icons.favorite_outline,
-                      foregroundColor: Colors.deepOrange[400],
-                      secondaryButton: true,
-                      //elevation: _postLikedByUser ? 0 : 2,
-                      loadingController: _loadingController,
-                    ),
+                    iconData: _postLikedByUser ? Icons.favorite : Icons.favorite_outline,
+                    foregroundColor: Colors.deepOrange[400],
+                    secondaryButton: true,
+                    //elevation: _postLikedByUser ? 0 : 2,
+                    loadingController: _loadingController,
+                  ),
                   Text(
                     widget.post.likesCount.toString(),
                     style: TextStyle(color: Colors.deepOrange[400], fontSize: 16, fontWeight: FontWeight.bold),
