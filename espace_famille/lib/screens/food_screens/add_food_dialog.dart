@@ -26,9 +26,11 @@ class AddFoodDialog {
   File? _imageToUpload;
   final _foodNameFormKey = GlobalKey<FormState>();
   List<SavedFood> _savedFoodList = [];
-  final LoadingController _loadingController = LoadingController();
 
   void show() {
+    final formLoadingController = LoadingController();
+    final savedFoodLoadingController = LoadingController();
+
     ImageUploader.uploadedImage = null;
     FormController.nom_aliment_controller.text = '';
     FormController.descr_aliment_controller.text = '';
@@ -36,7 +38,7 @@ class AddFoodDialog {
 
     final saveFoodListToStream = FoodService().streamSavedFood(foodsContext);
 
-    showModalBottomSheet(
+    final bottomSheetFuture = showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       builder: (dialogContext) {
@@ -77,10 +79,14 @@ class AddFoodDialog {
                                 child: TabBarView(
                                   children: [
                                     /// Here is the first tab that shows the form to add food
-                                    _showAddFoodForm(setState),
+                                    _showAddFoodForm(setState, formLoadingController),
 
                                     /// Here is the second tab that shows the list of saved food
-                                    _showSavedFoodList(saveFoodListToStream, setState),
+                                    _showSavedFoodList(
+                                      saveFoodListToStream,
+                                      setState,
+                                      savedFoodLoadingController,
+                                    ),
                                   ],
                                 ),
                               ),
@@ -110,9 +116,14 @@ class AddFoodDialog {
         );
       },
     );
+
+    bottomSheetFuture.whenComplete(() {
+      formLoadingController.dispose();
+      savedFoodLoadingController.dispose();
+    });
   }
 
-  Widget _showAddFoodForm(StateSetter setState) {
+  Widget _showAddFoodForm(StateSetter setState, LoadingController formLoadingController) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -155,7 +166,7 @@ class AddFoodDialog {
             },
             iconData: Icons.remove,
             secondaryButton: true,
-            loadingController: _loadingController,
+            loadingController: formLoadingController,
           ),
           const SizedBox(width: 4),
 
@@ -167,7 +178,7 @@ class AddFoodDialog {
               }
             },
             iconData: Icons.add,
-            loadingController: _loadingController,
+            loadingController: formLoadingController,
           ),
         ],
       ),
@@ -213,7 +224,7 @@ class AddFoodDialog {
           },
           elevation: 0,
           foregroundColor: Colors.red,
-          loadingController: _loadingController,
+          loadingController: formLoadingController,
         ),
         ImageUploader.uploadedImage != null
             ? Padding(
@@ -225,7 +236,7 @@ class AddFoodDialog {
                   elevation: 0,
                   backgroundColor: Colors.red.shade50,
                   foregroundColor: Colors.red,
-                  loadingController: _loadingController,
+                  loadingController: formLoadingController,
                 ),
               )
             : const SizedBox(),
@@ -238,13 +249,17 @@ class AddFoodDialog {
             await _addFoodButtonRequest(context);
           },
           backgroundColor: Colors.red,
-          loadingController: _loadingController,
+          loadingController: formLoadingController,
         ),
       ],
     );
   }
 
-  Widget _showSavedFoodList(Stream<List<SavedFood>> savedFoodToStream, StateSetter setState) {
+  Widget _showSavedFoodList(
+    Stream<List<SavedFood>> savedFoodToStream,
+    StateSetter setState,
+    LoadingController savedFoodLoadingController,
+  ) {
     return StreamBuilder<List<SavedFood>>(
       stream: savedFoodToStream,
       builder: (context, snapshot) {
@@ -265,14 +280,14 @@ class AddFoodDialog {
         return ListView.builder(
           itemCount: _savedFoodList.length,
           itemBuilder: (context, index) {
-            return _buildSavedFoodCard(index);
+            return _buildSavedFoodCard(index, savedFoodLoadingController);
           },
         );
       },
     );
   }
 
-  Widget _buildSavedFoodCard(int index) {
+  Widget _buildSavedFoodCard(int index, LoadingController savedFoodLoadingController) {
     final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
     final isaddedToFoodList = _savedFoodList[index].addedToFoodList;
 
@@ -295,7 +310,7 @@ class AddFoodDialog {
                   },
                   elevation: 0,
                   backgroundColor: Colors.transparent,
-                  loadingController: _loadingController,
+                  loadingController: savedFoodLoadingController,
                 ),
                 ImageDisplay(imageUrl: _savedFoodList[index].imgUrl),
                 const SizedBox(width: 8),
@@ -328,7 +343,7 @@ class AddFoodDialog {
                             foregroundColor: Colors.grey,
                             secondaryButton: true,
                             size: 30,
-                            loadingController: _loadingController,
+                            loadingController: savedFoodLoadingController,
                           ),
                           Text(
                             '${_savedFoodList[index].quantity}',
@@ -348,7 +363,7 @@ class AddFoodDialog {
                             foregroundColor: Colors.green,
                             secondaryButton: true,
                             size: 30,
-                            loadingController: _loadingController,
+                            loadingController: savedFoodLoadingController,
                           ),
                         ],
                       ),
@@ -370,7 +385,7 @@ class AddFoodDialog {
                   shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(8))),
                   elevation: isaddedToFoodList ? 0 : 2,
                   backgroundColor: isaddedToFoodList ? Colors.green[800] : Colors.redAccent,
-                  loadingController: _loadingController,
+                  loadingController: savedFoodLoadingController,
                 ),
               ],
             ),

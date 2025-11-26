@@ -130,12 +130,16 @@ class _MainButtonState extends State<MainButton> {
                 setState(() {
                   _loadingStateTrigger = true;
                 });
-                _loadingController?.startLoading();
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  _loadingController?.startLoading();
+                });
 
                 try {
                   await widget.onPressed!();
                 } finally {
-                  _loadingController?.stopLoading();
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    _loadingController?.stopLoading();
+                  });
                   if (mounted) {
                     setState(() {
                       _loadingStateTrigger = false;
@@ -297,12 +301,16 @@ class _SmallButtonState extends State<SmallButton> {
                   setState(() {
                     _loadingStateTrigger = true;
                   });
-                  _loadingController?.startLoading();
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    _loadingController?.startLoading();
+                  });
 
                   try {
                     await widget.onPressedAsync!();
                   } finally {
-                    _loadingController?.stopLoading();
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      _loadingController?.stopLoading();
+                    });
                     if (mounted) {
                       // if the widget is still existent
                       setState(() {
