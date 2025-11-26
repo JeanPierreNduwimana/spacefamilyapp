@@ -24,6 +24,7 @@ class DialogCreateEditPost {
     final bool isDarkMode = Theme.of(screenContext.context).brightness == Brightness.dark;
     bool isEditing = postToBeEdited != null;
     FormController.controllerPostContent.text = isEditing ? postToBeEdited!.content : '';
+    final loadingController = LoadingController();
 
     showModalBottomSheet(
       context: screenContext.context,
@@ -65,6 +66,7 @@ class DialogCreateEditPost {
                               foregroundColor: isEditing ? Colors.orangeAccent : Colors.cyan,
                               backgroundColor: isEditing ? Colors.orange.shade50 : Colors.cyan.shade50,
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              loadingController: loadingController,
                             ),
                           ],
                         ),
@@ -117,6 +119,7 @@ class DialogCreateEditPost {
                         icon: Icon(Icons.upload_outlined),
                         backgroundColor: Colors.cyan.shade50,
                         foregroundColor: Colors.cyan,
+                        loadingController: loadingController,
                       ),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -144,6 +147,7 @@ class DialogCreateEditPost {
                               icon: Icon(Icons.delete_outlined),
                               backgroundColor: Colors.red.shade50,
                               foregroundColor: Colors.redAccent,
+                              loadingController: loadingController,
                             )
                           : const SizedBox(),
 
@@ -159,6 +163,7 @@ class DialogCreateEditPost {
                         icon: Icon(isEditing ? Icons.edit : Icons.send),
                         foregroundColor: isEditing ? Colors.orange : Colors.cyan,
                         backgroundColor: isEditing ? Colors.orange.shade50 : Colors.cyan.shade50,
+                        loadingController: loadingController,
                       ),
                     ],
                   ),

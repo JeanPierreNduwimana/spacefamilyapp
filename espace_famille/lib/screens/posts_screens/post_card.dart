@@ -27,6 +27,7 @@ class PostCard extends StatefulWidget {
 
 class _PostCardState extends State<PostCard> {
   bool _postLikedByUser = false;
+  final LoadingController _loadingController = LoadingController();
 
   Future<void> _initPostCard() async {
     bool result = await PostsService().isContentLikedByUser(screenContext: widget.screenContext, contentId: widget.post.id);
@@ -39,6 +40,12 @@ class _PostCardState extends State<PostCard> {
   void initState() {
     super.initState();
     _initPostCard();
+  }
+
+  @override
+  void dispose() {
+    _loadingController.dispose();
+    super.dispose();
   }
 
   @override
@@ -92,6 +99,7 @@ class _PostCardState extends State<PostCard> {
                       foregroundColor: Colors.orangeAccent,
                       secondaryButton: true,
                       elevation: 0,
+                      loadingController: _loadingController,
                     ),
                     SmallButton(
                       onPressedAsync: () async {
@@ -108,6 +116,7 @@ class _PostCardState extends State<PostCard> {
                       foregroundColor: Colors.redAccent,
                       secondaryButton: true,
                       elevation: 0,
+                      loadingController: _loadingController,
                     ),
                   ],
                 ),
@@ -145,6 +154,7 @@ class _PostCardState extends State<PostCard> {
                     foregroundColor: Colors.deepOrange[400],
                     secondaryButton: true,
                     //elevation: _postLikedByUser ? 0 : 2,
+                    loadingController: _loadingController,
                   ),
                   Text(
                     widget.post.likesCount.toString(),
@@ -165,6 +175,7 @@ class _PostCardState extends State<PostCard> {
                     iconData: Icons.mode_comment_outlined,
                     foregroundColor: Colors.cyan[600],
                     secondaryButton: true,
+                    loadingController: _loadingController,
                   ),
                   Text(
                     widget.post.commentCount.toString(),

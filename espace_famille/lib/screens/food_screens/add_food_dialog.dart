@@ -26,6 +26,7 @@ class AddFoodDialog {
   File? _imageToUpload;
   final _foodNameFormKey = GlobalKey<FormState>();
   List<SavedFood> _savedFoodList = [];
+  final LoadingController _loadingController = LoadingController();
 
   void show() {
     ImageUploader.uploadedImage = null;
@@ -145,29 +146,31 @@ class AddFoodDialog {
                 ),
               ),
             ),
-            SmallButton(
-              onPressed: () {
-                final currentValue = int.tryParse(FormController.quantite_aliment_controller.text) ?? 0;
-                if (currentValue > 0) {
-                  FormController.quantite_aliment_controller.text = (currentValue - 1).toString();
-                }
-              },
-              iconData: Icons.remove,
-              secondaryButton: true,
-            ),
-            const SizedBox(width: 4),
+          SmallButton(
+            onPressed: () {
+              final currentValue = int.tryParse(FormController.quantite_aliment_controller.text) ?? 0;
+              if (currentValue > 0) {
+                FormController.quantite_aliment_controller.text = (currentValue - 1).toString();
+              }
+            },
+            iconData: Icons.remove,
+            secondaryButton: true,
+            loadingController: _loadingController,
+          ),
+          const SizedBox(width: 4),
 
-            SmallButton(
-              onPressed: () {
-                final currentValue = int.tryParse(FormController.quantite_aliment_controller.text) ?? 0;
-                if (currentValue < 99) {
-                  FormController.quantite_aliment_controller.text = (currentValue + 1).toString();
-                }
-              },
-              iconData: Icons.add,
-            ),
-          ],
-        ),
+          SmallButton(
+            onPressed: () {
+              final currentValue = int.tryParse(FormController.quantite_aliment_controller.text) ?? 0;
+              if (currentValue < 99) {
+                FormController.quantite_aliment_controller.text = (currentValue + 1).toString();
+              }
+            },
+            iconData: Icons.add,
+            loadingController: _loadingController,
+          ),
+        ],
+      ),
         TextField(
           controller: FormController.descr_aliment_controller,
           cursorColor: Colors.redAccent,
@@ -210,6 +213,7 @@ class AddFoodDialog {
           },
           elevation: 0,
           foregroundColor: Colors.red,
+          loadingController: _loadingController,
         ),
         ImageUploader.uploadedImage != null
             ? Padding(
@@ -221,6 +225,7 @@ class AddFoodDialog {
                   elevation: 0,
                   backgroundColor: Colors.red.shade50,
                   foregroundColor: Colors.red,
+                  loadingController: _loadingController,
                 ),
               )
             : const SizedBox(),
@@ -233,6 +238,7 @@ class AddFoodDialog {
             await _addFoodButtonRequest(context);
           },
           backgroundColor: Colors.red,
+          loadingController: _loadingController,
         ),
       ],
     );
@@ -289,6 +295,7 @@ class AddFoodDialog {
                   },
                   elevation: 0,
                   backgroundColor: Colors.transparent,
+                  loadingController: _loadingController,
                 ),
                 ImageDisplay(imageUrl: _savedFoodList[index].imgUrl),
                 const SizedBox(width: 8),
@@ -321,6 +328,7 @@ class AddFoodDialog {
                             foregroundColor: Colors.grey,
                             secondaryButton: true,
                             size: 30,
+                            loadingController: _loadingController,
                           ),
                           Text(
                             '${_savedFoodList[index].quantity}',
@@ -340,6 +348,7 @@ class AddFoodDialog {
                             foregroundColor: Colors.green,
                             secondaryButton: true,
                             size: 30,
+                            loadingController: _loadingController,
                           ),
                         ],
                       ),
@@ -361,6 +370,7 @@ class AddFoodDialog {
                   shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(8))),
                   elevation: isaddedToFoodList ? 0 : 2,
                   backgroundColor: isaddedToFoodList ? Colors.green[800] : Colors.redAccent,
+                  loadingController: _loadingController,
                 ),
               ],
             ),
