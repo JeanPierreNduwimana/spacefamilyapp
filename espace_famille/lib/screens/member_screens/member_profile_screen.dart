@@ -1,11 +1,31 @@
 import 'package:espace_famille/models/transfer_models.dart';
+import 'package:espace_famille/screens/about_us_screen.dart';
+import 'package:espace_famille/screens/household_screens/no_household_screen.dart';
+import 'package:espace_famille/screens/notification_screen.dart';
 import 'package:espace_famille/screens/screen_manager.dart';
+import 'package:espace_famille/screens/signin_screen.dart';
 import 'package:espace_famille/services/member_service.dart';
+import 'package:espace_famille/services/shared_service.dart';
+import 'package:espace_famille/utils/current_user_provider.dart';
+import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+
+import '../../generated/l10n.dart';
+
+class _MemberProfileData {
+  final Member member;
+  final List<Household> households;
+  final bool isCurrentUser;
+
+  _MemberProfileData({required this.member, required this.households, required this.isCurrentUser});
+}
 
 class MemberProfileScreen extends StatefulWidget {
-  const MemberProfileScreen({super.key});
+  final String? memberId;
+
+  const MemberProfileScreen({super.key, this.memberId});
 
   @override
   State<MemberProfileScreen> createState() => _MemberProfileScreenState();
@@ -13,14 +33,16 @@ class MemberProfileScreen extends StatefulWidget {
 
 class _MemberProfileScreenState extends State<MemberProfileScreen> {
   final MemberService _memberService = MemberService();
-  Future<Member?>? _memberFuture;
-  String? _currentUserId;
+  final SharedService _sharedService = SharedService();
+
+  Future<_MemberProfileData?>? _memberFuture;
+  String? _targetMemberId;
 
   @override
   Widget build(BuildContext context) {
     return UserOnlyScreenManager(
       screenToBuild: (screenContext) {
-        _ensureMemberFuture(screenContext.member.id);
+        _ensureMemberFuture(screenContext.member.id, context);
 
         final theme = Theme.of(context);
         final bool isDarkMode = theme.brightness == Brightness.dark;
@@ -35,7 +57,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
             elevation: 0,
             centerTitle: true,
           ),
-          body: FutureBuilder<Member?>(
+          body: FutureBuilder<_MemberProfileData?>(
             future: _memberFuture,
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
@@ -46,15 +68,25 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                 return _buildErrorState(context);
               }
 
-              final member = snapshot.data;
-              if (member == null) {
+              final profileData = snapshot.data;
+              if (profileData == null) {
                 return _buildEmptyState(context);
               }
+
+              final member = profileData.member;
+              final birthdayText = DateFormat('d MMMM yyyy', Intl.getCurrentLocale()).format(member.birthday);
+              final bool isBirthday = _isBirthdayToday(member.birthday);
+              final currentHouseholds = context.read<CurrentUserProvider>().getAllHouseHolds;
+              final sharedHouseholds = profileData.isCurrentUser
+                  ? <Household>[]
+                  : profileData.households.where((h) => currentHouseholds.any((c) => c.id == h.id)).toList();
 
               return RefreshIndicator(
                 color: Colors.cyan,
                 onRefresh: _refreshMember,
-                child: _buildProfileContent(context, member, isDarkMode),
+                child: profileData.isCurrentUser
+                    ? _buildProfileContent(context, member, profileData.households, isDarkMode, birthdayText, isBirthday)
+                    : _buildVisitorProfile(context, member, sharedHouseholds, isDarkMode, birthdayText),
               );
             },
           ),
@@ -63,26 +95,43 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
     );
   }
 
-  void _ensureMemberFuture(String userId) {
-    if (_currentUserId != userId || _memberFuture == null) {
-      _currentUserId = userId;
-      _memberFuture = _memberService.getMember(userId);
+  void _ensureMemberFuture(String userId, BuildContext context) {
+    final targetMemberId = widget.memberId ?? userId;
+
+    if (_targetMemberId != targetMemberId || _memberFuture == null) {
+      _targetMemberId = targetMemberId;
+      _memberFuture = _loadMemberProfile(context, targetMemberId, userId);
     }
   }
 
   Future<void> _refreshMember() async {
-    if (_currentUserId == null) return;
-    final future = _memberService.getMember(_currentUserId!);
+    if (_targetMemberId == null) return;
+    final future = _loadMemberProfile(context, _targetMemberId!, context.read<CurrentUserProvider>().member?.id ?? '');
     setState(() {
       _memberFuture = future;
     });
     await future;
   }
 
-  Widget _buildProfileContent(BuildContext context, Member member, bool isDarkMode) {
-    final birthdayText = DateFormat('d MMMM yyyy', Intl.getCurrentLocale()).format(member.birthday);
-    final bool isBirthday = _isBirthdayToday(member.birthday);
+  Future<_MemberProfileData?> _loadMemberProfile(BuildContext context, String targetMemberId, String currentUserId) async {
+    final member = await _memberService.getMember(targetMemberId);
 
+    if (member == null) return null;
+
+    final bool isCurrentUser = targetMemberId == currentUserId;
+    final households = isCurrentUser ? context.read<CurrentUserProvider>().getAllHouseHolds : await _sharedService.getUserhouseholds(userId: targetMemberId);
+
+    return _MemberProfileData(member: member, households: households, isCurrentUser: isCurrentUser);
+  }
+
+  Widget _buildProfileContent(
+    BuildContext context,
+    Member member,
+    List<Household> households,
+    bool isDarkMode,
+    String birthdayText,
+    bool isBirthday,
+  ) {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
@@ -92,10 +141,35 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
         const SizedBox(height: 22),
         _buildDescriptionCard(context, member, isDarkMode),
         const SizedBox(height: 22),
-        _buildStatsRow(member, isDarkMode),
+        if (households.isNotEmpty) ...[
+          _buildHouseholdsSection(households, isDarkMode),
+          const SizedBox(height: 22),
+        ],
+        _buildHighlightsSection(isDarkMode),
         const SizedBox(height: 22),
-        _buildHighlightsSection(member, isDarkMode),
+        _buildActionsSection(context, isDarkMode),
         const SizedBox(height: 40),
+      ],
+    );
+  }
+
+  Widget _buildVisitorProfile(
+    BuildContext context,
+    Member member,
+    List<Household> sharedHouseholds,
+    bool isDarkMode,
+    String birthdayText,
+  ) {
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      children: [
+        _buildHeaderCard(context, member, birthdayText),
+        const SizedBox(height: 22),
+        _buildDescriptionCard(context, member, isDarkMode),
+        const SizedBox(height: 22),
+        _buildSharedHouseholdsCard(sharedHouseholds, isDarkMode),
+        const SizedBox(height: 32),
       ],
     );
   }
@@ -231,58 +305,67 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
     );
   }
 
-  Widget _buildStatsRow(Member member, bool isDarkMode) {
-    return Row(
-      children: [
-        Expanded(
-          child: _buildMiniInfoCard(icon: Icons.star_rounded, title: 'Étoiles reçues', value: '5', isDarkMode: isDarkMode),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: _buildMiniInfoCard(
-            icon: Icons.house_rounded,
-            title: 'Dernier foyer',
-            value: (member.lastHouseholdSelected == null) ? 'À découvrir' : member.lastHouseholdSelected!.name,
-            isDarkMode: isDarkMode,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildMiniInfoCard({
-    required IconData icon,
-    required String title,
-    required String value,
-    required bool isDarkMode,
-  }) {
+  Widget _buildHouseholdsSection(List<Household> households, bool isDarkMode) {
     final cardColor = isDarkMode ? Colors.grey.shade900 : Colors.white;
 
     return Container(
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
-          if (!isDarkMode) BoxShadow(color: Colors.cyan.withOpacity(0.14), blurRadius: 16, offset: const Offset(0, 10)),
+          if (!isDarkMode) BoxShadow(color: Colors.cyan.withOpacity(0.12), blurRadius: 20, offset: const Offset(0, 10)),
         ],
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: Colors.cyan.shade400, size: 28),
-          const SizedBox(height: 12),
-          Text(
-            title,
-            style: TextStyle(color: isDarkMode ? Colors.cyan.shade200 : Colors.cyan.shade700, fontWeight: FontWeight.w700),
+          Row(
+            children: [
+              Icon(Icons.house_rounded, color: Colors.cyan.shade400, size: 24),
+              const SizedBox(width: 12),
+              Text(
+                'Mes foyers',
+                style: TextStyle(
+                  color: isDarkMode ? Colors.cyan.shade200 : Colors.cyan.shade700,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            value,
-            style: TextStyle(
-              color: isDarkMode ? Colors.grey[100] : Colors.grey[800],
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
+          const SizedBox(height: 16),
+          ...households.map(
+            (household) => Padding(
+              padding: const EdgeInsets.only(bottom: 12.0),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    backgroundColor: Colors.cyan.withOpacity(0.12),
+                    child: Icon(Icons.home, color: Colors.cyan.shade700),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          household.name,
+                          style: TextStyle(
+                            color: isDarkMode ? Colors.grey[100] : Colors.grey[900],
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        if (household.code.isNotEmpty)
+                          Text(
+                            'Code: ${household.code}',
+                            style: TextStyle(color: Colors.grey.shade600),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -290,19 +373,14 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
     );
   }
 
-  Widget _buildHighlightsSection(Member member, bool isDarkMode) {
+  Widget _buildHighlightsSection(bool isDarkMode) {
     final cardColor = isDarkMode ? Colors.grey.shade900 : Colors.white;
     final List<Widget> chips = [
-      _buildFunChip(Icons.family_restroom, 'Esprit de famille'),
-      _buildFunChip(Icons.rocket_launch, 'Membre de la Space Famille'),
-      _buildFunChip(Icons.emoji_emotions, 'Bonne humeur garantie'),
+      _buildFunChip(Icons.fastfood_outlined, 'Mes aliments favoris'),
+      _buildFunChip(Icons.rocket_launch, "Membre de l'espace famille"),
+      _buildFunChip(Icons.people_alt_outlined, 'Mes proches'),
+      _buildFunChip(Icons.pending_outlined, 'Option à déterminer'),
     ];
-
-    chips.add(_buildFunChip(Icons.workspace_premium, 'Superstar 5★'));
-
-    if (member.profileDescr.trim().length > 50) {
-      chips.add(_buildFunChip(Icons.chat_bubble, 'Grand raconteur'));
-    }
 
     return Container(
       decoration: BoxDecoration(
@@ -427,6 +505,186 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
             height: 32,
             child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Colors.cyan.shade200)),
           ),
+        );
+      },
+    );
+  }
+
+  Widget _buildSharedHouseholdsCard(List<Household> sharedHouseholds, bool isDarkMode) {
+    final cardColor = isDarkMode ? Colors.grey.shade900 : Colors.white;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: cardColor,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          if (!isDarkMode) BoxShadow(color: Colors.cyan.withOpacity(0.12), blurRadius: 20, offset: const Offset(0, 10)),
+        ],
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.groups_2, color: Colors.cyan.shade400, size: 24),
+              const SizedBox(width: 12),
+              Text(
+                'Foyers en commun',
+                style: TextStyle(
+                  color: isDarkMode ? Colors.cyan.shade200 : Colors.cyan.shade700,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          if (sharedHouseholds.isEmpty)
+            Text(
+              'Aucun foyer en commun pour le moment.',
+              style: TextStyle(color: Colors.grey.shade600),
+            )
+          else
+            Column(
+              children: sharedHouseholds
+                  .map(
+                    (household) => Padding(
+                      padding: const EdgeInsets.only(bottom: 12.0),
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            backgroundColor: Colors.cyan.withOpacity(0.12),
+                            child: Icon(Icons.home_work_outlined, color: Colors.cyan.shade700),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              household.name,
+                              style: TextStyle(
+                                color: isDarkMode ? Colors.grey[100] : Colors.grey[900],
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActionsSection(BuildContext context, bool isDarkMode) {
+    final cardColor = isDarkMode ? Colors.grey.shade900 : Colors.white;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: cardColor,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          if (!isDarkMode) BoxShadow(color: Colors.cyan.withOpacity(0.12), blurRadius: 18, offset: const Offset(0, 8)),
+        ],
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        children: [
+          _buildActionTile(
+            context,
+            leading: SizedBox(
+              height: 36,
+              width: 36,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.asset('assets/images/cat_profile_img.jpg', fit: BoxFit.cover),
+              ),
+            ),
+            title: S.of(context).appOptionFamily,
+            iconColor: Colors.cyan,
+            onTap: () {
+              NavigationService.navigateTo(NoHouseholdScreen());
+            },
+          ),
+          _buildActionTile(
+            context,
+            leading: const Icon(Icons.notifications, color: Colors.green),
+            title: S.of(context).appOptionNotifications,
+            iconColor: Colors.green,
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const NotificationsScreen())),
+          ),
+          _buildActionTile(
+            context,
+            leading: const Icon(Icons.settings, color: Colors.cyan),
+            title: S.of(context).appOptionEditProfile,
+            iconColor: Colors.cyan,
+            onTap: () => Navigator.pushNamed(context, '/edit_profile'),
+          ),
+          _buildActionTile(
+            context,
+            leading: const Icon(Icons.exit_to_app, color: Colors.redAccent),
+            title: S.of(context).appOptionDeconnexion,
+            iconColor: Colors.redAccent,
+            onTap: () => _showLogoutDialog(context),
+          ),
+          _buildActionTile(
+            context,
+            leading: const Icon(Icons.info, color: Colors.blueAccent),
+            title: S.of(context).appOptionAboutUs,
+            iconColor: Colors.blueAccent,
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const AboutUsScreen())),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActionTile(
+    BuildContext context, {
+    required Widget leading,
+    required String title,
+    required Color iconColor,
+    required VoidCallback onTap,
+  }) {
+    return Column(
+      children: [
+        ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+          leading: CircleAvatar(radius: 20, backgroundColor: iconColor.withOpacity(0.12), child: leading),
+          title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          trailing: const Icon(Icons.arrow_forward_ios, size: 18),
+          onTap: onTap,
+        ),
+        Divider(height: 0, thickness: 1, color: Colors.grey.shade200),
+      ],
+    );
+  }
+
+  void _showLogoutDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Logout'),
+          content: const Text('Are you sure you want to log out?'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: const Text('Cancel', style: TextStyle(color: Colors.cyan)),
+            ),
+            TextButton(
+              onPressed: () async {
+                final provider = context.read<CurrentUserProvider>();
+                await provider.clear();
+                NavigationService.navigateTo(SignInScreen(), navType: NavType.pushRemoveUntil);
+              },
+              child: const Text('Logout', style: TextStyle(color: Colors.cyan)),
+            ),
+          ],
         );
       },
     );

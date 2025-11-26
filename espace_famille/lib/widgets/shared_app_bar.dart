@@ -1,3 +1,4 @@
+import 'package:espace_famille/screens/member_screens/member_profile_screen.dart';
 import 'package:flutter/material.dart';
 
 class SharedAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -31,7 +32,10 @@ class SharedAppBar extends StatelessWidget implements PreferredSizeWidget {
                 showProfileAction
                     ? GestureDetector(
                         onTap: () {
-                          Navigator.pushNamed(context, '/app_options');
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const MemberProfileScreen()),
+                          );
                         },
                         child: SizedBox(
                           height: 32,

@@ -5,6 +5,7 @@ import 'package:espace_famille/models/context_models.dart';
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/screens/food_screens/add_food_dialog.dart';
 import 'package:espace_famille/screens/household_screens/no_household_screen.dart';
+import 'package:espace_famille/screens/member_screens/member_profile_screen.dart';
 import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/services/food_service.dart';
 import 'package:espace_famille/utils/error_handling.dart';
@@ -840,7 +841,10 @@ class _FoodListScreenState extends State<FoodListScreen> {
               GestureDetector(
                 onTap: () {
                   if (!_isGroceriesLoading) {
-                    Navigator.pushNamed(context, '/app_options');
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => const MemberProfileScreen()),
+                    );
                   }
                 },
                 child: SizedBox(

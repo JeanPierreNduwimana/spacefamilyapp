@@ -68,7 +68,7 @@ class _PostCardState extends State<PostCard> {
                   ClickableImageDisplay(
                     imageUrl: widget.post.ownerImgUrl,
                     connectionState: widget.screenContext.connectionCheck,
-                    onTap: () => NavigationService.navigateTo(MemberProfileScreen()),
+                    onTap: () => NavigationService.navigateTo(MemberProfileScreen(memberId: widget.post.ownerId)),
                     ovalShaped: true,
                     size: 46,
                   ),

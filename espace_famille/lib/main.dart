@@ -1,6 +1,6 @@
-import 'package:espace_famille/screens/app_options_screen.dart';
 import 'package:espace_famille/screens/food_screens/food_list_by_type_screen.dart';
 import 'package:espace_famille/screens/home_page_screen.dart';
+import 'package:espace_famille/screens/member_screens/member_profile_screen.dart';
 import 'package:espace_famille/screens/posts_screens/posts_screen.dart';
 import 'package:espace_famille/screens/signin_screen.dart';
 import 'package:espace_famille/screens/signup_screen.dart';
@@ -50,7 +50,7 @@ class MyApp extends StatelessWidget {
         '/connexion': (context) => const SignInScreen(),
         '/inscription': (context) => const SignUpScreen(),
         '/acceuil': (context) => const HomePageScreen(),
-        '/app_options': (context) => const AppOptionsScreen(),
+        '/app_options': (context) => const MemberProfileScreen(),
         '/notifications': (context) => const NotificationsScreen(),
       },
     );
