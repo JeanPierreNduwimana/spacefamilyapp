@@ -27,6 +27,7 @@ class PostCard extends StatefulWidget {
 
 class _PostCardState extends State<PostCard> {
   bool _postLikedByUser = false;
+  final LoadingController _loadingController = LoadingController();
 
   Future<void> _initPostCard() async {
     bool result = await PostsService().isContentLikedByUser(screenContext: widget.screenContext, contentId: widget.post.id);
@@ -38,7 +39,14 @@ class _PostCardState extends State<PostCard> {
   @override
   void initState() {
     super.initState();
+    _postLikedByUser = widget.post.likedByUser;
     _initPostCard();
+  }
+
+  @override
+  void dispose() {
+    _loadingController.dispose();
+    super.dispose();
   }
 
   @override
@@ -92,6 +100,7 @@ class _PostCardState extends State<PostCard> {
                       foregroundColor: Colors.orangeAccent,
                       secondaryButton: true,
                       elevation: 0,
+                      loadingController: _loadingController,
                     ),
                     SmallButton(
                       onPressedAsync: () async {
@@ -108,6 +117,7 @@ class _PostCardState extends State<PostCard> {
                       foregroundColor: Colors.redAccent,
                       secondaryButton: true,
                       elevation: 0,
+                      loadingController: _loadingController,
                     ),
                   ],
                 ),
@@ -131,21 +141,22 @@ class _PostCardState extends State<PostCard> {
               Divider(thickness: 1, color: Colors.cyan[200], height: 20),
               Row(
                 children: [
-                  SmallButton(
-                    onPressedAsync: () async {
-                      bool isliked = await PostsService().toggleLikeManager(
-                        contentId: widget.post.id,
-                        relatedPostId: widget.post.id,
+                    SmallButton(
+                      onPressedAsync: () async {
+                        bool isliked = await PostsService().toggleLikeManager(
+                          contentId: widget.post.id,
+                          relatedPostId: widget.post.id,
                         postOrCommentCollectionName: FirebaseCollections.colPosts,
                         screenContext: widget.screenContext,
                       );
                       _postLikedByUser = isliked;
                     },
-                    iconData: _postLikedByUser ? Icons.favorite : Icons.favorite_outline,
-                    foregroundColor: Colors.deepOrange[400],
-                    secondaryButton: true,
-                    //elevation: _postLikedByUser ? 0 : 2,
-                  ),
+                      iconData: _postLikedByUser ? Icons.favorite : Icons.favorite_outline,
+                      foregroundColor: Colors.deepOrange[400],
+                      secondaryButton: true,
+                      //elevation: _postLikedByUser ? 0 : 2,
+                      loadingController: _loadingController,
+                    ),
                   Text(
                     widget.post.likesCount.toString(),
                     style: TextStyle(color: Colors.deepOrange[400], fontSize: 16, fontWeight: FontWeight.bold),
@@ -165,6 +176,7 @@ class _PostCardState extends State<PostCard> {
                     iconData: Icons.mode_comment_outlined,
                     foregroundColor: Colors.cyan[600],
                     secondaryButton: true,
+                    loadingController: _loadingController,
                   ),
                   Text(
                     widget.post.commentCount.toString(),

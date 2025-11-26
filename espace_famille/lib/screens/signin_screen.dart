@@ -21,10 +21,17 @@ class SignInScreen extends StatefulWidget {
 class _SignInScreenState extends State<SignInScreen> {
   final _connexionFormKey = GlobalKey<FormState>();
   bool _isPasswordVisible = false;
+  final LoadingController _loadingController = LoadingController();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(body: buildBody());
+  }
+
+  @override
+  void dispose() {
+    _loadingController.dispose();
+    super.dispose();
   }
 
   Widget buildBody() {
@@ -140,6 +147,7 @@ class _SignInScreenState extends State<SignInScreen> {
                               MainButton(
                                 buttonLabel: S.of(context).buttonConnexion,
                                 onPressed: () async => await _signInRequest(),
+                                loadingController: _loadingController,
                               ),
                               const SizedBox(height: 16),
                               MainButton(
@@ -149,6 +157,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                 iconAlignment: IconAlignment.end,
                                 mainButton: false,
                                 elevation: 0,
+                                loadingController: _loadingController,
                               ),
                               const SizedBox(height: 24),
                               Row(
@@ -173,6 +182,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                   FormController().clearAllControllers();
                                   NavigationService.navigateTo(SignUpScreen(), navType: NavType.pushRemoveUntil);
                                 },
+                                loadingController: _loadingController,
                               ),
                             ],
                           ),

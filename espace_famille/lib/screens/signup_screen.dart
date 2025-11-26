@@ -25,9 +25,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final _signUpFormKey = GlobalKey<FormState>();
   bool _isPasswordVisible = false;
   bool _isConfirmPasswordVisible = false;
+  final LoadingController _loadingController = LoadingController();
   @override
   Widget build(BuildContext context) {
     return Scaffold(body: buildBody());
+  }
+
+  @override
+  void dispose() {
+    _loadingController.dispose();
+    super.dispose();
   }
 
   Widget buildBody() {
@@ -192,6 +199,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               MainButton(
                                 buttonLabel: S.of(context).buttonCreateAccont,
                                 onPressed: () async => _signUpRequest(),
+                                loadingController: _loadingController,
                               ),
                               const SizedBox(height: 16),
                               MainButton(
@@ -202,6 +210,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                 mainButton: false,
                                 bordered: true,
                                 elevation: 0,
+                                loadingController: _loadingController,
                               ),
                               const SizedBox(height: 24),
                               Row(
@@ -227,6 +236,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                 buttonLabel: S.of(context).buttonConnexion,
                                 mainButton: false,
                                 elevation: 0,
+                                loadingController: _loadingController,
                               ),
                             ],
                           ),
