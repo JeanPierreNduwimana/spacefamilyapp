@@ -32,7 +32,9 @@ class _FoodListByTypeScreenState extends State<FoodListByTypeScreen> {
   }
 
   Future<void> _refreshFoodsListScreen() async {
-    setState(() {});
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   Widget buildBody(ScreenContextMultipleHouseholds screenManager) {

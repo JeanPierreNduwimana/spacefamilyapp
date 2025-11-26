@@ -200,10 +200,12 @@ class AddFoodDialog {
           onPressed: () async {
             var result = await ImageUploader.getImage();
             if (result != null) {
-              setState(() {
-                _imageToUpload = result;
-                ImageUploader.uploadedImage = Image.file(result, fit: BoxFit.cover);
-              });
+              if (context.mounted) {
+                setState(() {
+                  _imageToUpload = result;
+                  ImageUploader.uploadedImage = Image.file(result, fit: BoxFit.cover);
+                });
+              }
             }
           },
           elevation: 0,
@@ -308,9 +310,11 @@ class AddFoodDialog {
                           SmallButton(
                             onPressed: () {
                               if (_savedFoodList[index].quantity > 0) {
-                                foodCardSetState(() {
-                                  _savedFoodList[index].quantity--;
-                                });
+                                if (context.mounted) {
+                                  foodCardSetState(() {
+                                    _savedFoodList[index].quantity--;
+                                  });
+                                }
                               }
                             },
                             iconData: Icons.remove,
@@ -325,9 +329,11 @@ class AddFoodDialog {
                           SmallButton(
                             onPressed: () {
                               if (_savedFoodList[index].quantity < 99) {
-                                foodCardSetState(() {
-                                  _savedFoodList[index].quantity++;
-                                });
+                                if (context.mounted) {
+                                  foodCardSetState(() {
+                                    _savedFoodList[index].quantity++;
+                                  });
+                                }
                               }
                             },
                             iconData: Icons.add,

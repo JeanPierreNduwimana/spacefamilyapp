@@ -74,9 +74,10 @@ class _MainButtonState extends State<MainButton> {
 
             if (widget.onPressed != null) {
               await widget.onPressed!().whenComplete(() {
-                setState(() {
-                  _loadingStateTrigger = false;
-                });
+                _loadingStateTrigger = false;
+                if (mounted) {
+                  setState(() {});
+                }
               });
             }
           }
@@ -190,7 +191,7 @@ class _SmallButtonState extends State<SmallButton> {
                 await widget.onPressedAsync!();
               } finally {
                 if (mounted) {
-                  // if the widget not existent
+                  // if the widget is still existent
                   setState(() {
                     _loadingStateTrigger = false;
                   });
