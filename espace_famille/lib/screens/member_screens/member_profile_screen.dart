@@ -24,11 +24,12 @@ class MemberProfileScreen extends StatefulWidget {
 }
 
 class _MemberProfileScreenState extends State<MemberProfileScreen> {
+  Member? _otherMember;
   final MemberService _memberService = MemberService();
   final SharedService _sharedService = SharedService();
-  List<Household> otherMemberHouseholds = [];
-  List<Household> currentMemberHouseholds = [];
-  List<Household> sharedMemberHouseholds = [];
+  List<Household> _otherMemberHouseholds = [];
+  List<Household> _currentMemberHouseholds = [];
+  List<Household> _sharedMemberHouseholds = [];
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +48,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
             onRefresh: _refreshMember,
             child: widget.memberId == null
                 ? _buildCurrentMemberProfile(screenContext: screenContext)
-                : _buildVisitorProfile(screenContext: screenContext),
+                : _buildOtherMemberProfile(screenContext: screenContext),
           ),
         );
       },
@@ -59,12 +60,15 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
   }
 
   Future<Member?> _loadOtherMember(BuildContext context, String targetMemberId, Member currentUser) async {
-    final member = await _memberService.getMember(targetMemberId);
+    _otherMember = await _memberService.getMember(targetMemberId);
 
-    if (member == null) return null;
-    otherMemberHouseholds = await _sharedService.getUserhouseholds(userId: targetMemberId);
-    currentMemberHouseholds = await _sharedService.getUserhouseholds(userId: currentUser.id);
-    sharedMemberHouseholds = otherMemberHouseholds.where((h) => currentMemberHouseholds.any((c) => c.id == h.id)).toList();
+    if (_otherMember == null) return null;
+    final member = _otherMember!;
+    _otherMemberHouseholds = await _sharedService.getUserhouseholds(userId: targetMemberId);
+    _currentMemberHouseholds = await _sharedService.getUserhouseholds(userId: currentUser.id);
+    _sharedMemberHouseholds = _otherMemberHouseholds
+        .where((h) => _currentMemberHouseholds.any((c) => c.id == h.id))
+        .toList();
     return Member(member.birthday, member.id, member.profileDescr, member.profileImgUrl, member.username);
   }
 
@@ -82,7 +86,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
         }
 
         if (snapshot.hasData && snapshot.data != null) {
-          currentMemberHouseholds = snapshot.data!;
+          _currentMemberHouseholds = snapshot.data!;
         }
 
         return ListView(
@@ -120,7 +124,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
     );
   }
 
-  Widget _buildVisitorProfile({required BaseContext screenContext}) {
+  Widget _buildOtherMemberProfile({required BaseContext screenContext}) {
     if (widget.memberId == null) {
       return _buildErrorState();
     }
@@ -145,7 +149,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
               const SizedBox(height: 22),
               _buildDescriptionCard(screenContext),
               const SizedBox(height: 22),
-              _buildSharedHouseholdsCard(otherMemberHouseholds),
+              _buildSharedHouseholdsCard(),
               const SizedBox(height: 32),
             ],
           );
@@ -157,7 +161,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
   }
 
   Widget _buildHeaderCard(BaseContext screenContext) {
-    final member = screenContext.member;
+    final member = _otherMember ?? screenContext.member;
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -185,7 +189,8 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                   color: Colors.white,
                   boxShadow: [BoxShadow(color: Colors.cyan.withOpacity(0.25), blurRadius: 16, offset: const Offset(0, 6))],
                 ),
-                child: ClipOval(child: SizedBox(height: 116, width: 116, child: _buildProfileImage(member))),
+                //child: ClipOval(child: SizedBox(height: 116, width: 116, child: _buildProfileImage(member))),
+                child: ImageDisplay(imageUrl: member.profileImgUrl, size: 116, ovalShaped: true),
               ),
               const SizedBox(height: 16),
               Text(
@@ -306,10 +311,10 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
             ],
           ),
           const SizedBox(height: 16),
-          if (currentMemberHouseholds.isEmpty)
+          if (_currentMemberHouseholds.isEmpty)
             Text('Aucun foyer', style: TextStyle(color: Colors.grey.shade600))
           else
-            ...currentMemberHouseholds.map(
+            ..._currentMemberHouseholds.map(
               (household) => Padding(
                 padding: const EdgeInsets.only(bottom: 12.0),
                 child: Padding(
@@ -440,33 +445,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
     return birthday.month == now.month && birthday.day == now.day;
   }
 
-  Widget _buildProfileImage(Member member) {
-    final placeholder = Image.asset('assets/images/cat_profile_img.jpg', fit: BoxFit.cover);
-
-    if (member.profileImgUrl.isEmpty) {
-      return placeholder;
-    }
-
-    return Image.network(
-      member.profileImgUrl,
-      fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) => placeholder,
-      loadingBuilder: (context, child, loadingProgress) {
-        if (loadingProgress == null) {
-          return child;
-        }
-        return Center(
-          child: SizedBox(
-            width: 32,
-            height: 32,
-            child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Colors.cyan.shade200)),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildSharedHouseholdsCard(List<Household> sharedHouseholds) {
+  Widget _buildSharedHouseholdsCard() {
     final cardColor = Colors.white;
 
     return Container(
@@ -490,11 +469,11 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
             ],
           ),
           const SizedBox(height: 16),
-          if (sharedHouseholds.isEmpty)
+          if (_sharedMemberHouseholds.isEmpty)
             Text('Aucun foyer en commun pour le moment.', style: TextStyle(color: Colors.grey.shade600))
           else
             Column(
-              children: sharedHouseholds
+              children: _sharedMemberHouseholds
                   .map(
                     (household) => Padding(
                       padding: const EdgeInsets.only(bottom: 12.0),
