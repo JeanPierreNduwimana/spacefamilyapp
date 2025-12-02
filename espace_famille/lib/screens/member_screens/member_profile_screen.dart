@@ -1,3 +1,4 @@
+import 'package:espace_famille/models/context_models.dart';
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/screens/about_us_screen.dart';
 import 'package:espace_famille/screens/notification_screen.dart';
@@ -6,18 +7,12 @@ import 'package:espace_famille/screens/signin_screen.dart';
 import 'package:espace_famille/services/member_service.dart';
 import 'package:espace_famille/services/shared_service.dart';
 import 'package:espace_famille/utils/current_user_provider.dart';
+import 'package:espace_famille/utils/helpers.dart';
 import 'package:espace_famille/utils/navigation_service.dart';
+import 'package:espace_famille/widgets/image_display.dart';
+import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-
-class _MemberProfileData {
-  final Member member;
-  final List<Household> households;
-  final bool isCurrentUser;
-
-  _MemberProfileData({required this.member, required this.households, required this.isCurrentUser});
-}
 
 class MemberProfileScreen extends StatefulWidget {
   final String? memberId;
@@ -31,22 +26,15 @@ class MemberProfileScreen extends StatefulWidget {
 class _MemberProfileScreenState extends State<MemberProfileScreen> {
   final MemberService _memberService = MemberService();
   final SharedService _sharedService = SharedService();
-
-  Future<_MemberProfileData?>? _memberFuture;
-  String? _targetMemberId;
+  List<Household> otherMemberHouseholds = [];
+  List<Household> currentMemberHouseholds = [];
+  List<Household> sharedMemberHouseholds = [];
 
   @override
   Widget build(BuildContext context) {
     return UserOnlyScreenManager(
       screenToBuild: (screenContext) {
-        _ensureMemberFuture(screenContext.member.id, context);
-
-        final theme = Theme.of(context);
-        final bool isDarkMode = theme.brightness == Brightness.dark;
-
         return Scaffold(
-          //backgroundColor:
-          //    isDarkMode ? theme.scaffoldBackgroundColor : Colors.cyan.shade50,
           appBar: AppBar(
             title: const Text('Mon profil'),
             backgroundColor: Colors.cyan,
@@ -54,138 +42,122 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
             elevation: 0,
             centerTitle: true,
           ),
-          body: FutureBuilder<_MemberProfileData?>(
-            future: _memberFuture,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator(color: Colors.cyan));
-              }
-
-              if (snapshot.hasError) {
-                return _buildErrorState(context);
-              }
-
-              final profileData = snapshot.data;
-              if (profileData == null) {
-                return _buildEmptyState(context);
-              }
-
-              final member = profileData.member;
-              final birthdayText = DateFormat('d MMMM yyyy', Intl.getCurrentLocale()).format(member.birthday);
-              final bool isBirthday = _isBirthdayToday(member.birthday);
-              final currentHouseholds = context.read<CurrentUserProvider>().getAllHouseHolds;
-              final sharedHouseholds = profileData.isCurrentUser
-                  ? <Household>[]
-                  : profileData.households.where((h) => currentHouseholds.any((c) => c.id == h.id)).toList();
-
-              return RefreshIndicator(
-                color: Colors.cyan,
-                onRefresh: _refreshMember,
-                child: profileData.isCurrentUser
-                    ? _buildProfileContent(context, member, profileData.households, isDarkMode, birthdayText, isBirthday)
-                    : _buildVisitorProfile(context, member, sharedHouseholds, isDarkMode, birthdayText),
-              );
-            },
+          body: RefreshIndicator(
+            color: Colors.cyan,
+            onRefresh: _refreshMember,
+            child: widget.memberId == null
+                ? _buildCurrentMemberProfile(screenContext: screenContext)
+                : _buildVisitorProfile(screenContext: screenContext),
           ),
         );
       },
     );
   }
 
-  void _ensureMemberFuture(String userId, BuildContext context) {
-    final targetMemberId = widget.memberId ?? userId;
-
-    if (_targetMemberId != targetMemberId || _memberFuture == null) {
-      _targetMemberId = targetMemberId;
-      _memberFuture = _loadMemberProfile(context, targetMemberId, userId);
-    }
-  }
-
   Future<void> _refreshMember() async {
-    if (_targetMemberId == null) return;
-    final future = _loadMemberProfile(context, _targetMemberId!, context.read<CurrentUserProvider>().member?.id ?? '');
-    setState(() {
-      _memberFuture = future;
-    });
-    await future;
+    setState(() {});
   }
 
-  Future<_MemberProfileData?> _loadMemberProfile(BuildContext context, String targetMemberId, String currentUserId) async {
+  Future<Member?> _loadOtherMember(BuildContext context, String targetMemberId, Member currentUser) async {
     final member = await _memberService.getMember(targetMemberId);
 
     if (member == null) return null;
-
-    final bool isCurrentUser = targetMemberId == currentUserId;
-    final households = isCurrentUser
-        ? context.read<CurrentUserProvider>().getAllHouseHolds
-        : await _sharedService.getUserhouseholds(userId: targetMemberId);
-
-    return _MemberProfileData(member: member, households: households, isCurrentUser: isCurrentUser);
+    otherMemberHouseholds = await _sharedService.getUserhouseholds(userId: targetMemberId);
+    currentMemberHouseholds = await _sharedService.getUserhouseholds(userId: currentUser.id);
+    sharedMemberHouseholds = otherMemberHouseholds.where((h) => currentMemberHouseholds.any((c) => c.id == h.id)).toList();
+    return Member(member.birthday, member.id, member.profileDescr, member.profileImgUrl, member.username);
   }
 
-  Widget _buildProfileContent(
-    BuildContext context,
-    Member member,
-    List<Household> households,
-    bool isDarkMode,
-    String birthdayText,
-    bool isBirthday,
-  ) {
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      children: [
-        _buildHeaderCard(context, member, birthdayText),
-        if (isBirthday) ...[const SizedBox(height: 18), _buildBirthdayBanner(member)],
-        const SizedBox(height: 22),
-        _buildDescriptionCard(context, member, isDarkMode),
-        const SizedBox(height: 22),
-        Row(
+  Widget _buildCurrentMemberProfile({required BaseContext screenContext}) {
+    final member = screenContext.member;
+    return FutureBuilder(
+      future: _sharedService.getUserhouseholds(userId: screenContext.member.id),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return WidgetService().loadingCircle(color: Colors.cyan);
+        }
+
+        if (snapshot.hasError) {
+          return _buildErrorState();
+        }
+
+        if (snapshot.hasData && snapshot.data != null) {
+          currentMemberHouseholds = snapshot.data!;
+        }
+
+        return ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
           children: [
-            Expanded(child: _buildHouseholdsSection(households, isDarkMode)),
-            const SizedBox(width: 16),
-            Expanded(child: _buildNotificationsCard(context, isDarkMode)),
+            _buildHeaderCard(screenContext),
+            if (_isBirthdayToday(member.birthday)) ...[const SizedBox(height: 18), _buildBirthdayBanner(member)],
+            const SizedBox(height: 22),
+            _buildDescriptionCard(screenContext),
+            const SizedBox(height: 22),
+            Row(
+              children: [
+                Expanded(child: _buildCurrentMemberHouseholdsSection()),
+                const SizedBox(width: 16),
+                Expanded(child: _buildNotificationsCard()),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(child: _buildAboutUsCard()),
+                const SizedBox(width: 16),
+                Expanded(child: _buildEditProfileCard()),
+              ],
+            ),
+            const SizedBox(height: 22),
+            _buildHighlightsSection(),
+            const SizedBox(height: 22),
+            _buildLogoutCard(),
+            const SizedBox(height: 40),
           ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(child: _buildAboutUsCard(context, isDarkMode)),
-            const SizedBox(width: 16),
-            Expanded(child: _buildEditProfileCard(context, isDarkMode)),
-          ],
-        ),
-        const SizedBox(height: 22),
-        _buildHighlightsSection(isDarkMode),
-        const SizedBox(height: 22),
-        _buildLogoutCard(context, isDarkMode),
-        const SizedBox(height: 40),
-      ],
+        );
+      },
     );
   }
 
-  Widget _buildVisitorProfile(
-    BuildContext context,
-    Member member,
-    List<Household> sharedHouseholds,
-    bool isDarkMode,
-    String birthdayText,
-  ) {
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      children: [
-        _buildHeaderCard(context, member, birthdayText),
-        const SizedBox(height: 22),
-        _buildDescriptionCard(context, member, isDarkMode),
-        const SizedBox(height: 22),
-        _buildSharedHouseholdsCard(sharedHouseholds, isDarkMode),
-        const SizedBox(height: 32),
-      ],
+  Widget _buildVisitorProfile({required BaseContext screenContext}) {
+    if (widget.memberId == null) {
+      return _buildErrorState();
+    }
+
+    return FutureBuilder(
+      future: _loadOtherMember(context, widget.memberId!, screenContext.member),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return WidgetService().loadingCircle(color: Colors.cyan);
+        }
+
+        if (snapshot.hasError) {
+          return _buildOtherMemberErrorState();
+        }
+
+        if (snapshot.hasData && snapshot.data != null) {
+          return ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+            children: [
+              _buildHeaderCard(screenContext),
+              const SizedBox(height: 22),
+              _buildDescriptionCard(screenContext),
+              const SizedBox(height: 22),
+              _buildSharedHouseholdsCard(otherMemberHouseholds),
+              const SizedBox(height: 32),
+            ],
+          );
+        }
+
+        return _buildOtherMemberErrorState();
+      },
     );
   }
 
-  Widget _buildHeaderCard(BuildContext context, Member member, String birthdayText) {
+  Widget _buildHeaderCard(BaseContext screenContext) {
+    final member = screenContext.member;
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -233,7 +205,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                     const Icon(Icons.cake, color: Colors.white, size: 20),
                     const SizedBox(width: 8),
                     Text(
-                      birthdayText,
+                      Helpers().formatDate(member.birthday, inText: true),
                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
                     ),
                   ],
@@ -271,8 +243,9 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
     );
   }
 
-  Widget _buildDescriptionCard(BuildContext context, Member member, bool isDarkMode) {
-    final cardColor = isDarkMode ? Colors.grey.shade900 : Colors.white;
+  Widget _buildDescriptionCard(BaseContext screenContext) {
+    final cardColor = Colors.white;
+    final member = screenContext.member;
     final description = member.profileDescr.trim().isEmpty
         ? 'Ajoute une petite description pour que ta famille apprenne à mieux te connaître.'
         : member.profileDescr.trim();
@@ -281,9 +254,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          if (!isDarkMode) BoxShadow(color: Colors.cyan.withOpacity(0.12), blurRadius: 18, offset: const Offset(0, 10)),
-        ],
+        boxShadow: [BoxShadow(color: Colors.cyan.withOpacity(0.12), blurRadius: 18, offset: const Offset(0, 10))],
       ),
       padding: const EdgeInsets.all(22),
       child: Column(
@@ -295,10 +266,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
               const SizedBox(width: 12),
               Text(
                 'À propos de moi',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: isDarkMode ? Colors.cyan.shade200 : Colors.cyan,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.cyan, fontWeight: FontWeight.w700),
               ),
             ],
           ),
@@ -306,26 +274,22 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
           Text(
             description,
             style:
-                Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(color: isDarkMode ? Colors.grey[100] : Colors.grey[800], height: 1.5) ??
-                TextStyle(color: isDarkMode ? Colors.grey[100] : Colors.grey[800], fontSize: 14, height: 1.5),
+                Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.grey[800], height: 1.5) ??
+                TextStyle(color: Colors.grey[800], fontSize: 14, height: 1.5),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildHouseholdsSection(List<Household> households, bool isDarkMode) {
-    final cardColor = isDarkMode ? Colors.grey.shade900 : Colors.white;
+  Widget _buildCurrentMemberHouseholdsSection() {
+    final cardColor = Colors.white;
 
     return Container(
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          if (!isDarkMode) BoxShadow(color: Colors.cyan.withOpacity(0.12), blurRadius: 20, offset: const Offset(0, 10)),
-        ],
+        boxShadow: [BoxShadow(color: Colors.cyan.withOpacity(0.12), blurRadius: 20, offset: const Offset(0, 10))],
       ),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
       child: Column(
@@ -337,45 +301,32 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
               const SizedBox(width: 12),
               Text(
                 'Mes foyers',
-                style: TextStyle(
-                  color: isDarkMode ? Colors.cyan.shade200 : Colors.cyan.shade700,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16,
-                ),
+                style: TextStyle(color: Colors.cyan.shade700, fontWeight: FontWeight.w700, fontSize: 16),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          if (households.isEmpty)
-            Text('Aucun foyer trouvé pour le moment.', style: TextStyle(color: Colors.grey.shade600))
+          if (currentMemberHouseholds.isEmpty)
+            Text('Aucun foyer', style: TextStyle(color: Colors.grey.shade600))
           else
-            ...households.map(
+            ...currentMemberHouseholds.map(
               (household) => Padding(
                 padding: const EdgeInsets.only(bottom: 12.0),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      backgroundColor: Colors.cyan.withOpacity(0.12),
-                      child: Icon(Icons.home, color: Colors.cyan.shade700),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            household.name,
-                            style: TextStyle(
-                              color: isDarkMode ? Colors.grey[100] : Colors.grey[900],
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          if (household.code.isNotEmpty)
-                            Text('Code: ${household.code}', style: TextStyle(color: Colors.grey.shade600)),
-                        ],
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      ImageDisplay(imageUrl: household.imgUrl, ovalShaped: true, size: 40),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          household.name,
+                          style: TextStyle(color: Colors.grey[900], fontWeight: FontWeight.bold),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -384,8 +335,8 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
     );
   }
 
-  Widget _buildHighlightsSection(bool isDarkMode) {
-    final cardColor = isDarkMode ? Colors.grey.shade900 : Colors.white;
+  Widget _buildHighlightsSection() {
+    final cardColor = Colors.white;
     final List<Widget> chips = [
       _buildFunChip(Icons.fastfood_outlined, 'Mes aliments favoris'),
       _buildFunChip(Icons.rocket_launch, "Membre de l'espace famille"),
@@ -397,9 +348,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          if (!isDarkMode) BoxShadow(color: Colors.cyan.withOpacity(0.12), blurRadius: 20, offset: const Offset(0, 10)),
-        ],
+        boxShadow: [BoxShadow(color: Colors.cyan.withOpacity(0.12), blurRadius: 20, offset: const Offset(0, 10))],
       ),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
       child: Column(
@@ -411,11 +360,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
               const SizedBox(width: 12),
               Text(
                 'Petits clins d’œil',
-                style: TextStyle(
-                  color: isDarkMode ? Colors.cyan.shade200 : Colors.cyan.shade700,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16,
-                ),
+                style: TextStyle(color: Colors.cyan.shade700, fontWeight: FontWeight.w700, fontSize: 16),
               ),
             ],
           ),
@@ -438,14 +383,14 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
     );
   }
 
-  Widget _buildErrorState(BuildContext context) {
+  Widget _buildErrorState() {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24.0),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.wifi_off, color: Colors.cyan.shade400, size: 48),
+            Icon(Icons.error_outline, color: Colors.cyan.shade400, size: 48),
             const SizedBox(height: 16),
             const Text(
               'Oups ! Impossible de charger le profil.',
@@ -465,7 +410,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
     );
   }
 
-  Widget _buildEmptyState(BuildContext context) {
+  Widget _buildOtherMemberErrorState() {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24.0),
@@ -521,16 +466,14 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
     );
   }
 
-  Widget _buildSharedHouseholdsCard(List<Household> sharedHouseholds, bool isDarkMode) {
-    final cardColor = isDarkMode ? Colors.grey.shade900 : Colors.white;
+  Widget _buildSharedHouseholdsCard(List<Household> sharedHouseholds) {
+    final cardColor = Colors.white;
 
     return Container(
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          if (!isDarkMode) BoxShadow(color: Colors.cyan.withOpacity(0.12), blurRadius: 20, offset: const Offset(0, 10)),
-        ],
+        boxShadow: [BoxShadow(color: Colors.cyan.withOpacity(0.12), blurRadius: 20, offset: const Offset(0, 10))],
       ),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
       child: Column(
@@ -542,11 +485,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
               const SizedBox(width: 12),
               Text(
                 'Foyers en commun',
-                style: TextStyle(
-                  color: isDarkMode ? Colors.cyan.shade200 : Colors.cyan.shade700,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16,
-                ),
+                style: TextStyle(color: Colors.cyan.shade700, fontWeight: FontWeight.w700, fontSize: 16),
               ),
             ],
           ),
@@ -569,10 +508,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                           Expanded(
                             child: Text(
                               household.name,
-                              style: TextStyle(
-                                color: isDarkMode ? Colors.grey[100] : Colors.grey[900],
-                                fontWeight: FontWeight.bold,
-                              ),
+                              style: TextStyle(color: Colors.grey[900], fontWeight: FontWeight.bold),
                             ),
                           ),
                         ],
@@ -586,10 +522,8 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
     );
   }
 
-  Widget _buildNotificationsCard(BuildContext context, bool isDarkMode) {
+  Widget _buildNotificationsCard() {
     return _buildActionCard(
-      context,
-      isDarkMode: isDarkMode,
       icon: Icons.notifications_active,
       iconColor: Colors.green,
       title: 'Notifications',
@@ -598,23 +532,19 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
     );
   }
 
-  Widget _buildAboutUsCard(BuildContext context, bool isDarkMode) {
+  Widget _buildAboutUsCard() {
     return _buildActionCard(
-      context,
-      isDarkMode: isDarkMode,
       icon: Icons.info_outline,
-      iconColor: Colors.blueAccent,
+      iconColor: Colors.cyan,
       title: 'About Us',
       subtitle: 'Découvre la mission de ton espace famille.',
       onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const AboutUsScreen())),
     );
   }
 
-  Widget _buildEditProfileCard(BuildContext context, bool isDarkMode) {
+  Widget _buildEditProfileCard() {
     return _buildActionCard(
-      context,
-      isDarkMode: isDarkMode,
-      icon: Icons.edit,
+      icon: Icons.person,
       iconColor: Colors.cyan,
       title: 'Edit Profile',
       subtitle: 'Personnalise tes informations et ta photo.',
@@ -622,16 +552,14 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
     );
   }
 
-  Widget _buildLogoutCard(BuildContext context, bool isDarkMode) {
-    final cardColor = isDarkMode ? Colors.grey.shade900 : Colors.white;
+  Widget _buildLogoutCard() {
+    final cardColor = Colors.white;
 
     return Container(
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          if (!isDarkMode) BoxShadow(color: Colors.cyan.withOpacity(0.12), blurRadius: 18, offset: const Offset(0, 8)),
-        ],
+        boxShadow: [BoxShadow(color: Colors.cyan.withOpacity(0.12), blurRadius: 18, offset: const Offset(0, 8))],
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -641,21 +569,19 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
         ),
         title: const Text('Log Out', style: TextStyle(fontWeight: FontWeight.bold)),
         trailing: const Icon(Icons.arrow_forward_ios, size: 18),
-        onTap: () => _showLogoutDialog(context),
+        onTap: () => _showLogoutDialog(),
       ),
     );
   }
 
-  Widget _buildActionCard(
-    BuildContext context, {
-    required bool isDarkMode,
+  Widget _buildActionCard({
     required IconData icon,
     required Color iconColor,
     required String title,
     String? subtitle,
     required VoidCallback onTap,
   }) {
-    final cardColor = isDarkMode ? Colors.grey.shade900 : Colors.white;
+    final cardColor = Colors.white;
 
     return InkWell(
       borderRadius: BorderRadius.circular(24),
@@ -664,9 +590,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
         decoration: BoxDecoration(
           color: cardColor,
           borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            if (!isDarkMode) BoxShadow(color: Colors.cyan.withOpacity(0.12), blurRadius: 18, offset: const Offset(0, 8)),
-          ],
+          boxShadow: [BoxShadow(color: Colors.cyan.withOpacity(0.12), blurRadius: 18, offset: const Offset(0, 8))],
         ),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
         child: Column(
@@ -679,21 +603,14 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                 Expanded(
                   child: Text(
                     title,
-                    style: TextStyle(
-                      color: isDarkMode ? Colors.cyan.shade200 : Colors.cyan.shade700,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 16,
-                    ),
+                    style: TextStyle(color: Colors.cyan.shade700, fontWeight: FontWeight.w700, fontSize: 16),
                   ),
                 ),
               ],
             ),
             if (subtitle != null) ...[
               const SizedBox(height: 12),
-              Text(
-                subtitle,
-                style: TextStyle(color: isDarkMode ? Colors.grey.shade100 : Colors.grey.shade800, height: 1.45),
-              ),
+              Text(subtitle, style: TextStyle(color: Colors.grey.shade800, height: 1.45)),
             ],
           ],
         ),
@@ -701,7 +618,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
     );
   }
 
-  void _showLogoutDialog(BuildContext context) {
+  void _showLogoutDialog() {
     showDialog(
       context: context,
       builder: (context) {

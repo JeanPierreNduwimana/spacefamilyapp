@@ -1,11 +1,15 @@
 import 'package:espace_famille/generated/l10n.dart';
+import 'package:intl/intl.dart';
 
 class Helpers {
   Helpers();
 
-  String formatDate(DateTime date) {
+  String formatDate(DateTime dateToFormat, {bool inText = false}) {
     try {
-      return '${date.day}/${date.month}/${date.year}';
+      if (inText) {
+        return DateFormat('d MMMM yyyy', Intl.getCurrentLocale()).format(dateToFormat);
+      }
+      return '${dateToFormat.day}/${dateToFormat.month}/${dateToFormat.year}';
     } catch (e) {
       return 'date error';
     }
