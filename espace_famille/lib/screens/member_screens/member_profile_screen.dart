@@ -116,7 +116,9 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
     if (member == null) return null;
 
     final bool isCurrentUser = targetMemberId == currentUserId;
-    final households = isCurrentUser ? context.read<CurrentUserProvider>().getAllHouseHolds : await _sharedService.getUserhouseholds(userId: targetMemberId);
+    final households = isCurrentUser
+        ? context.read<CurrentUserProvider>().getAllHouseHolds
+        : await _sharedService.getUserhouseholds(userId: targetMemberId);
 
     return _MemberProfileData(member: member, households: households, isCurrentUser: isCurrentUser);
   }
@@ -345,10 +347,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
           ),
           const SizedBox(height: 16),
           if (households.isEmpty)
-            Text(
-              'Aucun foyer trouvé pour le moment.',
-              style: TextStyle(color: Colors.grey.shade600),
-            )
+            Text('Aucun foyer trouvé pour le moment.', style: TextStyle(color: Colors.grey.shade600))
           else
             ...households.map(
               (household) => Padding(
@@ -372,10 +371,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                             ),
                           ),
                           if (household.code.isNotEmpty)
-                            Text(
-                              'Code: ${household.code}',
-                              style: TextStyle(color: Colors.grey.shade600),
-                            ),
+                            Text('Code: ${household.code}', style: TextStyle(color: Colors.grey.shade600)),
                         ],
                       ),
                     ),
@@ -556,10 +552,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
           ),
           const SizedBox(height: 16),
           if (sharedHouseholds.isEmpty)
-            Text(
-              'Aucun foyer en commun pour le moment.',
-              style: TextStyle(color: Colors.grey.shade600),
-            )
+            Text('Aucun foyer en commun pour le moment.', style: TextStyle(color: Colors.grey.shade600))
           else
             Column(
               children: sharedHouseholds
@@ -623,7 +616,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
       isDarkMode: isDarkMode,
       icon: Icons.edit,
       iconColor: Colors.cyan,
-      title: 'Edit My Profile',
+      title: 'Edit Profile',
       subtitle: 'Personnalise tes informations et ta photo.',
       onTap: () => Navigator.pushNamed(context, '/edit_profile'),
     );
@@ -699,10 +692,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
               const SizedBox(height: 12),
               Text(
                 subtitle,
-                style: TextStyle(
-                  color: isDarkMode ? Colors.grey.shade100 : Colors.grey.shade800,
-                  height: 1.45,
-                ),
+                style: TextStyle(color: isDarkMode ? Colors.grey.shade100 : Colors.grey.shade800, height: 1.45),
               ),
             ],
           ],

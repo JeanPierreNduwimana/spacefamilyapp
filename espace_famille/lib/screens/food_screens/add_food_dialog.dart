@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:espace_famille/generated/l10n.dart';
 import 'package:espace_famille/models/context_models.dart';
-import 'package:espace_famille/models/transfer_models.dart';
+import 'package:espace_famille/models/food_models.dart';
 import 'package:espace_famille/services/food_service.dart';
 import 'package:espace_famille/utils/error_handling.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
@@ -380,11 +380,12 @@ class AddFoodDialog {
         }
 
         Food food = Food(
-          addedBy: foodsContext.member.id,
+          ownerId: foodsContext.member.id,
+          ownerUserName: foodsContext.member.username,
+          ownerImgUrl: foodsContext.member.profileImgUrl,
           dateAdded: DateTime.now().toUtc(),
           description: FormController.descr_aliment_controller.text,
           id: '', //this field is treated later in GroceryService
-          imgUrl: '', //this field is treated later in GroceryService
           isPurchased: false,
           name: FormController.nom_aliment_controller.text,
           quantity: quantity,

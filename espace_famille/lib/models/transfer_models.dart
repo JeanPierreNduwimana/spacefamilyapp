@@ -46,58 +46,6 @@ class Member {
   Map<String, dynamic> toJson() => _$MemberToJson(this);
 }
 
-abstract class FoodModel {
-  String id;
-  String imgUrl;
-  String name;
-  @TimestampConverter()
-  DateTime dateAdded;
-
-  FoodModel({required this.id, required this.imgUrl, required this.name, required this.dateAdded});
-}
-
-@JsonSerializable()
-class Food extends FoodModel {
-  String addedBy;
-  String description;
-  bool isPurchased;
-  int quantity;
-
-  Food({
-    required this.addedBy,
-    required super.dateAdded,
-    required this.description,
-    required super.imgUrl,
-    required super.id,
-    required this.isPurchased,
-    required super.name,
-    required this.quantity,
-  });
-
-  // Use JsonSerializable for automatic JSON serialization
-  factory Food.fromJson(Map<String, dynamic> json) => _$FoodFromJson(json);
-  Map<String, dynamic> toJson() => _$FoodToJson(this);
-}
-
-@JsonSerializable()
-class SavedFood extends FoodModel {
-  @JsonKey(includeFromJson: false)
-  int quantity = 0;
-
-  @JsonKey(defaultValue: false)
-  bool addedToFoodList;
-
-  SavedFood({
-    required super.imgUrl,
-    required super.id,
-    required super.name,
-    required super.dateAdded,
-    required this.addedToFoodList,
-  });
-  factory SavedFood.fromJson(Map<String, dynamic> json) => _$SavedFoodFromJson(json);
-  Map<String, dynamic> toJson() => _$SavedFoodToJson(this);
-}
-
 // Custom converter to handle Timestamp -> DateTime conversion
 class TimestampConverter implements JsonConverter<DateTime, Timestamp> {
   const TimestampConverter();
@@ -122,25 +70,6 @@ class Household {
 
   factory Household.fromJson(Map<String, dynamic> json) => _$HouseholdFromJson(json);
   Map<String, dynamic> toJson() => _$HouseholdToJson(this);
-}
-
-class FoodListByType {
-  final String householdOrUserId;
-  final String foodListTitleName;
-  final String relatedImgUrl;
-  final List<Food> foodList;
-  final bool isUserFoodList;
-  final Stream<List<Food>> foodListToStream;
-  final TypeOfFoodList typeOfFoodList;
-  FoodListByType({
-    required this.householdOrUserId,
-    required this.foodListTitleName,
-    required this.relatedImgUrl,
-    required this.foodList,
-    this.isUserFoodList = false,
-    required this.foodListToStream,
-    required this.typeOfFoodList,
-  });
 }
 
 class Profile {

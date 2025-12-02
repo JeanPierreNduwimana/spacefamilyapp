@@ -64,50 +64,48 @@ class _MainButtonState extends State<MainButton> {
 
   @override
   Widget build(BuildContext context) {
-    return Flexible(
-      child: ElevatedButton.icon(
-        onPressed: () async {
-          if (!_loadingStateTrigger) {
-            setState(() {
-              _loadingStateTrigger = true;
-            });
+    return ElevatedButton.icon(
+      onPressed: () async {
+        if (!_loadingStateTrigger) {
+          setState(() {
+            _loadingStateTrigger = true;
+          });
 
-            if (widget.onPressed != null) {
-              await widget.onPressed!().whenComplete(() {
-                _loadingStateTrigger = false;
-                if (mounted) {
-                  setState(() {});
-                }
-              });
-            }
+          if (widget.onPressed != null) {
+            await widget.onPressed!().whenComplete(() {
+              _loadingStateTrigger = false;
+              if (mounted) {
+                setState(() {});
+              }
+            });
+          }
+        }
+      },
+      style: ElevatedButton.styleFrom(
+        backgroundColor: _getBackgroundColor(),
+        foregroundColor: _getForegroundColor(),
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        textStyle: const TextStyle(fontWeight: FontWeight.bold),
+        elevation: widget.elevation,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: widget.bordered ? BorderSide(color: _getForegroundColor().withOpacity(0.4)) : BorderSide.none,
+        ),
+      ),
+      icon: _loadingStateTrigger ? SizedBox.shrink() : SizedBox(height: 20, child: widget.icon),
+      iconAlignment: widget.iconAlignment,
+      label: Builder(
+        builder: (context) {
+          if (_loadingStateTrigger) {
+            return SizedBox(
+              height: 20,
+              width: 20,
+              child: CircularProgressIndicator(color: _getForegroundColor(), strokeWidth: 2.5),
+            );
+          } else {
+            return Text(widget.buttonLabel);
           }
         },
-        style: ElevatedButton.styleFrom(
-          backgroundColor: _getBackgroundColor(),
-          foregroundColor: _getForegroundColor(),
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          textStyle: const TextStyle(fontWeight: FontWeight.bold),
-          elevation: widget.elevation,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: widget.bordered ? BorderSide(color: _getForegroundColor().withOpacity(0.4)) : BorderSide.none,
-          ),
-        ),
-        icon: _loadingStateTrigger ? SizedBox.shrink() : SizedBox(height: 20, child: widget.icon),
-        iconAlignment: widget.iconAlignment,
-        label: Builder(
-          builder: (context) {
-            if (_loadingStateTrigger) {
-              return SizedBox(
-                height: 20,
-                width: 20,
-                child: CircularProgressIndicator(color: _getForegroundColor(), strokeWidth: 2.5),
-              );
-            } else {
-              return Text(widget.buttonLabel);
-            }
-          },
-        ),
       ),
     );
   }

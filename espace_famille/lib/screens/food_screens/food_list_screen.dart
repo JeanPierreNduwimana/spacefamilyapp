@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:espace_famille/generated/l10n.dart';
 import 'package:espace_famille/models/context_models.dart';
 import 'package:espace_famille/models/transfer_models.dart';
+import 'package:espace_famille/models/food_models.dart';
 import 'package:espace_famille/screens/food_screens/add_food_dialog.dart';
 import 'package:espace_famille/screens/household_screens/no_household_screen.dart';
 import 'package:espace_famille/screens/member_screens/member_profile_screen.dart';
@@ -274,7 +275,7 @@ class _FoodListScreenState extends State<FoodListScreen> {
     );
   }
 
-  Widget _quickAddFoodItem(bool isFoodListEmpty, FoodsContext fooodsContext) {
+  Widget _quickAddFoodItem(bool isFoodListEmpty, FoodsContext foodsContext) {
     bool quickAddLoadingState = false;
     bool quickAddActive = false;
     int secondsRemaining = 20;
@@ -433,10 +434,10 @@ class _FoodListScreenState extends State<FoodListScreen> {
                                   quickAddLoadingState = true;
                                 });
                                 final foodToAdd = Food(
-                                  addedBy: fooodsContext.member.id,
+                                  ownerId: foodsContext.member.id,
+                                  ownerUserName: foodsContext.member.username,
+                                  ownerImgUrl: foodsContext.member.profileImgUrl,
                                   dateAdded: DateTime.now(),
-                                  description: '',
-                                  imgUrl: '',
                                   id: '',
                                   isPurchased: false,
                                   name: FormController.nom_aliment_controller.text,
@@ -445,7 +446,7 @@ class _FoodListScreenState extends State<FoodListScreen> {
                                 await FoodService().addFood(
                                   food: foodToAdd,
                                   foodImageFile: null,
-                                  foodsContext: fooodsContext,
+                                  foodsContext: foodsContext,
                                 );
                                 quickAddState(() {
                                   quickAddLoadingState = false;
@@ -555,7 +556,7 @@ class _FoodListScreenState extends State<FoodListScreen> {
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        ImageDisplay(imageUrl: food.imgUrl, size: 20, ovalShaped: true),
+                        ImageDisplay(imageUrl: food.ownerImgUrl, size: 20, ovalShaped: true),
                         const SizedBox(width: 8),
                         Text(Helpers().displayTimeDuration(food.dateAdded)),
                       ],
@@ -841,10 +842,7 @@ class _FoodListScreenState extends State<FoodListScreen> {
               GestureDetector(
                 onTap: () {
                   if (!_isGroceriesLoading) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => const MemberProfileScreen()),
-                    );
+                    Navigator.push(context, MaterialPageRoute(builder: (context) => const MemberProfileScreen()));
                   }
                 },
                 child: SizedBox(

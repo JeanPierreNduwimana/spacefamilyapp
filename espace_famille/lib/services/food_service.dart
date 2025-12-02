@@ -7,8 +7,7 @@ import 'package:espace_famille/services/shared_service.dart';
 import 'package:espace_famille/utils/firebase_collections.dart';
 import 'package:espace_famille/widgets/message_display.dart';
 import 'package:flutter/cupertino.dart';
-
-import '../models/transfer_models.dart';
+import 'package:espace_famille/models/food_models.dart';
 
 class FoodService {
   FoodService();
@@ -165,7 +164,7 @@ class FoodService {
       CollectionReference foodListRef = _getFoodsReference(foodsContext: foodsContext);
       String foodDocId = foodListRef.doc().id;
       Food foodToAdd = Food(
-        addedBy: foodsContext.member.id,
+        ownerId: foodsContext.member.id,
         dateAdded: DateTime.now(),
         description: '',
         imgUrl: savedFood.imgUrl,
@@ -173,6 +172,7 @@ class FoodService {
         isPurchased: false,
         name: savedFood.name,
         quantity: savedFood.quantity,
+        ownerUserName: foodsContext.member.username,
       );
 
       await addFood(food: foodToAdd, foodImageFile: null, foodsContext: foodsContext);

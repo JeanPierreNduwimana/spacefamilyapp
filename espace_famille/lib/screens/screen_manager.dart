@@ -1,5 +1,6 @@
 import 'package:espace_famille/models/context_models.dart';
 import 'package:espace_famille/models/transfer_models.dart';
+import 'package:espace_famille/models/food_models.dart';
 import 'package:espace_famille/screens/food_screens/food_list_screen.dart';
 import 'package:espace_famille/screens/household_screens/no_household_screen.dart';
 import 'package:espace_famille/screens/signin_screen.dart';
