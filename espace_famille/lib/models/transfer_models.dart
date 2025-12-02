@@ -1,10 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:espace_famille/services/food_service.dart';
 import 'package:json_annotation/json_annotation.dart';
 part 'transfer_models.g.dart';
 
 /// dart run build_runner build --delete-conflicting-outputs
-///
+
 @JsonSerializable()
 class SignUpRequest {
   SignUpRequest(this.username, this.birthday, this.password, this.confirmPassword);
@@ -31,16 +30,28 @@ class LogInRequest {
 
 @JsonSerializable()
 class Member {
-  Member(this.birthday, this.id, this.profileDescr, this.profileImgUrl, this.username);
-
+  String id;
+  String username;
+  @JsonKey(defaultValue: '')
+  String displayName;
+  @JsonKey(defaultValue: '')
+  String profileDescr;
+  @JsonKey(defaultValue: '')
+  String profileImgUrl;
   @TimestampConverter()
   DateTime birthday;
   @JsonKey(includeFromJson: false)
   Household? lastHouseholdSelected;
-  String id;
-  String profileDescr;
-  String profileImgUrl;
-  String username;
+
+  Member({
+    required this.id,
+    required this.username,
+    this.displayName = '',
+    this.profileDescr = '',
+    this.profileImgUrl = '',
+    required this.birthday,
+    this.lastHouseholdSelected,
+  });
 
   factory Member.fromJson(Map<String, dynamic> json) => _$MemberFromJson(json);
   Map<String, dynamic> toJson() => _$MemberToJson(this);
@@ -57,9 +68,6 @@ class TimestampConverter implements JsonConverter<DateTime, Timestamp> {
   Timestamp toJson(DateTime date) => Timestamp.fromDate(date);
 }
 
-///MOVED MODELS
-///
-
 @JsonSerializable()
 class Household {
   String id;
@@ -70,26 +78,4 @@ class Household {
 
   factory Household.fromJson(Map<String, dynamic> json) => _$HouseholdFromJson(json);
   Map<String, dynamic> toJson() => _$HouseholdToJson(this);
-}
-
-class Profile {
-  String nom;
-  String date;
-  double nbEtoiles = 0;
-
-  Profile(this.nom, this.date, this.nbEtoiles);
-}
-
-class TacheTemp {
-  String descr = '';
-  String img = '';
-  List<String> sous_taches = [];
-
-  TacheTemp(String _descr, String _img, bool _sous_taches) {
-    descr = _descr;
-    img = _img;
-    if (_sous_taches) {
-      sous_taches = ['sous taches 1', 'sous taches 2', 'sous taches 3'];
-    }
-  }
 }

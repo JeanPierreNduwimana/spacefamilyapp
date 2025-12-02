@@ -33,7 +33,11 @@ class SharedService {
       if (userCredential.user != null) {
         // Instantiation d'un membre relié à l'utilisateur
         String memberId = userCredential.user!.uid;
-        return Member(DateFormat('d/M/yyyy').parse(signUpRequest.birthday), memberId, '', '', signUpRequest.username);
+        return Member(
+          birthday: DateFormat('d/M/yyyy').parse(signUpRequest.birthday),
+          id: memberId,
+          username: signUpRequest.username,
+        );
       }
       return null;
     }, defaultValue: null);

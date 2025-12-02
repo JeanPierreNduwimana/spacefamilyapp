@@ -69,7 +69,13 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
     _sharedMemberHouseholds = _otherMemberHouseholds
         .where((h) => _currentMemberHouseholds.any((c) => c.id == h.id))
         .toList();
-    return Member(member.birthday, member.id, member.profileDescr, member.profileImgUrl, member.username);
+    return Member(
+      id: member.id,
+      username: member.username,
+      birthday: member.birthday,
+      profileImgUrl: member.profileImgUrl,
+      profileDescr: member.profileDescr,
+    );
   }
 
   Widget _buildCurrentMemberProfile({required BaseContext screenContext}) {
@@ -162,6 +168,10 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
 
   Widget _buildHeaderCard(BaseContext screenContext) {
     final member = _otherMember ?? screenContext.member;
+    String memberNameToDisplay = member.username;
+    if (member.displayName.trim() != "") {
+      memberNameToDisplay = member.displayName;
+    }
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -194,7 +204,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                member.username,
+                memberNameToDisplay,
                 textAlign: TextAlign.center,
                 style:
                     Theme.of(context).textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.bold) ??
