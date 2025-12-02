@@ -11,9 +11,8 @@ class FormController {
   static TextEditingController nom_aliment_controller = TextEditingController();
   static TextEditingController descr_aliment_controller = TextEditingController();
   static TextEditingController quantite_aliment_controller = TextEditingController();
-  static TextEditingController controllerTitleEvent = TextEditingController();
-  static TextEditingController controllerDescriptionEvent = TextEditingController();
-  static TextEditingController controllerDateEvent = TextEditingController();
+  static TextEditingController displayNameProfile_controller = TextEditingController();
+  static TextEditingController descriptionProfile_controller = TextEditingController();
 
   FormController();
 
@@ -28,8 +27,12 @@ class FormController {
     nom_aliment_controller.text = '';
     descr_aliment_controller.text = '';
     quantite_aliment_controller.text = '';
-    controllerTitleEvent.text = '';
-    controllerDescriptionEvent.text = '';
-    controllerDateEvent.text = '';
+    displayNameProfile_controller.text = '';
+    descriptionProfile_controller.text = '';
+  }
+
+  void clearProfileControllers() {
+    displayNameProfile_controller.text = '';
+    descriptionProfile_controller.text = '';
   }
 }

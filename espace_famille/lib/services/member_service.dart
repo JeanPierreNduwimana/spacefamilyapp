@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/services/request_handler.dart';
 import 'package:espace_famille/utils/firebase_collections.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 
 class MemberService {
   MemberService();
@@ -20,5 +21,15 @@ class MemberService {
         return null;
       }
     }, defaultValue: null);
+  }
+
+  Future<void> updateMemberProfile({required Member updatedMember, required String currentImgUrl}) async {
+    await RequestHandler.run(() async {
+      await _firestore.collection(FirebaseCollections.colMembers).doc(updatedMember.id).update(updatedMember.toJson());
+
+      if (updatedMember.profileImgUrl != currentImgUrl && currentImgUrl.isNotEmpty) {
+        await FirebaseStorage.instance.refFromURL(currentImgUrl).delete();
+      }
+    });
   }
 }

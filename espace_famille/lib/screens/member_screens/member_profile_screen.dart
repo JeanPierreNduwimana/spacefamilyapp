@@ -260,40 +260,142 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
 
   Widget _buildDescriptionCard(BaseContext screenContext) {
     final cardColor = Colors.white;
-    final member = screenContext.member;
-    final description = member.profileDescr.trim().isEmpty
-        ? 'Ajoute une petite description pour que ta famille apprenne à mieux te connaître.'
-        : member.profileDescr.trim();
+    final member = _otherMember ?? screenContext.member;
+    final hasDescription = member.profileDescr.trim().isNotEmpty;
+    final description = hasDescription
+        ? member.profileDescr.trim()
+        : 'Ajoute une petite description pour que ta famille apprenne à mieux te connaître.';
+    final canAddDescription = _otherMember == null && !hasDescription;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: cardColor,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [BoxShadow(color: Colors.cyan.withOpacity(0.12), blurRadius: 18, offset: const Offset(0, 10))],
-      ),
-      padding: const EdgeInsets.all(22),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+        onTap: canAddDescription ? () => _showDescriptionDialog(screenContext) : null,
+        child: Container(
+          decoration: BoxDecoration(
+            color: cardColor,
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [BoxShadow(color: Colors.cyan.withOpacity(0.12), blurRadius: 18, offset: const Offset(0, 10))],
+          ),
+          padding: const EdgeInsets.all(22),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.menu_book_rounded, color: Colors.cyan.shade400, size: 24),
-              const SizedBox(width: 12),
-              Text(
-                'À propos de moi',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.cyan, fontWeight: FontWeight.w700),
+              Row(
+                children: [
+                  Icon(Icons.menu_book_rounded, color: Colors.cyan.shade400, size: 24),
+                  const SizedBox(width: 12),
+                  Text(
+                    'À propos de moi',
+                    style:
+                        Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.cyan, fontWeight: FontWeight.w700) ??
+                        const TextStyle(color: Colors.cyan, fontWeight: FontWeight.w700, fontSize: 18),
+                  ),
+                  if (canAddDescription) ...[
+                    const Spacer(),
+                    Icon(Icons.edit_outlined, color: Colors.cyan.shade300, size: 20),
+                  ],
+                ],
               ),
+              const SizedBox(height: 14),
+              Text(
+                description,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: hasDescription ? Colors.grey[800] : Colors.grey[600], height: 1.5) ??
+                    TextStyle(color: hasDescription ? Colors.grey[800] : Colors.grey[600], fontSize: 14, height: 1.5),
+              ),
+              if (canAddDescription)
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Text(
+                    'Ajoute une description en appuyant sur ce bloc.',
+                    style: TextStyle(color: Colors.cyan.shade400, fontWeight: FontWeight.w600, fontSize: 13),
+                  ),
+                ),
             ],
           ),
-          const SizedBox(height: 14),
-          Text(
-            description,
-            style:
-                Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.grey[800], height: 1.5) ??
-                TextStyle(color: Colors.grey[800], fontSize: 14, height: 1.5),
-          ),
-        ],
+        ),
       ),
+    );
+  }
+
+  Future<void> _showDescriptionDialog(BaseContext screenContext) async {
+    final formKey = GlobalKey<FormState>();
+    final descriptionController = TextEditingController();
+    bool isSaving = false;
+
+    await showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setStateDialog) {
+            return AlertDialog(
+              title: const Text('Ajoute une description'),
+              content: Form(
+                key: formKey,
+                child: TextFormField(
+                  controller: descriptionController,
+                  maxLength: 80,
+                  maxLines: 3,
+                  decoration: const InputDecoration(
+                    hintText: 'Parle un peu de toi...',
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (value) {
+                    final text = value?.trim() ?? '';
+                    if (text.isEmpty) return 'La description ne peut pas être vide';
+                    if (text.length > 80) return 'Maximum 80 caractères';
+                    return null;
+                  },
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: isSaving ? null : () => Navigator.of(dialogContext).pop(),
+                  child: const Text('Annuler'),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(backgroundColor: Colors.cyan, foregroundColor: Colors.white),
+                  onPressed: isSaving
+                      ? null
+                      : () async {
+                          if (!formKey.currentState!.validate()) return;
+                          setStateDialog(() => isSaving = true);
+                          final description = descriptionController.text.trim();
+                          final updatedMember = Member(
+                            id: screenContext.member.id,
+                            username: screenContext.member.username,
+                            displayName: screenContext.member.displayName,
+                            profileDescr: description,
+                            profileImgUrl: screenContext.member.profileImgUrl,
+                            birthday: screenContext.member.birthday,
+                            lastHouseholdSelected: screenContext.member.lastHouseholdSelected,
+                          );
+
+                          await _memberService.updateMemberProfile(
+                            updatedMember: updatedMember,
+                            currentImgUrl: screenContext.member.profileImgUrl,
+                          );
+                          screenContext.member.profileDescr = description;
+
+                          if (mounted) {
+                            setState(() {});
+                            Navigator.of(dialogContext).pop();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Description ajoutée !')),
+                            );
+                          }
+                        },
+                  child: isSaving
+                      ? WidgetService().loadingCircle(color: Colors.white, size: 36)
+                      : const Text('Enregistrer'),
+                ),
+              ],
+            );
+          },
+        );
+      },
     );
   }
 
