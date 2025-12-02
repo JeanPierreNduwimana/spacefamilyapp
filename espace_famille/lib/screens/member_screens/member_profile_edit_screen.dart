@@ -103,7 +103,7 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
                 child: Stack(
                   alignment: Alignment.bottomRight,
                   children: [
-                    ClipOval(child: SizedBox(height: 120, width: 120, child: _buildProfileImage(member))),
+                    ImageDisplay(imageUrl: member.profileImgUrl, size: 120, ovalShaped: true),
                     Positioned(
                       bottom: 6,
                       right: 6,
@@ -124,7 +124,7 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
                 displayName,
                 style:
                     Theme.of(context).textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.bold) ??
-                        const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
+                    const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               Container(
@@ -173,7 +173,8 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
                 const SizedBox(width: 10),
                 Text(
                   'Informations principales',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.cyan, fontWeight: FontWeight.w700) ??
+                  style:
+                      Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.cyan, fontWeight: FontWeight.w700) ??
                       const TextStyle(color: Colors.cyan, fontSize: 18, fontWeight: FontWeight.w700),
                 ),
               ],
@@ -186,7 +187,10 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
                 hintText: 'Ton surnom préféré',
                 filled: true,
                 fillColor: Colors.grey.shade50,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.cyan.shade100)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: Colors.cyan.shade100),
+                ),
               ),
               maxLength: 40,
             ),
@@ -198,7 +202,10 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
                 hintText: 'En quelques mots (max 80 caractères)',
                 filled: true,
                 fillColor: Colors.grey.shade50,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: Colors.cyan.shade100)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: Colors.cyan.shade100),
+                ),
               ),
               maxLines: 3,
               maxLength: 80,
@@ -211,10 +218,7 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
             const SizedBox(height: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: Colors.cyan.withOpacity(0.07),
-                borderRadius: BorderRadius.circular(14),
-              ),
+              decoration: BoxDecoration(color: Colors.cyan.withOpacity(0.07), borderRadius: BorderRadius.circular(14)),
               child: Row(
                 children: [
                   Icon(Icons.info_outline, color: Colors.cyan.shade400, size: 20),
@@ -240,7 +244,11 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
                 ),
                 onPressed: _isSaving ? null : () => _saveProfile(screenContext),
                 icon: _isSaving
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                      )
                     : const Icon(Icons.save_rounded),
                 label: Text(_isSaving ? 'Enregistrement...' : 'Enregistrer les modifications'),
               ),
@@ -272,10 +280,7 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: const [
-                Text(
-                  'Conseil rapide',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-                ),
+                Text('Conseil rapide', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                 SizedBox(height: 6),
                 Text(
                   'Choisis une photo récente et une courte description pour aider ta famille à te trouver rapidement.',
@@ -341,9 +346,7 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
       setState(() {
         _isSaving = false;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profil mis à jour avec succès')),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Profil mis à jour avec succès')));
       Navigator.pop(context);
     }
   }
