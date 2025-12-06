@@ -40,7 +40,7 @@ class _FoodListByTypeScreenState extends State<FoodListByTypeScreen> {
   Widget buildBody(ScreenContextMultipleHouseholds screenManager) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mes listes par type'),
+        title: const Text('Mes listes d\'épicerie'),
         backgroundColor: Colors.red,
         foregroundColor: Colors.white,
         centerTitle: true,
@@ -71,9 +71,7 @@ class _FoodListByTypeScreenState extends State<FoodListByTypeScreen> {
                   end: Alignment.bottomCenter,
                 ),
               ),
-              child: const Center(
-                child: Icon(Icons.cloud_off, size: 72, color: Colors.redAccent),
-              ),
+              child: const Center(child: Icon(Icons.cloud_off, size: 72, color: Colors.redAccent)),
             );
           }
 
@@ -163,9 +161,7 @@ class _FoodListByTypeScreenState extends State<FoodListByTypeScreen> {
               child: hasItems
                   ? Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ...currentfoodListByType.foodList.map((element) => _buildFoodCard(element)).toList(),
-                      ],
+                      children: [...currentfoodListByType.foodList.map((element) => _buildFoodCard(element)).toList()],
                     )
                   : Container(
                       width: double.infinity,
@@ -179,7 +175,10 @@ class _FoodListByTypeScreenState extends State<FoodListByTypeScreen> {
                         children: const [
                           Icon(Icons.favorite_rounded, color: Colors.redAccent, size: 22),
                           SizedBox(width: 8),
-                          Text('Tout est prêt', style: TextStyle(color: Colors.red, fontWeight: FontWeight.w700)),
+                          Text(
+                            'Tout est prêt',
+                            style: TextStyle(color: Colors.red, fontWeight: FontWeight.w700),
+                          ),
                         ],
                       ),
                     ),
@@ -217,10 +216,7 @@ class _FoodListByTypeScreenState extends State<FoodListByTypeScreen> {
         children: [
           Container(
             padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Colors.red.withOpacity(0.08),
-              borderRadius: BorderRadius.circular(12),
-            ),
+            decoration: BoxDecoration(color: Colors.red.withOpacity(0.08), borderRadius: BorderRadius.circular(12)),
             child: ImageDisplay(imageUrl: food.imgUrl, size: 42),
           ),
           const SizedBox(width: 14),
