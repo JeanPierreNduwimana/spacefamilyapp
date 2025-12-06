@@ -25,20 +25,17 @@ class GroceryTypeListScreen extends StatefulWidget {
 class _GroceryTypeListScreenState extends State<GroceryTypeListScreen> {
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDarkMode = theme.brightness == Brightness.dark;
-
     return ScreenManagerMultipleHouseholds(
         screenToBuild: (user, currentHousehold, households) =>
-            buildBody(user.uid, households, isDarkMode));
+            buildBody(user.uid, households));
   }
 
   Future<void> _refreshGroceryScreen() async {
     setState(() {});
   }
 
-  Widget buildBody(
-      String userId, List<Household> households, bool isDarkMode) {
+  Widget buildBody(String userId, List<Household> households) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       backgroundColor: isDarkMode ? Colors.black : Colors.grey.shade50,
       body: FutureBuilder<List<List<Food>>>(
@@ -209,15 +206,15 @@ class _GroceryTypeListScreenState extends State<GroceryTypeListScreen> {
                     Row(
                       children: [
                         Expanded(
-                      child: Text(
-                        cardTitle,
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: titleColor,
+                          child: Text(
+                            cardTitle,
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                              color: titleColor,
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
                         Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 12, vertical: 6),
@@ -248,29 +245,28 @@ class _GroceryTypeListScreenState extends State<GroceryTypeListScreen> {
                         )
                       ],
                     ),
-                    groceryList.isNotEmpty
-                        ? Column(
-                            children: [
-                              const SizedBox(height: 12),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                spacing: 12,
-                                children: groceryList
-                                    .map((element) => _buildFoodCard(element))
-                                    .toList(),
-                              )
-                            ],
-                          )
-                        : const Padding(
-                            padding: EdgeInsets.only(top: 10),
-                            child: Text(
-                              'Aucun élément pour le moment.',
-                              style: TextStyle(
-                                color: emptyColor,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
+                    if (groceryList.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: groceryList
+                            .map((element) => Padding(
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: _buildFoodCard(element),
+                                ))
+                            .toList(),
+                      ),
+                    ] else
+                      const Padding(
+                        padding: EdgeInsets.only(top: 10),
+                        child: Text(
+                          'Aucun élément pour le moment.',
+                          style: TextStyle(
+                            color: emptyColor,
+                            fontWeight: FontWeight.w500,
                           ),
+                        ),
+                      ),
                   ],
                 ),
               ),
