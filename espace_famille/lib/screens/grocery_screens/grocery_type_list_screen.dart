@@ -35,9 +35,8 @@ class _GroceryTypeListScreenState extends State<GroceryTypeListScreen> {
   }
 
   Widget buildBody(String userId, List<Household> households) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: isDarkMode ? Colors.black : Colors.grey.shade50,
+      backgroundColor: Colors.grey.shade50,
       body: FutureBuilder<List<List<Food>>>(
         future: GroceriesService().getGroceryList(userId, households),
         builder: (context, snapshot) {
@@ -71,8 +70,7 @@ class _GroceryTypeListScreenState extends State<GroceryTypeListScreen> {
                           i == 0 ? 'My Grocery' : currentHousehold.name,
                           snapshot.data![i].take(3).toList(),
                           userId,
-                          currentHousehold.id,
-                          isDarkMode),
+                          currentHousehold.id),
                     );
                   }),
                   const SizedBox(height: 12),
@@ -136,10 +134,7 @@ class _GroceryTypeListScreenState extends State<GroceryTypeListScreen> {
   }
 
   Widget _groceryListInfoCard(String cardTitle, List<Food> groceryList,
-      String userId, String householdId, bool isDarkMode) {
-    final cardColor = isDarkMode ? Colors.white10 : Colors.white;
-    final titleColor = isDarkMode ? Colors.white : Colors.black87;
-    final emptyColor = isDarkMode ? Colors.white70 : Colors.black54;
+      String userId, String householdId) {
     return InkWell(
       borderRadius: BorderRadius.circular(18),
       onTap: () {
@@ -157,7 +152,7 @@ class _GroceryTypeListScreenState extends State<GroceryTypeListScreen> {
       },
       child: Container(
         decoration: BoxDecoration(
-          color: cardColor,
+          color: Colors.white,
           borderRadius: BorderRadius.circular(18),
           boxShadow: [
             BoxShadow(
@@ -211,7 +206,7 @@ class _GroceryTypeListScreenState extends State<GroceryTypeListScreen> {
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w800,
-                              color: titleColor,
+                              color: Colors.black87,
                             ),
                           ),
                         ),
@@ -262,7 +257,7 @@ class _GroceryTypeListScreenState extends State<GroceryTypeListScreen> {
                         child: Text(
                           'Aucun élément pour le moment.',
                           style: TextStyle(
-                            color: emptyColor,
+                            color: Colors.black54,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -280,13 +275,10 @@ class _GroceryTypeListScreenState extends State<GroceryTypeListScreen> {
   }
 
   Widget _buildFoodCard(Food food) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    final foodTitleColor = isDarkMode ? Colors.white : Colors.black87;
-
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isDarkMode ? Colors.white10 : Colors.white,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Colors.redAccent.withOpacity(0.3)),
         boxShadow: [
@@ -312,7 +304,7 @@ class _GroceryTypeListScreenState extends State<GroceryTypeListScreen> {
                   style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: foodTitleColor),
+                      color: Colors.black87),
                 ),
                 const SizedBox(height: 4),
                 Text(
