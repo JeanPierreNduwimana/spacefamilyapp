@@ -39,23 +39,57 @@ class _FoodListByTypeScreenState extends State<FoodListByTypeScreen> {
 
   Widget buildBody(ScreenContextMultipleHouseholds screenManager) {
     return Scaffold(
+      appBar: AppBar(
+        title: const Text('Mes listes par type'),
+        backgroundColor: Colors.red,
+        foregroundColor: Colors.white,
+        centerTitle: true,
+        elevation: 0,
+      ),
       body: FutureBuilder<List<FoodListByType>>(
         future: FoodService().getFoodListByType(screenManager),
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done || !snapshot.hasData) {
-            return Center(child: WidgetService().loadingCircle(color: Colors.cyan));
+            return Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Colors.red.shade50, Colors.white],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+              ),
+              child: Center(child: WidgetService().loadingCircle(color: Colors.redAccent)),
+            );
           }
 
           if (snapshot.hasError) {
-            return Center(child: Text('Error Error'));
+            return Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Colors.red.shade50, Colors.white],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+              ),
+              child: const Center(
+                child: Icon(Icons.cloud_off, size: 72, color: Colors.redAccent),
+              ),
+            );
           }
 
-          return RefreshIndicator(
-            onRefresh: () => _refreshFoodsListScreen(),
-            color: Colors.redAccent,
-            child: Padding(
-              padding: EdgeInsets.only(top: 24),
+          return Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Colors.red.shade50, Colors.white],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
+            ),
+            child: RefreshIndicator(
+              onRefresh: () => _refreshFoodsListScreen(),
+              color: Colors.redAccent,
               child: ListView.builder(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
                 itemCount: snapshot.data!.length,
                 itemBuilder: (_, i) {
                   return _foodListInfoCard(foodListByType: snapshot.data!, currentfoodListByType: snapshot.data![i]);
@@ -74,53 +108,83 @@ class _FoodListByTypeScreenState extends State<FoodListByTypeScreen> {
 
   Widget _foodListInfoCard({required List<FoodListByType> foodListByType, required FoodListByType currentfoodListByType}) {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final hasItems = currentfoodListByType.foodList.isNotEmpty;
+    final Color surfaceColor = isDarkMode ? Colors.black.withOpacity(0.5) : Colors.white;
     return GestureDetector(
-      child: Card(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16), // coins arrondis
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          color: surfaceColor,
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: [BoxShadow(color: Colors.red.withOpacity(0.15), blurRadius: 20, offset: const Offset(0, 10))],
+          border: Border.all(color: Colors.redAccent.withOpacity(isDarkMode ? 0.3 : 0.18)),
         ),
-        margin: const EdgeInsets.all(16),
-        color: isDarkMode ? Colors.grey.withOpacity(0.1) : Colors.white,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(colors: [Colors.red.shade600, Colors.redAccent.shade200]),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(color: Colors.white.withOpacity(0.18), shape: BoxShape.circle),
+                    child: const Icon(Icons.shopping_basket_rounded, color: Colors.white),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           currentfoodListByType.foodListTitleName,
-                          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                          style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
                         ),
-                        currentfoodListByType.foodList.isEmpty
-                            ? SmallButton(iconData: Icons.check_sharp, backgroundColor: Colors.green.shade600)
-                            : SizedBox.shrink(),
+                        const SizedBox(height: 4),
+                        Text(
+                          hasItems ? '${currentfoodListByType.foodList.length} éléments à gérer' : 'Liste complétée',
+                          style: TextStyle(color: Colors.white.withOpacity(0.85), fontSize: 13, fontWeight: FontWeight.w500),
+                        ),
                       ],
                     ),
-                    currentfoodListByType.foodList.isNotEmpty
-                        ? Column(
-                            children: [
-                              const SizedBox(height: 12),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                spacing: 12,
-                                children: currentfoodListByType.foodList.map((element) => _buildFoodCard(element)).toList(),
-                              ),
-                            ],
-                          )
-                        : SizedBox.shrink(),
-                  ],
-                ),
+                  ),
+                  hasItems
+                      ? const Icon(Icons.arrow_forward_ios, color: Colors.white, size: 18)
+                      : const Icon(Icons.check_circle, color: Colors.white, size: 22),
+                ],
               ),
-              SizedBox(width: 16),
-              currentfoodListByType.foodList.isNotEmpty ? Icon(Icons.arrow_forward_ios) : SizedBox.shrink(),
-            ],
-          ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+              child: hasItems
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ...currentfoodListByType.foodList.map((element) => _buildFoodCard(element)).toList(),
+                      ],
+                    )
+                  : Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: Colors.red.withOpacity(isDarkMode ? 0.25 : 0.08),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: const [
+                          Icon(Icons.favorite_rounded, color: Colors.redAccent, size: 22),
+                          SizedBox(width: 8),
+                          Text('Tout est prêt', style: TextStyle(color: Colors.red, fontWeight: FontWeight.w700)),
+                        ],
+                      ),
+                    ),
+            ),
+          ],
         ),
       ),
       onTap: () {
@@ -141,15 +205,25 @@ class _FoodListByTypeScreenState extends State<FoodListByTypeScreen> {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
-      padding: const EdgeInsets.all(10),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
-        color: isDarkMode ? Colors.black : Colors.grey.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(14),
+        color: isDarkMode ? Colors.white.withOpacity(0.06) : Colors.white,
+        border: Border.all(color: Colors.redAccent.withOpacity(0.2)),
+        boxShadow: [BoxShadow(color: Colors.red.withOpacity(0.08), blurRadius: 12, offset: const Offset(0, 6))],
       ),
       child: Row(
         children: [
-          ImageDisplay(imageUrl: food.imgUrl, size: 40),
-          const SizedBox(width: 12),
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: Colors.red.withOpacity(0.08),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: ImageDisplay(imageUrl: food.imgUrl, size: 42),
+          ),
+          const SizedBox(width: 14),
           Expanded(
             flex: 2,
             child: Column(
@@ -158,9 +232,13 @@ class _FoodListByTypeScreenState extends State<FoodListByTypeScreen> {
                 Text(
                   food.name,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.red),
                 ),
-                Text(Helpers().displayTimeDuration(food.dateAdded)),
+                const SizedBox(height: 4),
+                Text(
+                  Helpers().displayTimeDuration(food.dateAdded),
+                  style: TextStyle(color: Colors.red.withOpacity(0.75), fontWeight: FontWeight.w500),
+                ),
               ],
             ),
           ),
@@ -170,7 +248,7 @@ class _FoodListByTypeScreenState extends State<FoodListByTypeScreen> {
             margin: const EdgeInsets.only(right: 8),
             decoration: BoxDecoration(
               //border: ,
-              color: food.isPurchased ? Colors.grey.withOpacity(0.3) : Colors.red.withOpacity(0.6),
+              color: food.isPurchased ? Colors.redAccent.withOpacity(0.35) : Colors.red.withOpacity(0.9),
               shape: BoxShape.circle,
             ),
             child: Column(
@@ -178,7 +256,7 @@ class _FoodListByTypeScreenState extends State<FoodListByTypeScreen> {
               children: [
                 Text(
                   food.quantity.toString(),
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
                 ),
                 Text(S.of(context).labelQuantityShorted, style: const TextStyle(fontSize: 8, color: Colors.white)),
               ],
