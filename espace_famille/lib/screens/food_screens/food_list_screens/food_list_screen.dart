@@ -291,111 +291,49 @@ class _FoodListScreenState extends State<FoodListScreen> {
   }
 
   Widget _foodListHeader(FoodListByType foodListToShow, List<Food> foodList) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     final purchasedCount = foodList.where((element) => element.isPurchased).length;
-    final DateTime? lastUpdated = foodList.isNotEmpty
-        ? foodList.map((element) => element.dateAdded).reduce((a, b) => a.isAfter(b) ? a : b)
-        : null;
-    final String lastUpdatedLabel = lastUpdated != null ? Helpers().displayTimeDuration(lastUpdated) : S.of(context).groceriePageTitle;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
-      child: Container(
-        decoration: BoxDecoration(
-          color: isDarkMode ? Colors.black.withOpacity(0.4) : Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [BoxShadow(color: Colors.red.withOpacity(0.12), blurRadius: 20, offset: const Offset(0, 12))],
-          border: Border.all(color: Colors.redAccent.withOpacity(isDarkMode ? 0.3 : 0.16)),
-        ),
-        child: Column(
-          children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [Colors.red.shade600, Colors.redAccent.shade200]),
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          const SizedBox(height: 12),
+          const Icon(Icons.dinner_dining, color: Colors.redAccent, size: 48),
+          const SizedBox(height: 12),
+          Text(
+            foodListToShow.foodListTitleName,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.redAccent),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            S.of(context).groceriePageSubTitle,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 12),
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              Chip(
+                backgroundColor: Colors.redAccent.withOpacity(0.1),
+                avatar: const Icon(Icons.list_alt, color: Colors.redAccent, size: 18),
+                label: Text('${foodList.length} ${S.of(context).groceriePageTitle}'),
+                labelStyle: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold),
               ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(color: Colors.white.withOpacity(0.16), shape: BoxShape.circle),
-                    child: const Icon(Icons.restaurant_menu, color: Colors.white),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          foodListToShow.foodListTitleName,
-                          style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          S.of(context).groceriePageSubTitle,
-                          style: TextStyle(color: Colors.white.withOpacity(0.9)),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.22),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.favorite, color: Colors.white, size: 18),
-                        const SizedBox(width: 6),
-                        Text(foodListToShow.isUserFoodList ? 'Famille' : 'Foyer', style: const TextStyle(color: Colors.white)),
-                      ],
-                    ),
-                  ),
-                ],
+              Chip(
+                backgroundColor: Colors.redAccent.withOpacity(0.12),
+                avatar: const Icon(Icons.check_circle, color: Colors.redAccent, size: 18),
+                label: Text(purchasedCount == 0 ? S.of(context).groceriePageSubTitle : '$purchasedCount déjà achetés'),
+                labelStyle: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${foodList.length} éléments',
-                          style: TextStyle(color: Colors.red.shade700, fontWeight: FontWeight.bold, fontSize: 16),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          purchasedCount == 0 ? S.of(context).groceriePageTitle : '$purchasedCount déjà achetés',
-                          style: TextStyle(color: Colors.red.withOpacity(0.7)),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: Colors.red.withOpacity(isDarkMode ? 0.22 : 0.08),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(Icons.schedule, color: Colors.redAccent.shade200, size: 18),
-                        const SizedBox(width: 8),
-                        Text(lastUpdatedLabel, style: TextStyle(color: Colors.red.shade700)),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+            ],
+          ),
+          const SizedBox(height: 8),
+        ],
       ),
     );
   }
