@@ -93,7 +93,16 @@ class _FoodListScreenState extends State<FoodListScreen> {
   Widget buildScafford(FoodsContext foodsContext, FoodListByType foodListToShow) {
     return Scaffold(
       appBar: _foodListAppBar(foodsContext, foodListToShow),
-      body: _bodyStreamBuilder(foodsContext, foodListToShow),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Colors.red.shade50, Colors.white],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+        ),
+        child: _bodyStreamBuilder(foodsContext, foodListToShow),
+      ),
       bottomNavigationBar: WidgetService().navigationBar(context, 1, setState),
       floatingActionButton: _multipleSelectActivated
           ? Row(
@@ -190,12 +199,12 @@ class _FoodListScreenState extends State<FoodListScreen> {
 
         final sortedfoodList = _sortFoodList(foodList);
 
-        return _buildBody(fooodsContext, sortedfoodList);
+        return _buildBody(fooodsContext, sortedfoodList, foodListToShow);
       },
     );
   }
 
-  Widget _buildBody(FoodsContext foodsContext, List<Food> foodList) {
+  Widget _buildBody(FoodsContext foodsContext, List<Food> foodList, FoodListByType foodListToShow) {
     Future<void> onRefresh() async {
       setState(() {});
     }
@@ -207,27 +216,37 @@ class _FoodListScreenState extends State<FoodListScreen> {
       color: Colors.redAccent,
       child: CustomScrollView(
         slivers: [
-          SliverToBoxAdapter(child: _foodListHeader()),
+          SliverToBoxAdapter(child: _foodListHeader(foodListToShow, foodList)),
           SliverToBoxAdapter(
             child: _multipleSelectActivated
                 ? Padding(
-                    padding: EdgeInsets.only(left: 100, right: 100, bottom: 10),
-                    child: MainButton(
-                      backgroundColor: allFoodSelected ? Colors.white : Colors.redAccent,
-                      foregroundColor: allFoodSelected ? Colors.redAccent : Colors.white,
-                      onPressed: () async {
-                        _selectedFoodList = [];
+                    padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 6),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(18),
+                        boxShadow: [
+                          BoxShadow(color: Colors.red.withOpacity(0.12), blurRadius: 20, offset: const Offset(0, 10)),
+                        ],
+                        border: Border.all(color: Colors.redAccent.withOpacity(0.2)),
+                      ),
+                      child: MainButton(
+                        backgroundColor: allFoodSelected ? Colors.white : Colors.redAccent,
+                        foregroundColor: allFoodSelected ? Colors.redAccent : Colors.white,
+                        onPressed: () async {
+                          _selectedFoodList = [];
 
-                        if (!allFoodSelected) {
-                          _selectedFoodList.addAll(foodList);
-                        }
+                          if (!allFoodSelected) {
+                            _selectedFoodList.addAll(foodList);
+                          }
 
-                        setState(() {});
-                      },
-                      buttonLabel: allFoodSelected ? 'Déselectionner tout' : 'Selectionner tout',
+                          setState(() {});
+                        },
+                        buttonLabel: allFoodSelected ? 'Déselectionner tout' : 'Selectionner tout',
+                      ),
                     ),
                   )
-                : SizedBox.shrink(),
+                : const SizedBox.shrink(),
           ),
           SliverList(
             key: ValueKey(foodList.hashCode),
@@ -265,37 +284,129 @@ class _FoodListScreenState extends State<FoodListScreen> {
           SliverToBoxAdapter(
             child: QuickAddFoodItem(isFoodListEmpty: foodList.isEmpty, foodsContext: foodsContext),
           ),
-          SliverToBoxAdapter(child: SizedBox(height: 100)),
+          const SliverToBoxAdapter(child: SizedBox(height: 100)),
         ],
       ),
     );
   }
 
-  Widget _foodListHeader() {
-    return Container(
-      margin: const EdgeInsets.all(8),
-      padding: const EdgeInsets.all(8),
-      child: Column(
-        children: [
-          const SizedBox(height: 32),
-          const Icon(Icons.dinner_dining, color: Colors.redAccent, size: 54),
-          const SizedBox(height: 32),
-          Text(
-            S.of(context).groceriePageTitle,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-          ),
-          Text(S.of(context).groceriePageSubTitle, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12)),
-          const SizedBox(height: 24),
-        ],
+  Widget _foodListHeader(FoodListByType foodListToShow, List<Food> foodList) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final purchasedCount = foodList.where((element) => element.isPurchased).length;
+    final DateTime? lastUpdated = foodList.isNotEmpty
+        ? foodList.map((element) => element.dateAdded).reduce((a, b) => a.isAfter(b) ? a : b)
+        : null;
+    final String lastUpdatedLabel = lastUpdated != null ? Helpers().displayTimeDuration(lastUpdated) : S.of(context).groceriePageTitle;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
+      child: Container(
+        decoration: BoxDecoration(
+          color: isDarkMode ? Colors.black.withOpacity(0.4) : Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [BoxShadow(color: Colors.red.withOpacity(0.12), blurRadius: 20, offset: const Offset(0, 12))],
+          border: Border.all(color: Colors.redAccent.withOpacity(isDarkMode ? 0.3 : 0.16)),
+        ),
+        child: Column(
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(colors: [Colors.red.shade600, Colors.redAccent.shade200]),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(color: Colors.white.withOpacity(0.16), shape: BoxShape.circle),
+                    child: const Icon(Icons.restaurant_menu, color: Colors.white),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          foodListToShow.foodListTitleName,
+                          style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          S.of(context).groceriePageSubTitle,
+                          style: TextStyle(color: Colors.white.withOpacity(0.9)),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.22),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.favorite, color: Colors.white, size: 18),
+                        const SizedBox(width: 6),
+                        Text(foodListToShow.isUserFoodList ? 'Famille' : 'Foyer', style: const TextStyle(color: Colors.white)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${foodList.length} éléments',
+                          style: TextStyle(color: Colors.red.shade700, fontWeight: FontWeight.bold, fontSize: 16),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          purchasedCount == 0 ? S.of(context).groceriePageTitle : '$purchasedCount déjà achetés',
+                          style: TextStyle(color: Colors.red.withOpacity(0.7)),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.red.withOpacity(isDarkMode ? 0.22 : 0.08),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.schedule, color: Colors.redAccent.shade200, size: 18),
+                        const SizedBox(width: 8),
+                        Text(lastUpdatedLabel, style: TextStyle(color: Colors.red.shade700)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   PreferredSizeWidget _foodListAppBar(FoodsContext fooodsContext, FoodListByType foodListToShow) {
     return AppBar(
-      leading: null,
+      elevation: 0,
+      backgroundColor: Colors.red,
+      foregroundColor: Colors.white,
       automaticallyImplyLeading: false,
+      titleSpacing: 12,
       title: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -324,7 +435,7 @@ class _FoodListScreenState extends State<FoodListScreen> {
                       child: Row(
                         children: [
                           ImageDisplay(imageUrl: foodList.relatedImgUrl, ovalShaped: true, size: 24),
-                          SizedBox(width: 10),
+                          const SizedBox(width: 10),
                           Text(foodList.foodListTitleName),
                         ],
                       ),
@@ -337,7 +448,7 @@ class _FoodListScreenState extends State<FoodListScreen> {
                   PopupMenuItem(
                     value: 'joinHousehold',
                     child: Row(
-                      children: [
+                      children: const [
                         Icon(Icons.join_full, color: Colors.cyan),
                         SizedBox(width: 10),
                         Text('Join a household', style: TextStyle(color: Colors.cyan)),
@@ -354,20 +465,20 @@ class _FoodListScreenState extends State<FoodListScreen> {
                     children: [
                       Text(
                         S.of(context).appBarGroceriePageTitle,
-                        style: const TextStyle(color: Colors.redAccent, fontSize: 20, fontWeight: FontWeight.bold),
+                        style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
                       ),
                       Builder(
                         builder: (_) {
                           if (foodListToShow.isUserFoodList) {
-                            return _foodListTypeLabel("for me");
+                            return _foodListTypeLabel("for me", color: Colors.white70);
                           } else {
-                            return _foodListTypeLabel(foodListToShow.foodListTitleName);
+                            return _foodListTypeLabel(foodListToShow.foodListTitleName, color: Colors.white70);
                           }
                         },
                       ),
                     ],
                   ),
-                  Icon(Icons.arrow_drop_down),
+                  const Icon(Icons.arrow_drop_down, color: Colors.white),
                 ],
               ),
             ),
@@ -381,16 +492,16 @@ class _FoodListScreenState extends State<FoodListScreen> {
                   }
                 },
                 child: Container(
-                  width: 30,
-                  height: 30,
+                  width: 38,
+                  height: 38,
                   decoration: BoxDecoration(
-                    color: _isGroceriesLoading ? Colors.grey : Colors.red.withOpacity(0.8),
-                    borderRadius: BorderRadius.circular(8),
+                    color: _isGroceriesLoading ? Colors.grey : Colors.white,
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.add, color: Colors.white, size: 18),
+                  child: Icon(Icons.add, color: _isGroceriesLoading ? Colors.white : Colors.red, size: 20),
                 ),
               ),
-              const SizedBox(width: 18),
+              const SizedBox(width: 12),
               PopupMenuButton<String>(
                 surfaceTintColor: Colors.white,
                 onSelected: (value) {
@@ -412,7 +523,6 @@ class _FoodListScreenState extends State<FoodListScreen> {
                     enabled: false,
                     child: Text(S.of(context).labelSortBy, style: const TextStyle(color: Colors.redAccent)),
                   ),
-                  //const PopupMenuDivider(),
                   const PopupMenuItem<String>(
                     value: 'Date',
                     child: Text('Date', style: TextStyle(fontWeight: FontWeight.bold)),
@@ -422,35 +532,49 @@ class _FoodListScreenState extends State<FoodListScreen> {
                     child: Text(S.of(context).labelAchat, style: const TextStyle(fontWeight: FontWeight.bold)),
                   ),
                 ],
-                icon: Row(
-                  children: [
-                    Text(
-                      S.of(context).labelSort,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: _isGroceriesLoading ? Colors.grey : Colors.redAccent,
-                        fontWeight: FontWeight.bold,
+                icon: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      Text(
+                        S.of(context).labelSort,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: _isGroceriesLoading ? Colors.white54 : Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
-                    Icon(Icons.sort, color: _isGroceriesLoading ? Colors.grey : Colors.redAccent),
-                  ],
+                      Icon(Icons.sort, color: _isGroceriesLoading ? Colors.white54 : Colors.white),
+                    ],
+                  ),
                 ), // Icône à trois points
               ),
-              const SizedBox(width: 32),
+              const SizedBox(width: 12),
               GestureDetector(
                 onTap: () {
                   if (!_isGroceriesLoading) {
                     Navigator.push(context, MaterialPageRoute(builder: (context) => const MemberProfileScreen()));
                   }
                 },
-                child: SizedBox(
-                  height: 32,
-                  width: 32,
-                  child: ClipOval(
-                    child: Image.asset(
-                      'assets/images/cat_profile_img.jpg',
-                      semanticLabel: 'Image du profil',
-                      fit: BoxFit.cover,
+                child: Container(
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white.withOpacity(0.7)),
+                  ),
+                  child: SizedBox(
+                    height: 34,
+                    width: 34,
+                    child: ClipOval(
+                      child: Image.asset(
+                        'assets/images/cat_profile_img.jpg',
+                        semanticLabel: 'Image du profil',
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
                 ),
@@ -472,14 +596,14 @@ class _FoodListScreenState extends State<FoodListScreen> {
     return foodList;
   }
 
-  Widget _foodListTypeLabel(String label) {
+  Widget _foodListTypeLabel(String label, {Color? color}) {
     return Row(
       children: [
-        Icon(Icons.fastfood, color: Colors.redAccent, size: 12),
+        Icon(Icons.fastfood, color: color ?? Colors.redAccent, size: 12),
         SizedBox(width: 4),
         Text(
           label,
-          style: const TextStyle(color: Colors.redAccent, fontSize: 12, overflow: TextOverflow.ellipsis),
+          style: TextStyle(color: color ?? Colors.redAccent, fontSize: 12, overflow: TextOverflow.ellipsis),
         ),
       ],
     );
