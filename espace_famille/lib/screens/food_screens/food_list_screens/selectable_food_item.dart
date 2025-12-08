@@ -22,9 +22,11 @@ class _SelectableFoodItemState extends State<SelectableFoodItem> {
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
       color: widget.food.isPurchased
-          ? (isDarkMode ? Colors.black : Colors.grey.withOpacity(0.1))
-          : (isDarkMode ? Colors.grey.withOpacity(0.1) : Colors.white),
-      elevation: widget.food.isPurchased ? 0 : 1,
+          ? (isDarkMode ? Colors.black : Colors.redAccent.withOpacity(0.06))
+          : (isDarkMode ? Colors.grey.withOpacity(0.08) : Colors.white),
+      elevation: widget.food.isPurchased ? 0 : 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shadowColor: Colors.redAccent.withOpacity(0.18),
       child: Padding(
         padding: const EdgeInsets.all(10),
         child: Row(
@@ -49,12 +51,22 @@ class _SelectableFoodItemState extends State<SelectableFoodItem> {
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      ImageDisplay(imageUrl: widget.food.imgUrl, size: 20, ovalShaped: true),
-                      const SizedBox(width: 8),
-                      Text(Helpers().displayTimeDuration(widget.food.dateAdded)),
-                    ],
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.redAccent.withOpacity(0.06),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      children: [
+                        ImageDisplay(imageUrl: widget.food.imgUrl, size: 20, ovalShaped: true),
+                        const SizedBox(width: 8),
+                        Text(
+                          Helpers().displayTimeDuration(widget.food.dateAdded),
+                          style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -63,8 +75,21 @@ class _SelectableFoodItemState extends State<SelectableFoodItem> {
               child: Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: widget.food.isPurchased ? Colors.green.shade600 : Colors.red.withOpacity(0.6),
+                  gradient: LinearGradient(
+                    colors: widget.food.isPurchased
+                        ? [Colors.green.shade400, Colors.green.shade600]
+                        : [Colors.redAccent.shade100, Colors.red.shade400],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
                   shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.redAccent.withOpacity(widget.food.isPurchased ? 0.0 : 0.3),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
                 ),
                 child: widget.food.isPurchased
                     ? Padding(

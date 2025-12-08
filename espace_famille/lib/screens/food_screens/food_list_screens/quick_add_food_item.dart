@@ -80,12 +80,14 @@ class _QuickAddFoodItemState extends State<QuickAddFoodItem> {
                 quickAddState(() {});
               },
               child: Container(
-                padding: EdgeInsets.all(4),
+                padding: EdgeInsets.all(6),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  border: Border.all(color: Colors.redAccent, width: 2.0),
+                  border: Border.all(color: Colors.redAccent, width: 1.6),
                   shape: BoxShape.circle,
-                  boxShadow: [BoxShadow(color: Colors.redAccent.withOpacity(0.2), blurRadius: 4, spreadRadius: 6)],
+                  boxShadow: [
+                    BoxShadow(color: Colors.redAccent.withOpacity(0.12), blurRadius: 10, spreadRadius: 3, offset: Offset(0, 4)),
+                  ],
                 ),
                 child: AnimatedSwitcher(
                   duration: Duration(milliseconds: 800),
@@ -110,6 +112,7 @@ class _QuickAddFoodItemState extends State<QuickAddFoodItem> {
                 ? Card(
                     margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
                     color: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: Colors.redAccent.withOpacity(0.15))),
                     child: Padding(
                       padding: const EdgeInsets.all(10),
                       child: Row(

@@ -41,11 +41,23 @@ class FoodDetailDialog {
                     child: Container(
                       width: 50,
                       height: 5,
-                      decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(10)),
+                      decoration: BoxDecoration(color: Colors.redAccent.withOpacity(0.3), borderRadius: BorderRadius.circular(10)),
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(food.name, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                  Row(
+                    children: [
+                      const Icon(Icons.local_grocery_store, color: Colors.redAccent),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          food.name,
+                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 8),
                   _showDescription(setState),
                   const SizedBox(height: 16),
@@ -64,10 +76,17 @@ class FoodDetailDialog {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Quantité: ${food.quantity}', style: TextStyle(fontSize: 16)),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.redAccent.withOpacity(0.08),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text('Quantité: ${food.quantity}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                      ),
                       SizedBox(
-                        height: 30,
-                        width: 30,
+                        height: 36,
+                        width: 36,
                         child: FutureBuilder(
                           future: FoodService().isFoodExists(
                             foodName: food.name,
@@ -82,24 +101,30 @@ class FoodDetailDialog {
                             }
 
                             if (snapshot.hasError) {
-                              return Center(child: Text('X'));
+                              return const Center(child: Text('X'));
                             }
 
-                            return IconButton(
-                              onPressed: () async {
-                                setState(() {
-                                  isAddingToSavedFood = true;
-                                });
-                                await FoodService().addToSavedFoodList(
-                                  food: food,
-                                  context: context,
-                                  foodsContext: foodsContext,
-                                );
-                                setState(() {
-                                  isAddingToSavedFood = false;
-                                });
-                              },
-                              icon: Icon(snapshot.data! ? Icons.bookmark : Icons.bookmark_outline, color: Colors.redAccent),
+                            return DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: Colors.redAccent.withOpacity(0.08),
+                                shape: BoxShape.circle,
+                              ),
+                              child: IconButton(
+                                onPressed: () async {
+                                  setState(() {
+                                    isAddingToSavedFood = true;
+                                  });
+                                  await FoodService().addToSavedFoodList(
+                                    food: food,
+                                    context: context,
+                                    foodsContext: foodsContext,
+                                  );
+                                  setState(() {
+                                    isAddingToSavedFood = false;
+                                  });
+                                },
+                                icon: Icon(snapshot.data! ? Icons.bookmark : Icons.bookmark_outline, color: Colors.redAccent),
+                              ),
                             );
                           },
                         ),
@@ -173,13 +198,13 @@ class FoodDetailDialog {
     if (food.description == "") {
       return IconButton(
         onPressed: textfieldSetState,
-        icon: Icon(Icons.add_comment, color: Colors.cyan),
+        icon: const Icon(Icons.add_comment, color: Colors.redAccent),
       );
     }
 
     return GestureDetector(
       onLongPress: textfieldSetState,
-      child: Text(food.description, style: TextStyle(fontSize: 16, color: Colors.grey)),
+      child: Text(food.description, style: TextStyle(fontSize: 16, color: Colors.grey.shade700)),
     );
   }
 }

@@ -23,17 +23,44 @@ class _DismissibleFoodItemState extends State<DismissibleFoodItem> {
       key: Key(widget.food.name),
       background: Container(
         margin: const EdgeInsets.symmetric(vertical: 18),
-        color: Colors.greenAccent,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Colors.greenAccent.shade200, Colors.greenAccent.shade400],
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+          ),
+          borderRadius: BorderRadius.circular(14),
+        ),
         alignment: Alignment.centerLeft,
-        padding: const EdgeInsets.only(left: 10.0),
-        child: const Icon(Icons.bookmark, color: Colors.white, size: 36),
+        padding: const EdgeInsets.only(left: 14.0),
+        child: Row(
+          children: const [
+            Icon(Icons.bookmark, color: Colors.white, size: 32),
+            SizedBox(width: 10),
+            Text('Enregistrer', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          ],
+        ),
       ),
       secondaryBackground: Container(
         margin: const EdgeInsets.symmetric(vertical: 18),
-        color: Colors.red.withOpacity(0.6),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Colors.redAccent.shade100, Colors.red.shade400],
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+          ),
+          borderRadius: BorderRadius.circular(14),
+        ),
         alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20.0),
-        child: const Icon(Icons.delete, color: Colors.white),
+        padding: const EdgeInsets.only(right: 16.0),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: const [
+            Text('Supprimer', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            SizedBox(width: 10),
+            Icon(Icons.delete, color: Colors.white),
+          ],
+        ),
       ),
       confirmDismiss: (direction) async {
         if (direction == DismissDirection.startToEnd) {
