@@ -30,6 +30,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
   List<Household> _otherMemberHouseholds = [];
   List<Household> _currentMemberHouseholds = [];
   List<Household> _sharedMemberHouseholds = [];
+  final MaterialColor _screenColor = Colors.red;
 
   @override
   Widget build(BuildContext context) {
@@ -38,13 +39,13 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
         return Scaffold(
           appBar: AppBar(
             title: const Text('Mon profil'),
-            backgroundColor: Colors.cyan,
+            backgroundColor: _screenColor,
             foregroundColor: Colors.white,
             elevation: 0,
             centerTitle: true,
           ),
           body: RefreshIndicator(
-            color: Colors.cyan,
+            color: _screenColor,
             onRefresh: _refreshMember,
             child: widget.memberId == null
                 ? _buildCurrentMemberProfile(screenContext: screenContext)
@@ -84,7 +85,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
       future: _sharedService.getUserhouseholds(userId: screenContext.member.id),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return WidgetService().loadingCircle(color: Colors.cyan);
+          return WidgetService().loadingCircle(color: _screenColor);
         }
 
         if (snapshot.hasError) {
@@ -139,7 +140,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
       future: _loadOtherMember(context, widget.memberId!, screenContext.member),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return WidgetService().loadingCircle(color: Colors.cyan);
+          return WidgetService().loadingCircle(color: _screenColor);
         }
 
         if (snapshot.hasError) {
@@ -179,12 +180,13 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [Colors.cyan.shade400, Colors.cyan.shade200],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
+              colors: [_screenColor.shade400, _screenColor.shade200],
+              stops: [0.5, 3],
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
             ),
             borderRadius: BorderRadius.circular(28),
-            boxShadow: [BoxShadow(color: Colors.cyan.withOpacity(0.25), blurRadius: 24, offset: const Offset(0, 12))],
+            boxShadow: [BoxShadow(color: _screenColor.withOpacity(0.25), blurRadius: 24, offset: const Offset(0, 12))],
           ),
           child: Column(
             children: [
@@ -197,7 +199,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: Colors.white,
-                  boxShadow: [BoxShadow(color: Colors.cyan.withOpacity(0.25), blurRadius: 16, offset: const Offset(0, 6))],
+                  boxShadow: [BoxShadow(color: _screenColor.withOpacity(0.25), blurRadius: 16, offset: const Offset(0, 6))],
                 ),
                 //child: ClipOval(child: SizedBox(height: 116, width: 116, child: _buildProfileImage(member))),
                 child: ImageDisplay(imageUrl: member.profileImgUrl, size: 116, ovalShaped: true),
@@ -238,19 +240,19 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
   Widget _buildBirthdayBanner(Member member) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.cyan.shade100,
+        color: _screenColor.shade100,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.cyan.shade300, width: 1.5),
+        border: Border.all(color: _screenColor.shade300, width: 1.5),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       child: Row(
         children: [
-          const Icon(Icons.celebration, color: Colors.cyan, size: 32),
+          Icon(Icons.celebration, color: _screenColor, size: 32),
           const SizedBox(width: 16),
           Expanded(
             child: Text(
               'Joyeuse anniversaire ${member.username} !',
-              style: TextStyle(color: Colors.cyan.shade900, fontWeight: FontWeight.w700, fontSize: 16),
+              style: TextStyle(color: _screenColor.shade900, fontWeight: FontWeight.w700, fontSize: 16),
             ),
           ),
         ],
@@ -276,7 +278,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
           decoration: BoxDecoration(
             color: cardColor,
             borderRadius: BorderRadius.circular(24),
-            boxShadow: [BoxShadow(color: Colors.cyan.withOpacity(0.12), blurRadius: 18, offset: const Offset(0, 10))],
+            boxShadow: [BoxShadow(color: _screenColor.withOpacity(0.12), blurRadius: 18, offset: const Offset(0, 10))],
           ),
           padding: const EdgeInsets.all(22),
           child: Column(
@@ -284,25 +286,30 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
             children: [
               Row(
                 children: [
-                  Icon(Icons.menu_book_rounded, color: Colors.cyan.shade400, size: 24),
+                  Icon(Icons.menu_book_rounded, color: _screenColor.shade400, size: 24),
                   const SizedBox(width: 12),
                   Text(
                     'À propos de moi',
                     style:
-                        Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.cyan, fontWeight: FontWeight.w700) ??
-                        const TextStyle(color: Colors.cyan, fontWeight: FontWeight.w700, fontSize: 18),
+                        Theme.of(
+                          context,
+                        ).textTheme.titleMedium?.copyWith(color: _screenColor, fontWeight: FontWeight.w700) ??
+                        TextStyle(color: _screenColor, fontWeight: FontWeight.w700, fontSize: 18),
                   ),
                   if (canAddDescription) ...[
                     const Spacer(),
-                    Icon(Icons.edit_outlined, color: Colors.cyan.shade300, size: 20),
+                    Icon(Icons.edit_outlined, color: _screenColor.shade300, size: 20),
                   ],
                 ],
               ),
               const SizedBox(height: 14),
               Text(
                 description,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: hasDescription ? Colors.grey[800] : Colors.grey[600], height: 1.5) ??
+                style:
+                    Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: hasDescription ? Colors.grey[800] : Colors.grey[600],
+                      height: 1.5,
+                    ) ??
                     TextStyle(color: hasDescription ? Colors.grey[800] : Colors.grey[600], fontSize: 14, height: 1.5),
               ),
               if (canAddDescription)
@@ -310,7 +317,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                   padding: const EdgeInsets.only(top: 10),
                   child: Text(
                     'Ajoute une description en appuyant sur ce bloc.',
-                    style: TextStyle(color: Colors.cyan.shade400, fontWeight: FontWeight.w600, fontSize: 13),
+                    style: TextStyle(color: _screenColor.shade400, fontWeight: FontWeight.w600, fontSize: 13),
                   ),
                 ),
             ],
@@ -338,10 +345,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                   controller: descriptionController,
                   maxLength: 80,
                   maxLines: 3,
-                  decoration: const InputDecoration(
-                    hintText: 'Parle un peu de toi...',
-                    border: OutlineInputBorder(),
-                  ),
+                  decoration: const InputDecoration(hintText: 'Parle un peu de toi...', border: OutlineInputBorder()),
                   validator: (value) {
                     final text = value?.trim() ?? '';
                     if (text.isEmpty) return 'La description ne peut pas être vide';
@@ -356,7 +360,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                   child: const Text('Annuler'),
                 ),
                 ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.cyan, foregroundColor: Colors.white),
+                  style: ElevatedButton.styleFrom(backgroundColor: _screenColor, foregroundColor: Colors.white),
                   onPressed: isSaving
                       ? null
                       : () async {
@@ -382,14 +386,12 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                           if (mounted) {
                             setState(() {});
                             Navigator.of(dialogContext).pop();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Description ajoutée !')),
-                            );
+                            ScaffoldMessenger.of(
+                              context,
+                            ).showSnackBar(const SnackBar(content: Text('Description ajoutée !')));
                           }
                         },
-                  child: isSaving
-                      ? WidgetService().loadingCircle(color: Colors.white, size: 36)
-                      : const Text('Enregistrer'),
+                  child: isSaving ? WidgetService().loadingCircle(color: Colors.white, size: 36) : const Text('Enregistrer'),
                 ),
               ],
             );
@@ -406,7 +408,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [BoxShadow(color: Colors.cyan.withOpacity(0.12), blurRadius: 20, offset: const Offset(0, 10))],
+        boxShadow: [BoxShadow(color: _screenColor.withOpacity(0.12), blurRadius: 20, offset: const Offset(0, 10))],
       ),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
       child: Column(
@@ -414,11 +416,11 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
         children: [
           Row(
             children: [
-              Icon(Icons.house_rounded, color: Colors.cyan.shade400, size: 24),
+              Icon(Icons.house_rounded, color: _screenColor.shade400, size: 24),
               const SizedBox(width: 12),
               Text(
                 'Mes foyers',
-                style: TextStyle(color: Colors.cyan.shade700, fontWeight: FontWeight.w700, fontSize: 16),
+                style: TextStyle(color: _screenColor.shade700, fontWeight: FontWeight.w700, fontSize: 16),
               ),
             ],
           ),
@@ -437,10 +439,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                       ImageDisplay(imageUrl: household.imgUrl, ovalShaped: true, size: 40),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text(
-                          household.name,
-                          style: TextStyle(color: Colors.grey[900], fontWeight: FontWeight.bold),
-                        ),
+                        child: Text(household.name, style: TextStyle(color: Colors.grey[900])),
                       ),
                     ],
                   ),
@@ -465,7 +464,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [BoxShadow(color: Colors.cyan.withOpacity(0.12), blurRadius: 20, offset: const Offset(0, 10))],
+        boxShadow: [BoxShadow(color: _screenColor.withOpacity(0.12), blurRadius: 20, offset: const Offset(0, 10))],
       ),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
       child: Column(
@@ -473,11 +472,11 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
         children: [
           Row(
             children: [
-              Icon(Icons.auto_awesome_mosaic, color: Colors.cyan.shade400, size: 24),
+              Icon(Icons.auto_awesome_mosaic, color: _screenColor.shade400, size: 24),
               const SizedBox(width: 12),
               Text(
                 'Petits clins d’œil',
-                style: TextStyle(color: Colors.cyan.shade700, fontWeight: FontWeight.w700, fontSize: 16),
+                style: TextStyle(color: _screenColor.shade700, fontWeight: FontWeight.w700, fontSize: 16),
               ),
             ],
           ),
@@ -490,13 +489,17 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
 
   Widget _buildFunChip(IconData icon, String label) {
     return Chip(
-      backgroundColor: Colors.cyan.withOpacity(0.12),
-      avatar: Icon(icon, color: Colors.cyan.shade600, size: 20),
+      backgroundColor: _screenColor.withOpacity(0.12),
+      avatar: Icon(icon, color: _screenColor.shade600, size: 20),
       label: Text(
         label,
-        style: TextStyle(color: Colors.cyan.shade800, fontWeight: FontWeight.w600),
+        style: TextStyle(color: _screenColor.shade800, fontWeight: FontWeight.w600),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: _screenColor.shade50),
+        borderRadius: BorderRadius.circular(8),
+      ),
     );
   }
 
@@ -507,7 +510,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.error_outline, color: Colors.cyan.shade400, size: 48),
+            Icon(Icons.error_outline, color: _screenColor.shade400, size: 48),
             const SizedBox(height: 16),
             const Text(
               'Oups ! Impossible de charger le profil.',
@@ -517,7 +520,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
             const SizedBox(height: 12),
             ElevatedButton.icon(
               onPressed: _refreshMember,
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.cyan, foregroundColor: Colors.white),
+              style: ElevatedButton.styleFrom(backgroundColor: _screenColor, foregroundColor: Colors.white),
               icon: const Icon(Icons.refresh),
               label: const Text('Réessayer'),
             ),
@@ -534,7 +537,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.person_search, color: Colors.cyan.shade400, size: 52),
+            Icon(Icons.person_search, color: _screenColor.shade400, size: 52),
             const SizedBox(height: 16),
             const Text(
               'Profil introuvable pour le moment.',
@@ -564,7 +567,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [BoxShadow(color: Colors.cyan.withOpacity(0.12), blurRadius: 20, offset: const Offset(0, 10))],
+        boxShadow: [BoxShadow(color: _screenColor.withOpacity(0.12), blurRadius: 20, offset: const Offset(0, 10))],
       ),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
       child: Column(
@@ -572,11 +575,11 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
         children: [
           Row(
             children: [
-              Icon(Icons.groups_2, color: Colors.cyan.shade400, size: 24),
+              Icon(Icons.groups_2, color: _screenColor.shade400, size: 24),
               const SizedBox(width: 12),
               Text(
                 'Foyers en commun',
-                style: TextStyle(color: Colors.cyan.shade700, fontWeight: FontWeight.w700, fontSize: 16),
+                style: TextStyle(color: _screenColor.shade700, fontWeight: FontWeight.w700, fontSize: 16),
               ),
             ],
           ),
@@ -592,8 +595,8 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                       child: Row(
                         children: [
                           CircleAvatar(
-                            backgroundColor: Colors.cyan.withOpacity(0.12),
-                            child: Icon(Icons.home_work_outlined, color: Colors.cyan.shade700),
+                            backgroundColor: _screenColor.withOpacity(0.12),
+                            child: Icon(Icons.home_work_outlined, color: _screenColor.shade700),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -616,7 +619,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
   Widget _buildNotificationsCard() {
     return _buildActionCard(
       icon: Icons.notifications_active,
-      iconColor: Colors.green,
+      iconColor: _screenColor,
       title: 'Notifications',
       subtitle: 'Consulte les alertes et rappels de ta famille.',
       onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const NotificationsScreen())),
@@ -626,7 +629,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
   Widget _buildAboutUsCard() {
     return _buildActionCard(
       icon: Icons.info_outline,
-      iconColor: Colors.cyan,
+      iconColor: _screenColor,
       title: 'About Us',
       subtitle: 'Découvre la mission de ton espace famille.',
       onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const AboutUsScreen())),
@@ -636,7 +639,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
   Widget _buildEditProfileCard() {
     return _buildActionCard(
       icon: Icons.person,
-      iconColor: Colors.cyan,
+      iconColor: _screenColor,
       title: 'Edit Profile',
       subtitle: 'Personnalise tes informations et ta photo.',
       onTap: () => Navigator.pushNamed(context, '/edit_profile'),
@@ -650,7 +653,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [BoxShadow(color: Colors.cyan.withOpacity(0.12), blurRadius: 18, offset: const Offset(0, 8))],
+        boxShadow: [BoxShadow(color: _screenColor.withOpacity(0.12), blurRadius: 18, offset: const Offset(0, 8))],
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -681,7 +684,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
         decoration: BoxDecoration(
           color: cardColor,
           borderRadius: BorderRadius.circular(24),
-          boxShadow: [BoxShadow(color: Colors.cyan.withOpacity(0.12), blurRadius: 18, offset: const Offset(0, 8))],
+          boxShadow: [BoxShadow(color: _screenColor.withOpacity(0.12), blurRadius: 18, offset: const Offset(0, 8))],
         ),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
         child: Column(
@@ -694,7 +697,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                 Expanded(
                   child: Text(
                     title,
-                    style: TextStyle(color: Colors.cyan.shade700, fontWeight: FontWeight.w700, fontSize: 16),
+                    style: TextStyle(color: _screenColor.shade700, fontWeight: FontWeight.w700, fontSize: 16),
                   ),
                 ),
               ],
@@ -721,7 +724,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
               onPressed: () {
                 Navigator.pop(context);
               },
-              child: const Text('Cancel', style: TextStyle(color: Colors.cyan)),
+              child: Text('Cancel', style: TextStyle(color: _screenColor)),
             ),
             TextButton(
               onPressed: () async {
@@ -729,7 +732,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                 await provider.clear();
                 NavigationService.navigateTo(SignInScreen(), navType: NavType.pushRemoveUntil);
               },
-              child: const Text('Logout', style: TextStyle(color: Colors.cyan)),
+              child: Text('Logout', style: TextStyle(color: _screenColor)),
             ),
           ],
         );
