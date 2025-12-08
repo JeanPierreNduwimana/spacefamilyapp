@@ -293,6 +293,62 @@ class _FoodListScreenState extends State<FoodListScreen> {
   Widget _foodListHeader(FoodListByType foodListToShow, List<Food> foodList) {
     final purchasedCount = foodList.where((element) => element.isPurchased).length;
 
+    Widget _counterCard({required String label, required int count, required IconData icon}) {
+      return Expanded(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.redAccent.withOpacity(0.2)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.redAccent.withOpacity(0.06),
+                blurRadius: 16,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: Colors.redAccent.withOpacity(0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: Colors.redAccent, size: 18),
+              ),
+              const SizedBox(width: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '$count',
+                    style: const TextStyle(
+                      color: Colors.redAccent,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: Colors.redAccent.withOpacity(0.9),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       child: Column(
@@ -306,30 +362,18 @@ class _FoodListScreenState extends State<FoodListScreen> {
             textAlign: TextAlign.center,
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.redAccent),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Text(
             S.of(context).groceriePageSubTitle,
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 12),
           ),
-          const SizedBox(height: 14),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 10,
-            runSpacing: 10,
+          const SizedBox(height: 18),
+          Row(
             children: [
-              Chip(
-                backgroundColor: Colors.redAccent.withOpacity(0.1),
-                avatar: const Icon(Icons.list_alt, color: Colors.redAccent, size: 18),
-                label: Text('${foodList.length} ${S.of(context).groceriePageTitle}'),
-                labelStyle: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold),
-              ),
-              Chip(
-                backgroundColor: Colors.redAccent.withOpacity(0.12),
-                avatar: const Icon(Icons.check_circle, color: Colors.redAccent, size: 18),
-                label: Text(purchasedCount == 0 ? S.of(context).groceriePageSubTitle : '$purchasedCount déjà achetés'),
-                labelStyle: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold),
-              ),
+              _counterCard(label: 'Articles ajoutés', count: foodList.length, icon: Icons.list_alt),
+              const SizedBox(width: 12),
+              _counterCard(label: 'Articles achetés', count: purchasedCount, icon: Icons.check_circle),
             ],
           ),
           const SizedBox(height: 8),
