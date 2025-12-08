@@ -292,62 +292,7 @@ class _FoodListScreenState extends State<FoodListScreen> {
 
   Widget _foodListHeader(FoodListByType foodListToShow, List<Food> foodList) {
     final purchasedCount = foodList.where((element) => element.isPurchased).length;
-
-    Widget _counterCard({required String label, required int count, required IconData icon}) {
-      return Expanded(
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.redAccent.withOpacity(0.2)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.redAccent.withOpacity(0.06),
-                blurRadius: 16,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: Colors.redAccent.withOpacity(0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, color: Colors.redAccent, size: 18),
-              ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '$count',
-                    style: const TextStyle(
-                      color: Colors.redAccent,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Text(
-                    label,
-                    style: TextStyle(
-                      color: Colors.redAccent.withOpacity(0.9),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      );
-    }
+    final allPurchased = foodList.isNotEmpty && purchasedCount == foodList.length;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -369,15 +314,106 @@ class _FoodListScreenState extends State<FoodListScreen> {
             style: const TextStyle(fontSize: 12),
           ),
           const SizedBox(height: 18),
-          Row(
-            children: [
-              _counterCard(label: 'Articles ajoutés', count: foodList.length, icon: Icons.list_alt),
-              const SizedBox(width: 12),
-              _counterCard(label: 'Articles achetés', count: purchasedCount, icon: Icons.check_circle),
-            ],
-          ),
+          if (allPurchased)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: Colors.redAccent.withOpacity(0.2)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.redAccent.withOpacity(0.08),
+                    blurRadius: 18,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: const [
+                  Icon(Icons.check_circle, color: Colors.redAccent, size: 22),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Toute l\'épicerie est achetée',
+                      style: TextStyle(
+                        color: Colors.redAccent,
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            Row(
+              children: [
+                _counterCard(label: 'Articles ajoutés', count: foodList.length, icon: Icons.list_alt),
+                const SizedBox(width: 12),
+                _counterCard(label: 'Articles achetés', count: purchasedCount, icon: Icons.check_circle),
+              ],
+            ),
           const SizedBox(height: 8),
         ],
+      ),
+    );
+  }
+
+  Widget _counterCard({required String label, required int count, required IconData icon}) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.redAccent.withOpacity(0.2)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.redAccent.withOpacity(0.06),
+              blurRadius: 16,
+              offset: const Offset(0, 10),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: Colors.redAccent.withOpacity(0.12),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: Colors.redAccent, size: 18),
+            ),
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$count',
+                  style: const TextStyle(
+                    color: Colors.redAccent,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: Colors.redAccent.withOpacity(0.9),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
