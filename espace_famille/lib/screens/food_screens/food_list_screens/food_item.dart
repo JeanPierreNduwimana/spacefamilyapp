@@ -65,22 +65,15 @@ class _FoodItemState extends State<FoodItem> {
                       style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: Colors.redAccent.withOpacity(0.06),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Row(
-                        children: [
-                          ImageDisplay(imageUrl: widget.food.ownerImgUrl, size: 20, ovalShaped: true),
-                          const SizedBox(width: 8),
-                          Text(
-                            Helpers().displayTimeDuration(widget.food.dateAdded),
-                            style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
-                          ),
-                        ],
-                      ),
+                    Row(
+                      children: [
+                        ImageDisplay(imageUrl: widget.food.ownerImgUrl, size: 20, ovalShaped: true),
+                        const SizedBox(width: 8),
+                        Text(
+                          Helpers().displayTimeDuration(widget.food.dateAdded),
+                          style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
+                        ),
+                      ],
                     ),
                   ],
                 ),

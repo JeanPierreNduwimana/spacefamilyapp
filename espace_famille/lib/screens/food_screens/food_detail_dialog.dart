@@ -41,7 +41,10 @@ class FoodDetailDialog {
                     child: Container(
                       width: 50,
                       height: 5,
-                      decoration: BoxDecoration(color: Colors.redAccent.withOpacity(0.3), borderRadius: BorderRadius.circular(10)),
+                      decoration: BoxDecoration(
+                        color: Colors.redAccent.withOpacity(0.3),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -82,7 +85,10 @@ class FoodDetailDialog {
                           color: Colors.redAccent.withOpacity(0.08),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: Text('Quantité: ${food.quantity}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                        child: Text(
+                          'Quantité: ${food.quantity}',
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.grey[900]),
+                        ),
                       ),
                       SizedBox(
                         height: 36,
@@ -105,10 +111,7 @@ class FoodDetailDialog {
                             }
 
                             return DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: Colors.redAccent.withOpacity(0.08),
-                                shape: BoxShape.circle,
-                              ),
+                              decoration: BoxDecoration(color: Colors.redAccent.withOpacity(0.08), shape: BoxShape.circle),
                               child: IconButton(
                                 onPressed: () async {
                                   setState(() {
@@ -123,7 +126,10 @@ class FoodDetailDialog {
                                     isAddingToSavedFood = false;
                                   });
                                 },
-                                icon: Icon(snapshot.data! ? Icons.bookmark : Icons.bookmark_outline, color: Colors.redAccent),
+                                icon: Icon(
+                                  snapshot.data! ? Icons.bookmark : Icons.bookmark_outline,
+                                  color: Colors.redAccent,
+                                ),
                               ),
                             );
                           },
@@ -196,9 +202,27 @@ class FoodDetailDialog {
     }
 
     if (food.description == "") {
-      return IconButton(
-        onPressed: textfieldSetState,
-        icon: const Icon(Icons.add_comment, color: Colors.redAccent),
+      return GestureDetector(
+        onTap: textfieldSetState,
+        child: Row(
+          children: [
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+              decoration: BoxDecoration(color: Colors.red.shade50, borderRadius: BorderRadius.circular(6)),
+              child: Row(
+                children: [
+                  Text(
+                    'Ajoutez une description',
+                    style: TextStyle(fontStyle: FontStyle.italic, color: Colors.grey[900]),
+                  ),
+                  SizedBox(width: 12),
+                  Icon(Icons.edit, color: Colors.redAccent),
+                ],
+              ),
+            ),
+            const Flexible(child: SizedBox.shrink()),
+          ],
+        ),
       );
     }
 

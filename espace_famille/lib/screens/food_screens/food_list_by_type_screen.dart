@@ -214,11 +214,7 @@ class _FoodListByTypeScreenState extends State<FoodListByTypeScreen> {
       ),
       child: Row(
         children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(color: Colors.red.withOpacity(0.08), borderRadius: BorderRadius.circular(12)),
-            child: ImageDisplay(imageUrl: food.imgUrl, size: 42),
-          ),
+          ImageDisplay(imageUrl: food.imgUrl, size: 54),
           const SizedBox(width: 14),
           Expanded(
             flex: 2,
@@ -228,12 +224,12 @@ class _FoodListByTypeScreenState extends State<FoodListByTypeScreen> {
                 Text(
                   food.name,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.red),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.grey[800]),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   Helpers().displayTimeDuration(food.dateAdded),
-                  style: TextStyle(color: Colors.red.withOpacity(0.75), fontWeight: FontWeight.w500),
+                  style: TextStyle(color: Colors.grey[600], fontWeight: FontWeight.w500),
                 ),
               ],
             ),
