@@ -25,7 +25,7 @@ class PostsScreen extends StatefulWidget {
 class _PostsScreenState extends State<PostsScreen> {
   List<Post> _postsListToShow = [];
   bool _isPostsListloading = false;
-  final MaterialColor _screenColor = Colors.blueGrey;
+  final MaterialColor _screenColor = Colors.red;
 
   @override
   void initState() {
@@ -51,7 +51,7 @@ class _PostsScreenState extends State<PostsScreen> {
         screenContext.currentHousehold ??= screenContext.households[0];
         return Scaffold(
           appBar: _getAppBar(screenContext),
-      body: _widgetStreamBuilder(screenContext),
+          body: _widgetStreamBuilder(screenContext),
           bottomNavigationBar: WidgetService().navigationBar(context, 2, setState),
           floatingActionButton: FloatingActionButton(
             backgroundColor: _isPostsListloading ? Colors.grey : _screenColor.shade400,

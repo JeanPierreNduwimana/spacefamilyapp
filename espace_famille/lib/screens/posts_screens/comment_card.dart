@@ -20,7 +20,7 @@ class CommentCard extends StatefulWidget {
 }
 
 class _CommentCardState extends State<CommentCard> {
-  final _screenColor = Colors.blueGrey;
+  final _screenColor = Colors.red;
   bool _commentLikedByUser = false;
   bool _likeManagerIsLoading = false;
 

@@ -24,7 +24,7 @@ class PostCommentsScreen extends StatefulWidget {
 }
 
 class _PostCommentsScreenState extends State<PostCommentsScreen> {
-  final MaterialColor _sreenColor = Colors.blueGrey;
+  final MaterialColor _sreenColor = Colors.red;
   final ScrollController _scrollController = ScrollController();
   List<Comment> _mainCommentsToShow = [];
 

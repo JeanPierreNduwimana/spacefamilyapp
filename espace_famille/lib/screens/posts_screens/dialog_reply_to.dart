@@ -26,7 +26,7 @@ class DialogReplyTo {
 
   void show() {
     final bool isDarkMode = Theme.of(screenContext.context).brightness == Brightness.dark;
-    final MaterialColor _screenColor = Colors.blueGrey;
+    final MaterialColor _screenColor = Colors.red;
     showModalBottomSheet(
       context: screenContext.context,
       isScrollControlled: true, // Permet de s'ajuster au clavier

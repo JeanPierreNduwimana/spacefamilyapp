@@ -20,7 +20,7 @@ class DialogCreateEditPost {
   final Image? currentImage;
   DialogCreateEditPost({required this.screenContext, this.postToBeEdited, this.currentImage});
   File? _uploadedImageFile;
-  final MaterialColor _screenColor = Colors.blueGrey;
+  final MaterialColor _screenColor = Colors.red;
 
   void show() {
     final bool isDarkMode = Theme.of(screenContext.context).brightness == Brightness.dark;

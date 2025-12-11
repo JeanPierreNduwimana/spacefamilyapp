@@ -27,7 +27,7 @@ class PostCard extends StatefulWidget {
 
 class _PostCardState extends State<PostCard> {
   bool _postLikedByUser = false;
-  final MaterialColor _screenColor = Colors.blueGrey;
+  final MaterialColor _screenColor = Colors.red;
 
   Future<void> _initPostCard() async {
     bool result = await PostsService().isContentLikedByUser(screenContext: widget.screenContext, contentId: widget.post.id);

@@ -20,7 +20,7 @@ class ReplyCard extends StatefulWidget {
 class _ReplyCardState extends State<ReplyCard> {
   bool _replyLikedByUser = false;
   bool _likeManagerIsLoading = false;
-  final MaterialColor _screenColor = Colors.blueGrey;
+  final MaterialColor _screenColor = Colors.red;
 
   Future<void> _initReplyComment() async {
     bool result = await PostsService().isContentLikedByUser(screenContext: widget.screenContext, contentId: widget.reply.id);
