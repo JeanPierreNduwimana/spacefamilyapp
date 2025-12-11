@@ -83,7 +83,11 @@ class _PostCardState extends State<PostCard> {
                         Expanded(
                           child: Text(
                             widget.post.ownerName,
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, overflow: TextOverflow.ellipsis),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ),
                         if (widget.post.ownerId == FirebaseAuth.instance.currentUser?.uid)
@@ -130,14 +134,8 @@ class _PostCardState extends State<PostCard> {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.grey.shade100,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              widget.post.content,
-              style: const TextStyle(fontSize: 15, height: 1.4),
-            ),
+            decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(12)),
+            child: Text(widget.post.content, style: const TextStyle(fontSize: 15, height: 1.4)),
           ),
           if (widget.post.postImgUrl != '')
             Padding(
@@ -178,10 +176,7 @@ class _PostCardState extends State<PostCard> {
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     child: Row(
                       children: [
-                        Icon(
-                          _postLikedByUser ? Icons.favorite : Icons.favorite_outline,
-                          color: _screenColor.shade400,
-                        ),
+                        Icon(_postLikedByUser ? Icons.favorite : Icons.favorite_outline, color: _screenColor.shade400),
                         const SizedBox(width: 6),
                         Text(
                           widget.post.likesCount.toString(),
@@ -220,17 +215,14 @@ class _PostCardState extends State<PostCard> {
                 const Spacer(),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: _screenColor.shade100,
-                    borderRadius: BorderRadius.circular(30),
-                  ),
+                  decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(30)),
                   child: Row(
                     children: [
-                      Icon(Icons.access_time_filled, color: _screenColor.shade700, size: 16),
+                      Icon(Icons.access_time_filled, color: Colors.grey.shade700, size: 16),
                       const SizedBox(width: 6),
                       Text(
                         Helpers().displayTimeDuration(widget.post.date),
-                        style: TextStyle(color: _screenColor.shade700, fontWeight: FontWeight.w600),
+                        style: TextStyle(color: Colors.grey.shade700, fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),

@@ -5,19 +5,44 @@ class ImageDisplay extends StatelessWidget {
   final String imageUrl;
   final double size;
   final bool ovalShaped;
+  final bool withBorder;
 
   const ImageDisplay({
     super.key,
     required this.imageUrl,
     this.size = 80, // default size
     this.ovalShaped = false,
+    this.withBorder = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    return ovalShaped
-        ? ClipOval(child: _buildImageDisplay())
-        : ClipRRect(borderRadius: BorderRadius.circular(8), child: _buildImageDisplay());
+    Widget child = _basicImage();
+
+    if (ovalShaped) {
+      child = ClipOval(child: child);
+    }
+
+    if (withBorder) {
+      child = _imageWithBorder(child: child);
+    }
+
+    return child;
+  }
+
+  Widget _basicImage() {
+    return ClipRRect(borderRadius: BorderRadius.circular(8), child: _buildImageDisplay());
+  }
+
+  Widget _imageWithBorder({required Widget child}) {
+    return Container(
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white.withOpacity(0.7)),
+      ),
+      child: child,
+    );
   }
 
   Widget _buildImageDisplay() {

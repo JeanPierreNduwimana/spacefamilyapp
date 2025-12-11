@@ -21,6 +21,7 @@ class ClickableImageDisplay extends ImageDisplay {
     required this.connectionState,
     super.size,
     super.ovalShaped,
+    super.withBorder,
     this.onImageSave,
     this.onTap,
   });

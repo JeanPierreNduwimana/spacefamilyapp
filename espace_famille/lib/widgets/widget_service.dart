@@ -52,7 +52,7 @@ class WidgetService {
       items: [
         BottomNavigationBarItem(
           icon: const Icon(Icons.dashboard_outlined), // Icône représentative pour Accueil
-          activeIcon: const Icon(Icons.dashboard, color: Colors.cyan), // Icône pour l'état actif
+          activeIcon: const Icon(Icons.dashboard, color: Colors.red), // Icône pour l'état actif
           label: S.of(context).bottomNavHome,
         ),
         BottomNavigationBarItem(
@@ -62,15 +62,15 @@ class WidgetService {
         ),
         BottomNavigationBarItem(
           icon: const Icon(Icons.people_alt_outlined), // Icône plus moderne pour un espace famille
-          activeIcon: const Icon(Icons.people_alt, color: Colors.cyan), // Icône pour l'état actif
+          activeIcon: const Icon(Icons.people_alt, color: Colors.red), // Icône pour l'état actif
           label: S.of(context).bottomNavSpaceFamily,
         ),
       ],
       selectedItemColor: (_selectedIndex == 0
-          ? Colors.cyan
+          ? Colors.red
           : _selectedIndex == 1
           ? Colors.redAccent
-          : Colors.cyan),
+          : Colors.red),
       // Couleur des icônes actives
       unselectedItemColor: Colors.grey,
       // Couleur des icônes inactives

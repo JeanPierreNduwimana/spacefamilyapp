@@ -9,6 +9,8 @@ import 'package:espace_famille/utils/firebase_collections.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/image_uploader.dart';
+import 'package:espace_famille/widgets/shared_app_bar.dart';
+import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
 
 class MemberProfileEditScreen extends StatefulWidget {
@@ -22,6 +24,7 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
   final _formKey = GlobalKey<FormState>();
   final MemberService _memberService = MemberService();
   final SharedService _sharedService = SharedService();
+  final _screenColor = Colors.red;
   File? _selectedImage;
   bool _isSaving = false;
   bool _initialized = false;
@@ -38,12 +41,14 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
       screenToBuild: (screenContext) {
         _prefillFields(screenContext.member);
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('Editer mon profil'),
-            backgroundColor: Colors.cyan,
-            foregroundColor: Colors.white,
-            elevation: 0,
-            centerTitle: true,
+          appBar: SharedAppBar(
+            title: 'Editer mon profil',
+            backgroundColor: _screenColor,
+            titleColor: Colors.white,
+            showProfileAction: false,
+            connectionState: screenContext.connectionCheck,
+            currentMember: screenContext.member,
+            showLeading: true,
           ),
           body: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
@@ -59,6 +64,7 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
               ],
             ),
           ),
+          bottomNavigationBar: WidgetService().navigationBar(context, 0, setState),
         );
       },
     );
@@ -80,12 +86,12 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [Colors.cyan.shade400, Colors.cyan.shade200],
+              colors: [_screenColor.shade400, _screenColor.shade200],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
             borderRadius: BorderRadius.circular(28),
-            boxShadow: [BoxShadow(color: Colors.cyan.withOpacity(0.25), blurRadius: 24, offset: const Offset(0, 12))],
+            boxShadow: [BoxShadow(color: _screenColor.withOpacity(0.25), blurRadius: 24, offset: const Offset(0, 12))],
           ),
           child: Column(
             children: [
@@ -98,7 +104,7 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: Colors.white,
-                  boxShadow: [BoxShadow(color: Colors.cyan.withOpacity(0.25), blurRadius: 16, offset: const Offset(0, 6))],
+                  boxShadow: [BoxShadow(color: _screenColor.withOpacity(0.25), blurRadius: 16, offset: const Offset(0, 6))],
                 ),
                 child: Stack(
                   alignment: Alignment.bottomRight,
@@ -111,7 +117,7 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
                         color: Colors.white,
                         shape: const CircleBorder(),
                         child: IconButton(
-                          icon: Icon(Icons.camera_alt_rounded, color: Colors.cyan.shade400),
+                          icon: Icon(Icons.camera_alt_rounded, color: _screenColor.shade400),
                           onPressed: _isSaving ? null : _pickNewImage,
                         ),
                       ),
@@ -159,7 +165,7 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [BoxShadow(color: Colors.cyan.withOpacity(0.12), blurRadius: 18, offset: const Offset(0, 8))],
+        boxShadow: [BoxShadow(color: _screenColor.withOpacity(0.12), blurRadius: 18, offset: const Offset(0, 8))],
       ),
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
       child: Form(
@@ -169,13 +175,13 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.person_outline, color: Colors.cyan.shade400, size: 24),
+                Icon(Icons.person_outline, color: _screenColor.shade400, size: 24),
                 const SizedBox(width: 10),
                 Text(
                   'Informations principales',
                   style:
-                      Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.cyan, fontWeight: FontWeight.w700) ??
-                      const TextStyle(color: Colors.cyan, fontSize: 18, fontWeight: FontWeight.w700),
+                      Theme.of(context).textTheme.titleMedium?.copyWith(color: _screenColor, fontWeight: FontWeight.w700) ??
+                      TextStyle(color: _screenColor, fontSize: 18, fontWeight: FontWeight.w700),
                 ),
               ],
             ),
@@ -189,7 +195,7 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
                 fillColor: Colors.grey.shade50,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(color: Colors.cyan.shade100),
+                  borderSide: BorderSide(color: _screenColor.shade100),
                 ),
               ),
               maxLength: 40,
@@ -204,7 +210,7 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
                 fillColor: Colors.grey.shade50,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(color: Colors.cyan.shade100),
+                  borderSide: BorderSide(color: _screenColor.shade100),
                 ),
               ),
               maxLines: 3,
@@ -218,15 +224,15 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
             const SizedBox(height: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(color: Colors.cyan.withOpacity(0.07), borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(color: _screenColor.withOpacity(0.07), borderRadius: BorderRadius.circular(14)),
               child: Row(
                 children: [
-                  Icon(Icons.info_outline, color: Colors.cyan.shade400, size: 20),
+                  Icon(Icons.info_outline, color: _screenColor.shade400, size: 20),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Ajoute un nom, une description et une photo pour que tes proches te reconnaissent facilement.',
-                      style: TextStyle(color: Colors.cyan.shade700),
+                      style: TextStyle(color: _screenColor.shade700),
                     ),
                   ),
                 ],
@@ -237,7 +243,7 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
               width: double.infinity,
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.cyan,
+                  backgroundColor: _screenColor,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -264,7 +270,7 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [BoxShadow(color: Colors.cyan.withOpacity(0.1), blurRadius: 16, offset: const Offset(0, 8))],
+        boxShadow: [BoxShadow(color: _screenColor.withOpacity(0.1), blurRadius: 16, offset: const Offset(0, 8))],
       ),
       padding: const EdgeInsets.all(18),
       child: Row(
@@ -272,8 +278,8 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
         children: [
           Container(
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: Colors.cyan.withOpacity(0.08), shape: BoxShape.circle),
-            child: Icon(Icons.tips_and_updates, color: Colors.cyan.shade600),
+            decoration: BoxDecoration(color: _screenColor.withOpacity(0.08), shape: BoxShape.circle),
+            child: Icon(Icons.tips_and_updates, color: _screenColor.shade600),
           ),
           const SizedBox(width: 12),
           Expanded(

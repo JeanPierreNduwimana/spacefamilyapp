@@ -137,7 +137,7 @@ class _PostsScreenState extends State<PostsScreen> {
 
   PreferredSizeWidget _getAppBar(ScreenContextMultipleHouseholds screenContext) {
     return SharedAppBar(
-      titleColor: _screenColor,
+      backgroundColor: _screenColor,
       widgetTitle: PopupMenuButton<Household>(
         onSelected: (selected) {
           if (screenContext.currentHousehold! != selected) {
@@ -186,12 +186,14 @@ class _PostsScreenState extends State<PostsScreen> {
             SizedBox(width: 6),
             Text(
               'Family Space',
-              style: TextStyle(color: _screenColor, fontSize: 20, fontWeight: FontWeight.bold),
+              style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
             ),
-            Icon(Icons.arrow_drop_down),
+            Icon(Icons.arrow_drop_down, color: Colors.white),
           ],
         ),
       ),
+      currentMember: screenContext.member,
+      connectionState: screenContext.connectionCheck,
     );
   }
 }

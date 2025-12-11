@@ -10,6 +10,7 @@ import 'package:espace_famille/utils/current_user_provider.dart';
 import 'package:espace_famille/utils/helpers.dart';
 import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/widgets/image_display.dart';
+import 'package:espace_famille/widgets/shared_app_bar.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -37,12 +38,13 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
     return UserOnlyScreenManager(
       screenToBuild: (screenContext) {
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('Mon profil'),
+          appBar: SharedAppBar(
+            title: 'Mon profil',
             backgroundColor: _screenColor,
-            foregroundColor: Colors.white,
-            elevation: 0,
-            centerTitle: true,
+            titleColor: Colors.white,
+            currentMember: screenContext.member,
+            connectionState: screenContext.connectionCheck,
+            showProfileAction: false,
           ),
           body: RefreshIndicator(
             color: _screenColor,
@@ -59,6 +61,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
               },
             ),
           ),
+          bottomNavigationBar: WidgetService().navigationBar(context, 0, setState),
         );
       },
     );

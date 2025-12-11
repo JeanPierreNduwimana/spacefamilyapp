@@ -37,7 +37,13 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: SharedAppBar(title: 'Commentaires', titleColor: _sreenColor),
+      appBar: SharedAppBar(
+        title: 'Commentaires',
+        titleColor: _sreenColor,
+        showLeading: true,
+        currentMember: widget.screenContext.member,
+        connectionState: widget.screenContext.connectionCheck,
+      ),
       body: Container(
         color: Colors.white,
         child: ShimmerLoadingState(
@@ -153,9 +159,7 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
       decoration: BoxDecoration(
         color: isDarkMode ? Colors.black26 : Colors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 12, offset: const Offset(0, 6)),
-        ],
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 12, offset: const Offset(0, 6))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -164,23 +168,16 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
             children: [
               Icon(Icons.chat_bubble_outline, color: _sreenColor.shade300),
               const SizedBox(width: 8),
-              Text(
-                '${_getCommentCount()} Commentaires',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
+              Text('${_getCommentCount()} Commentaires', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: _sreenColor.shade50,
-                  borderRadius: BorderRadius.circular(12),
-                ),
+                decoration: BoxDecoration(color: _sreenColor.shade50, borderRadius: BorderRadius.circular(12)),
                 child: Text('Espace famille', style: TextStyle(color: _sreenColor.shade600)),
               ),
             ],
           ),
-          if (MediaQuery.of(context).viewInsets.bottom == 0)
-            Divider(thickness: 1, color: Colors.grey[300], height: 20),
+          if (MediaQuery.of(context).viewInsets.bottom == 0) Divider(thickness: 1, color: Colors.grey[300], height: 20),
 
           ListView.builder(
             shrinkWrap: true,

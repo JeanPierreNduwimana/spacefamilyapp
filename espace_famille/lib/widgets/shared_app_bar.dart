@@ -1,67 +1,75 @@
+import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/screens/member_screens/member_profile_screen.dart';
+import 'package:espace_famille/widgets/clickable_image_display.dart';
 import 'package:flutter/material.dart';
 
 class SharedAppBar extends StatelessWidget implements PreferredSizeWidget {
-  final String title;
+  final String? title;
+  final Member? currentMember;
+  final bool? connectionState;
   final bool showProfileAction;
-  final Color titleColor;
+  final Color? titleColor;
   final Widget? widgetTitle;
+  final Color? backgroundColor;
+  final bool showLeading;
 
   const SharedAppBar({
     super.key,
-    this.title = "",
+    this.title,
+    this.currentMember,
+    this.connectionState,
     this.showProfileAction = true,
-    required this.titleColor,
+    this.titleColor,
     this.widgetTitle,
+    this.backgroundColor,
+    this.showLeading = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      leading: null,
-      automaticallyImplyLeading: false,
-      elevation: 0,
-      title: Row(
-        children: [
-          const Expanded(child: SizedBox()),
-          widgetTitle ?? _getTitle(),
-          Expanded(
-            child: Row(
-              children: [
-                const Expanded(child: SizedBox()),
-                showProfileAction
-                    ? GestureDetector(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (context) => const MemberProfileScreen()),
-                          );
-                        },
-                        child: SizedBox(
-                          height: 32,
-                          width: 32,
-                          child: ClipOval(
-                            child: Image.asset(
-                              'assets/images/cat_profile_img.jpg',
-                              semanticLabel: 'Image du profil',
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                        ),
-                      )
-                    : const SizedBox.shrink(),
-              ],
-            ),
-          ),
-        ],
-      ),
+      automaticallyImplyLeading: showLeading,
+      foregroundColor: Colors.white,
+      elevation: 2,
+      title: _getTitle(),
+      centerTitle: true,
+      actionsPadding: EdgeInsets.only(right: 12),
+      actions: showProfileAction
+          ? [
+              Builder(
+                builder: (context) {
+                  if (currentMember != null || connectionState != null) {
+                    return ClickableImageDisplay(
+                      imageUrl: currentMember!.profileImgUrl,
+                      connectionState: connectionState!,
+                      size: 32,
+                      ovalShaped: true,
+                      withBorder: true,
+                      onTap: () =>
+                          Navigator.push(context, MaterialPageRoute(builder: (context) => const MemberProfileScreen())),
+                    );
+                  }
+
+                  return SizedBox.shrink();
+                },
+              ),
+            ]
+          : null,
+      backgroundColor: backgroundColor,
     );
   }
 
   Widget _getTitle() {
+    if (widgetTitle != null) {
+      return Padding(
+        padding: const EdgeInsets.only(left: 12.0),
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [widgetTitle!]),
+      );
+    }
+
     return Text(
-      title,
-      style: TextStyle(color: titleColor, fontSize: 20, fontWeight: FontWeight.bold),
+      title ?? '',
+      style: TextStyle(color: titleColor, fontSize: 20, fontWeight: FontWeight.w600),
     );
   }
 
