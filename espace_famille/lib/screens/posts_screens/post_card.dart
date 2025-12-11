@@ -27,6 +27,7 @@ class PostCard extends StatefulWidget {
 
 class _PostCardState extends State<PostCard> {
   bool _postLikedByUser = false;
+  final MaterialColor _screenColor = Colors.red;
 
   Future<void> _initPostCard() async {
     bool result = await PostsService().isContentLikedByUser(screenContext: widget.screenContext, contentId: widget.post.id);
@@ -105,7 +106,7 @@ class _PostCardState extends State<PostCard> {
                         }
                       },
                       iconData: Icons.delete_outlined,
-                      foregroundColor: Colors.redAccent,
+                      foregroundColor: _screenColor,
                       secondaryButton: true,
                       elevation: 0,
                     ),
@@ -128,7 +129,7 @@ class _PostCardState extends State<PostCard> {
           ),
           Column(
             children: [
-              Divider(thickness: 1, color: Colors.cyan[200], height: 20),
+              Divider(thickness: 1, color: _screenColor[200], height: 20),
               Row(
                 children: [
                   SmallButton(
@@ -163,12 +164,12 @@ class _PostCardState extends State<PostCard> {
                       postOrCommentId: widget.post.id,
                     ).show(),
                     iconData: Icons.mode_comment_outlined,
-                    foregroundColor: Colors.cyan[600],
+                    foregroundColor: _screenColor[600],
                     secondaryButton: true,
                   ),
                   Text(
                     widget.post.commentCount.toString(),
-                    style: TextStyle(color: Colors.cyan[600], fontSize: 16, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: _screenColor[600], fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const Spacer(),
                   Text(Helpers().displayTimeDuration(widget.post.date), style: const TextStyle(fontStyle: FontStyle.italic)),

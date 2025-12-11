@@ -20,6 +20,7 @@ class CommentCard extends StatefulWidget {
 }
 
 class _CommentCardState extends State<CommentCard> {
+  final _screenColor = Colors.red;
   bool _commentLikedByUser = false;
   bool _likeManagerIsLoading = false;
 
@@ -80,7 +81,7 @@ class _CommentCardState extends State<CommentCard> {
                   TextButton(
                     child: Text(
                       widget.comment.showReplies ? 'Cacher' : '${widget.comment.replyCount} réponses',
-                      style: TextStyle(color: widget.comment.showReplies ? Colors.grey : Colors.cyan),
+                      style: TextStyle(color: widget.comment.showReplies ? Colors.grey : _screenColor),
                     ),
                     onPressed: () {
                       setState(() {
@@ -112,7 +113,7 @@ class _CommentCardState extends State<CommentCard> {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               TextButton(
-                child: Text('Répondre', style: TextStyle(color: Colors.cyan)),
+                child: Text('Répondre', style: TextStyle(color: _screenColor)),
                 onPressed: () => DialogReplyTo(
                   screenContext: widget.screenContext,
                   contentOwnerName: widget.comment.ownerName,

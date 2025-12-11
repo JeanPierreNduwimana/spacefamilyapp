@@ -2,6 +2,7 @@ import 'package:espace_famille/models/context_models.dart';
 import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/utils/firebase_collections.dart';
 import 'package:espace_famille/utils/helpers.dart';
+import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
 import 'package:espace_famille/models/posts_models.dart';
@@ -35,7 +36,7 @@ class _BuildReplyState extends State<BuildReply> {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: CircleAvatar(backgroundImage: AssetImage('assets/images/cat_profile_img.jpg')),
+      leading: ImageDisplay(imageUrl: widget.reply.ownerImgUrl, ovalShaped: true, size: 46),
       title: Text(widget.reply.ownerName),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

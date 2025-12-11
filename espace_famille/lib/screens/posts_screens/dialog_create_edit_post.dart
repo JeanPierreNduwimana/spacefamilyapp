@@ -19,6 +19,7 @@ class DialogCreateEditPost {
   final Image? currentImage;
   DialogCreateEditPost({required this.screenContext, this.postToBeEdited, this.currentImage});
   File? _uploadedImageFile;
+  final MaterialColor _screenColor = Colors.red;
 
   void show() {
     final bool isDarkMode = Theme.of(screenContext.context).brightness == Brightness.dark;
@@ -62,8 +63,8 @@ class DialogCreateEditPost {
                                 );
                               },
                               iconData: isEditing ? Icons.mode_edit_outlined : Icons.send,
-                              foregroundColor: isEditing ? Colors.orangeAccent : Colors.cyan,
-                              backgroundColor: isEditing ? Colors.orange.shade50 : Colors.cyan.shade50,
+                              foregroundColor: isEditing ? Colors.orangeAccent : _screenColor,
+                              backgroundColor: isEditing ? Colors.orange.shade50 : _screenColor.shade50,
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                             ),
                           ],
@@ -83,7 +84,7 @@ class DialogCreateEditPost {
                         height: 200,
                         child: TextField(
                           controller: FormController.controllerPostContent,
-                          cursorColor: Colors.cyan,
+                          cursorColor: _screenColor,
                           keyboardType: TextInputType.multiline,
                           textInputAction: TextInputAction.newline,
                           minLines: null,
@@ -94,9 +95,9 @@ class DialogCreateEditPost {
                           decoration: InputDecoration(
                             hintText: S.of(context).labelHintWhatsUp,
                             contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                            focusedBorder: const UnderlineInputBorder(
+                            focusedBorder: UnderlineInputBorder(
                               borderSide: BorderSide(
-                                color: Colors.cyan, // Change border color here
+                                color: _screenColor, // Change border color here
                                 width: 2.0, // Border width
                               ),
                             ),
@@ -115,8 +116,8 @@ class DialogCreateEditPost {
                         },
                         buttonLabel: S.of(context).buttonUploadImage,
                         icon: Icon(Icons.upload_outlined),
-                        backgroundColor: Colors.cyan.shade50,
-                        foregroundColor: Colors.cyan,
+                        backgroundColor: _screenColor.shade50,
+                        foregroundColor: _screenColor,
                       ),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -134,16 +135,19 @@ class DialogCreateEditPost {
                         ],
                       ),
                       _uploadedImageFile != null
-                          ? MainButton(
-                              onPressed: () async {
-                                setState(() {
-                                  _uploadedImageFile = null;
-                                });
-                              },
-                              buttonLabel: S.of(context).buttonDeleteImage,
-                              icon: Icon(Icons.delete_outlined),
-                              backgroundColor: Colors.red.shade50,
-                              foregroundColor: Colors.redAccent,
+                          ? Container(
+                              margin: EdgeInsets.only(bottom: 10),
+                              child: MainButton(
+                                onPressed: () async {
+                                  setState(() {
+                                    _uploadedImageFile = null;
+                                  });
+                                },
+                                buttonLabel: S.of(context).buttonDeleteImage,
+                                icon: Icon(Icons.delete_outlined),
+                                backgroundColor: Colors.red.shade50,
+                                foregroundColor: Colors.redAccent,
+                              ),
                             )
                           : const SizedBox(),
 
@@ -157,8 +161,8 @@ class DialogCreateEditPost {
                         ),
                         buttonLabel: isEditing ? 'Modifier' : 'Envoyer',
                         icon: Icon(isEditing ? Icons.edit : Icons.send),
-                        foregroundColor: isEditing ? Colors.orange : Colors.cyan,
-                        backgroundColor: isEditing ? Colors.orange.shade50 : Colors.cyan.shade50,
+                        foregroundColor: isEditing ? Colors.orange : _screenColor,
+                        backgroundColor: isEditing ? Colors.orange.shade50 : _screenColor.shade50,
                       ),
                     ],
                   ),

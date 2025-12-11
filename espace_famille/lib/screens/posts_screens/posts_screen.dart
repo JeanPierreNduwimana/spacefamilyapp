@@ -25,6 +25,7 @@ class PostsScreen extends StatefulWidget {
 class _PostsScreenState extends State<PostsScreen> {
   List<Post> _postsListToShow = [];
   bool _isPostsListloading = false;
+  final MaterialColor _screenColor = Colors.red;
 
   @override
   void initState() {
@@ -53,7 +54,7 @@ class _PostsScreenState extends State<PostsScreen> {
           body: _widgetStreamBuilder(screenContext),
           bottomNavigationBar: WidgetService().navigationBar(context, 2, setState),
           floatingActionButton: FloatingActionButton(
-            backgroundColor: _isPostsListloading ? Colors.grey : Colors.cyan.shade400,
+            backgroundColor: _isPostsListloading ? Colors.grey : _screenColor.shade400,
             foregroundColor: Colors.white,
             onPressed: () {
               if (!_isPostsListloading) {
@@ -95,7 +96,7 @@ class _PostsScreenState extends State<PostsScreen> {
   Widget buildBody(ScreenContextMultipleHouseholds screenContext) {
     return RefreshIndicator(
       onRefresh: _onRefresh,
-      color: Colors.cyan,
+      color: _screenColor,
       child: ListView.builder(
         itemCount: _postsListToShow.length,
         itemBuilder: (BuildContext context, int index) {
@@ -117,7 +118,7 @@ class _PostsScreenState extends State<PostsScreen> {
 
   PreferredSizeWidget _getAppBar(ScreenContextMultipleHouseholds screenContext) {
     return SharedAppBar(
-      titleColor: Colors.cyan,
+      titleColor: _screenColor,
       widgetTitle: PopupMenuButton<Household>(
         onSelected: (selected) {
           if (screenContext.currentHousehold! != selected) {
@@ -151,9 +152,9 @@ class _PostsScreenState extends State<PostsScreen> {
               },
               child: Row(
                 children: [
-                  Icon(Icons.join_full, color: Colors.cyan),
+                  Icon(Icons.join_full, color: _screenColor),
                   SizedBox(width: 10),
-                  Text('Join a household', style: TextStyle(color: Colors.cyan)),
+                  Text('Join a household', style: TextStyle(color: _screenColor)),
                 ],
               ),
             ),
@@ -166,7 +167,7 @@ class _PostsScreenState extends State<PostsScreen> {
             SizedBox(width: 6),
             Text(
               'Family Space',
-              style: TextStyle(color: Colors.cyan, fontSize: 20, fontWeight: FontWeight.bold),
+              style: TextStyle(color: _screenColor, fontSize: 20, fontWeight: FontWeight.bold),
             ),
             Icon(Icons.arrow_drop_down),
           ],

@@ -47,9 +47,17 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
           body: RefreshIndicator(
             color: _screenColor,
             onRefresh: _refreshMember,
-            child: widget.memberId == null
-                ? _buildCurrentMemberProfile(screenContext: screenContext)
-                : _buildOtherMemberProfile(screenContext: screenContext),
+            child: Builder(
+              builder: (_) {
+                if (widget.memberId == null) {
+                  return _buildCurrentMemberProfile(screenContext: screenContext);
+                }
+                if (widget.memberId == screenContext.member.id) {
+                  return _buildCurrentMemberProfile(screenContext: screenContext);
+                }
+                return _buildOtherMemberProfile(screenContext: screenContext);
+              },
+            ),
           ),
         );
       },

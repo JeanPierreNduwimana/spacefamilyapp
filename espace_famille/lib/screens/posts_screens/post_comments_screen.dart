@@ -24,6 +24,7 @@ class PostCommentsScreen extends StatefulWidget {
 }
 
 class _PostCommentsScreenState extends State<PostCommentsScreen> {
+  final MaterialColor _sreenColor = Colors.red;
   final ScrollController _scrollController = ScrollController();
   List<Comment> _mainCommentsToShow = [];
 
@@ -36,7 +37,7 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: SharedAppBar(title: 'Commentaires', titleColor: Colors.cyan),
+      appBar: SharedAppBar(title: 'Commentaires', titleColor: _sreenColor),
       body: ShimmerLoadingState(
         loadingTriggerValue: isloading,
         shimmerToShow: ShimmerToShow.postCommentsShimmer,
@@ -68,7 +69,7 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
 
     return RefreshIndicator(
       onRefresh: _onRefresh,
-      color: Colors.cyan,
+      color: _sreenColor,
       child: StreamBuilder<List<Comment>>(
         stream: PostsService().streamComments(householdId: widget.screenContext.household.id, relatedPostId: widget.postId),
         builder: (context, snapshot) {
@@ -186,7 +187,7 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
       future: Future.delayed(const Duration(seconds: 2)),
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return Center(child: WidgetService().loadingCircle(color: Colors.cyan));
+          return Center(child: WidgetService().loadingCircle(color: _sreenColor));
         }
         return Center(
           child: Column(

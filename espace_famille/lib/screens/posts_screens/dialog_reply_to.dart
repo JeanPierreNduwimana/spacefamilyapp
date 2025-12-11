@@ -26,6 +26,7 @@ class DialogReplyTo {
 
   void show() {
     final bool isDarkMode = Theme.of(screenContext.context).brightness == Brightness.dark;
+    final MaterialColor _screenColor = Colors.red;
     showModalBottomSheet(
       context: screenContext.context,
       isScrollControlled: true, // Permet de s'ajuster au clavier
@@ -77,21 +78,19 @@ class DialogReplyTo {
                         Expanded(
                           child: TextField(
                             controller: FormController.controllercommentRepondre,
-                            cursorColor: Colors.cyan,
+                            cursorColor: _screenColor,
                             maxLines: 8, // Makes the TextField multiline
                             keyboardType: TextInputType.multiline,
                             //autofocus: true,
                             decoration: InputDecoration(
                               hintText: S.of(context).labelYourAnswer,
-                              focusedBorder: const OutlineInputBorder(
-                                borderSide: BorderSide(color: Colors.cyan, width: 1.0),
-                              ),
+                              focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: _screenColor, width: 1.0)),
                             ),
                           ),
                         ),
                         const SizedBox(width: 8),
                         ElevatedButton(
-                          style: ElevatedButton.styleFrom(foregroundColor: Colors.white, backgroundColor: Colors.cyan),
+                          style: ElevatedButton.styleFrom(foregroundColor: Colors.white, backgroundColor: _screenColor),
                           onPressed: () async {
                             final contenu = FormController.controllercommentRepondre.text;
                             if (contenu.trim().isNotEmpty) {
