@@ -20,7 +20,7 @@ class CommentCard extends StatefulWidget {
 }
 
 class _CommentCardState extends State<CommentCard> {
-  final _screenColor = Colors.red;
+  final _screenColor = Colors.blueGrey;
   bool _commentLikedByUser = false;
   bool _likeManagerIsLoading = false;
 
@@ -45,9 +45,9 @@ class _CommentCardState extends State<CommentCard> {
       margin: const EdgeInsets.symmetric(vertical: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: _screenColor.shade50,
+        color: Colors.grey.shade100,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: _screenColor.shade100),
+        border: Border.all(color: Colors.grey.shade200),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,7 +71,7 @@ class _CommentCardState extends State<CommentCard> {
                         ),
                         Text(
                           Helpers().displayTimeDuration(widget.comment.date),
-                          style: TextStyle(color: _screenColor.shade400, fontSize: 12),
+                          style: TextStyle(color: _screenColor.shade500, fontSize: 12),
                         ),
                       ],
                     ),
@@ -82,7 +82,7 @@ class _CommentCardState extends State<CommentCard> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(12),
-                        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 6)],
+                        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 6)],
                       ),
                       child: Text(widget.comment.content),
                     ),
@@ -111,14 +111,14 @@ class _CommentCardState extends State<CommentCard> {
                             child: Row(
                               children: [
                                 _likeManagerIsLoading
-                                    ? WidgetService().loadingCircle(color: Colors.orange, size: 18)
+                                    ? WidgetService().loadingCircle(color: _screenColor.shade400, size: 18)
                                     : Icon(
                                         _commentLikedByUser ? Icons.favorite : Icons.favorite_outline,
-                                        color: Colors.deepOrange[400],
+                                        color: _screenColor.shade400,
                                         size: 20,
                                       ),
                                 const SizedBox(width: 6),
-                                Text('${widget.comment.likesCount}', style: TextStyle(color: Colors.deepOrange[400])),
+                                Text('${widget.comment.likesCount}', style: TextStyle(color: _screenColor.shade600)),
                               ],
                             ),
                           ),
@@ -127,7 +127,7 @@ class _CommentCardState extends State<CommentCard> {
                         TextButton(
                           child: Text(
                             widget.comment.showReplies ? 'Cacher' : '${widget.comment.replyCount} réponses',
-                            style: TextStyle(color: widget.comment.showReplies ? Colors.grey : _screenColor),
+                            style: TextStyle(color: widget.comment.showReplies ? Colors.grey : _screenColor.shade700),
                           ),
                           onPressed: () {
                             setState(() {
@@ -137,7 +137,7 @@ class _CommentCardState extends State<CommentCard> {
                         ),
                         const Spacer(),
                         TextButton(
-                          child: Text('Répondre', style: TextStyle(color: _screenColor)),
+                          child: Text('Répondre', style: TextStyle(color: _screenColor.shade700)),
                           onPressed: () => DialogReplyTo(
                             screenContext: widget.screenContext,
                             contentOwnerName: widget.comment.ownerName,

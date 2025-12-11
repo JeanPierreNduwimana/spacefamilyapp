@@ -25,7 +25,7 @@ class PostsScreen extends StatefulWidget {
 class _PostsScreenState extends State<PostsScreen> {
   List<Post> _postsListToShow = [];
   bool _isPostsListloading = false;
-  final MaterialColor _screenColor = Colors.red;
+  final MaterialColor _screenColor = Colors.blueGrey;
 
   @override
   void initState() {
@@ -51,7 +51,7 @@ class _PostsScreenState extends State<PostsScreen> {
         screenContext.currentHousehold ??= screenContext.households[0];
         return Scaffold(
           appBar: _getAppBar(screenContext),
-          body: _widgetStreamBuilder(screenContext),
+      body: _widgetStreamBuilder(screenContext),
           bottomNavigationBar: WidgetService().navigationBar(context, 2, setState),
           floatingActionButton: FloatingActionButton(
             backgroundColor: _isPostsListloading ? Colors.grey : _screenColor.shade400,
@@ -69,17 +69,8 @@ class _PostsScreenState extends State<PostsScreen> {
   }
 
   Widget _widgetStreamBuilder(ScreenContextMultipleHouseholds screenContext) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            _screenColor.shade50,
-            Colors.white,
-          ],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ),
-      ),
+    return Container(
+      color: Colors.white,
       child: StreamBuilder<List<Post>>(
         stream: PostsService().streamPosts(screenContext.currentHousehold!.id),
         builder: (context, snapshot) {
@@ -100,11 +91,11 @@ class _PostsScreenState extends State<PostsScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.chat_bubble_outline, color: _screenColor.shade300, size: 48),
+                  Icon(Icons.chat_bubble_outline, color: _screenColor.shade400, size: 48),
                   const SizedBox(height: 12),
                   Text(
                     'Rien à partager pour le moment',
-                    style: TextStyle(color: _screenColor.shade700, fontWeight: FontWeight.w600),
+                    style: TextStyle(color: Colors.grey.shade800, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 4),
                   const Text('Commencez une conversation familiale pour voir vos posts ici.'),

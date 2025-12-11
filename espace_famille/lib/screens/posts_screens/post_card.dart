@@ -27,7 +27,7 @@ class PostCard extends StatefulWidget {
 
 class _PostCardState extends State<PostCard> {
   bool _postLikedByUser = false;
-  final MaterialColor _screenColor = Colors.red;
+  final MaterialColor _screenColor = Colors.blueGrey;
 
   Future<void> _initPostCard() async {
     bool result = await PostsService().isContentLikedByUser(screenContext: widget.screenContext, contentId: widget.post.id);
@@ -52,13 +52,13 @@ class _PostCardState extends State<PostCard> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: widget.isDarkMode ? Colors.black87 : Colors.red.shade50,
-            spreadRadius: 2,
+            color: Colors.black.withOpacity(widget.isDarkMode ? 0.4 : 0.05),
+            spreadRadius: 1,
             blurRadius: 12,
             offset: const Offset(0, 8),
           ),
         ],
-        border: Border.all(color: _screenColor.shade100),
+        border: Border.all(color: Colors.grey.shade200),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -96,7 +96,7 @@ class _PostCardState extends State<PostCard> {
                                   postToBeEdited: widget.post,
                                 ).show(),
                                 iconData: Icons.edit,
-                                foregroundColor: Colors.orangeAccent,
+                                foregroundColor: Colors.teal,
                                 secondaryButton: true,
                                 elevation: 0,
                               ),
@@ -123,11 +123,11 @@ class _PostCardState extends State<PostCard> {
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        Icon(Icons.access_time_filled, color: _screenColor.shade300, size: 16),
+                        Icon(Icons.access_time_filled, color: _screenColor.shade400, size: 16),
                         const SizedBox(width: 6),
                         Text(
                           Helpers().displayTimeDuration(widget.post.date),
-                          style: TextStyle(color: _screenColor.shade400, fontWeight: FontWeight.w600),
+                          style: TextStyle(color: _screenColor.shade500, fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),
@@ -141,7 +141,7 @@ class _PostCardState extends State<PostCard> {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: _screenColor.shade50,
+              color: Colors.grey.shade100,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
@@ -167,7 +167,7 @@ class _PostCardState extends State<PostCard> {
             decoration: BoxDecoration(
               color: widget.isDarkMode ? Colors.black12 : Colors.white,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: _screenColor.shade100),
+              border: Border.all(color: Colors.grey.shade200),
             ),
             child: Row(
               children: [
@@ -190,12 +190,12 @@ class _PostCardState extends State<PostCard> {
                       children: [
                         Icon(
                           _postLikedByUser ? Icons.favorite : Icons.favorite_outline,
-                          color: Colors.deepOrange[400],
+                          color: _screenColor.shade400,
                         ),
                         const SizedBox(width: 6),
                         Text(
                           widget.post.likesCount.toString(),
-                          style: TextStyle(color: Colors.deepOrange[400], fontWeight: FontWeight.bold),
+                          style: TextStyle(color: _screenColor.shade600, fontWeight: FontWeight.bold),
                         ),
                       ],
                     ),
@@ -217,11 +217,11 @@ class _PostCardState extends State<PostCard> {
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     child: Row(
                       children: [
-                        Icon(Icons.mode_comment_outlined, color: _screenColor[600]),
+                        Icon(Icons.mode_comment_outlined, color: _screenColor.shade600),
                         const SizedBox(width: 6),
                         Text(
                           widget.post.commentCount.toString(),
-                          style: TextStyle(color: _screenColor[600], fontWeight: FontWeight.bold),
+                          style: TextStyle(color: _screenColor.shade700, fontWeight: FontWeight.bold),
                         ),
                       ],
                     ),

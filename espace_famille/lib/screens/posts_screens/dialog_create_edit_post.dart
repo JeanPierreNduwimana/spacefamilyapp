@@ -20,7 +20,7 @@ class DialogCreateEditPost {
   final Image? currentImage;
   DialogCreateEditPost({required this.screenContext, this.postToBeEdited, this.currentImage});
   File? _uploadedImageFile;
-  final MaterialColor _screenColor = Colors.red;
+  final MaterialColor _screenColor = Colors.blueGrey;
 
   void show() {
     final bool isDarkMode = Theme.of(screenContext.context).brightness == Brightness.dark;
@@ -36,60 +36,64 @@ class DialogCreateEditPost {
 
         return StatefulBuilder(
           builder: (BuildContext context, StateSetter setState) {
-            return SingleChildScrollView(
-              child: SafeArea(
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 10),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: !isDarkMode ? Colors.white : Theme.of(context).colorScheme.surface,
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
-                    boxShadow: [
-                      BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 20, offset: const Offset(0, -4)),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: _screenColor.shade50,
-                              borderRadius: BorderRadius.circular(14),
+            return AnimatedPadding(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+              padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+              child: SingleChildScrollView(
+                child: SafeArea(
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 10),
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: !isDarkMode ? Colors.white : Theme.of(context).colorScheme.surface,
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+                      boxShadow: [
+                        BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 18, offset: const Offset(0, -4)),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: Colors.grey.shade100,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: ImageDisplay(imageUrl: screenContext.member.profileImgUrl, ovalShaped: true, size: 46),
                             ),
-                            child: ImageDisplay(imageUrl: screenContext.member.profileImgUrl, ovalShaped: true, size: 46),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  isEditing ? 'Mettre à jour le post' : 'Créer un nouveau post',
-                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: _screenColor.shade700),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  'Partagez vos moments du foyer',
-                                  style: TextStyle(color: _screenColor.shade400),
-                                ),
-                              ],
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    isEditing ? 'Mettre à jour le post' : 'Créer un nouveau post',
+                                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: _screenColor.shade700),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    'Partagez vos moments du foyer',
+                                    style: TextStyle(color: _screenColor.shade500),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                          IconButton(
-                            onPressed: () => Navigator.pop(context),
-                            icon: Icon(Icons.close, color: _screenColor.shade400),
-                          ),
-                        ],
-                      ),
+                            IconButton(
+                              onPressed: () => Navigator.pop(context),
+                              icon: Icon(Icons.close, color: Colors.grey.shade600),
+                            ),
+                          ],
+                        ),
                       const SizedBox(height: 12),
                       Container(
                         decoration: BoxDecoration(
-                          color: _screenColor.shade50,
+                          color: Colors.grey.shade100,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: _screenColor.shade100),
+                          border: Border.all(color: Colors.grey.shade300),
                         ),
                         child: TextField(
                           controller: FormController.controllerPostContent,
@@ -102,14 +106,14 @@ class DialogCreateEditPost {
                           autofocus: true,
                           decoration: InputDecoration(
                             hintText: S.of(context).labelHintWhatsUp,
-                            counterStyle: TextStyle(color: _screenColor.shade400),
+                            counterStyle: TextStyle(color: _screenColor.shade500),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                             focusedBorder: OutlineInputBorder(
                               borderSide: BorderSide(color: _screenColor, width: 1.5),
                               borderRadius: BorderRadius.circular(16),
                             ),
                             enabledBorder: OutlineInputBorder(
-                              borderSide: BorderSide(color: _screenColor.shade100),
+                              borderSide: BorderSide(color: Colors.grey.shade300),
                               borderRadius: BorderRadius.circular(16),
                             ),
                           ),
@@ -130,7 +134,7 @@ class DialogCreateEditPost {
                               },
                               buttonLabel: S.of(context).buttonUploadImage,
                               icon: const Icon(Icons.upload_outlined),
-                              backgroundColor: _screenColor.shade50,
+                              backgroundColor: Colors.grey.shade100,
                               foregroundColor: _screenColor,
                             ),
                           ),
@@ -142,7 +146,7 @@ class DialogCreateEditPost {
                                   _uploadedImageFile = null;
                                 });
                               },
-                              icon: Icon(Icons.delete_outline, color: _screenColor.shade300),
+                              icon: Icon(Icons.delete_outline, color: Colors.grey.shade500),
                             ),
                         ],
                       ),
@@ -151,7 +155,7 @@ class DialogCreateEditPost {
                           margin: const EdgeInsets.symmetric(vertical: 14),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: _screenColor.shade100),
+                            border: Border.all(color: Colors.grey.shade200),
                           ),
                           clipBehavior: Clip.hardEdge,
                           child: _uploadedImageFile != null

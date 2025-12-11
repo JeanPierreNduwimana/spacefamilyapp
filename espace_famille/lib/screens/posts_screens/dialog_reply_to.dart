@@ -26,7 +26,7 @@ class DialogReplyTo {
 
   void show() {
     final bool isDarkMode = Theme.of(screenContext.context).brightness == Brightness.dark;
-    final MaterialColor _screenColor = Colors.red;
+    final MaterialColor _screenColor = Colors.blueGrey;
     showModalBottomSheet(
       context: screenContext.context,
       isScrollControlled: true, // Permet de s'ajuster au clavier
@@ -34,7 +34,9 @@ class DialogReplyTo {
       builder: (context) {
         return StatefulBuilder(
           builder: (BuildContext context, StateSetter setState) {
-            return Padding(
+            return AnimatedPadding(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
               padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
               child: SafeArea(
                 child: Container(
@@ -44,7 +46,7 @@ class DialogReplyTo {
                     color: !isDarkMode ? Colors.white : Theme.of(context).colorScheme.surface,
                     borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
                     boxShadow: [
-                      BoxShadow(color: Colors.black.withOpacity(0.12), blurRadius: 18, offset: const Offset(0, -2)),
+                      BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 16, offset: const Offset(0, -2)),
                     ],
                   ),
                   child: Column(
@@ -56,7 +58,7 @@ class DialogReplyTo {
                           width: 45,
                           height: 5,
                           decoration: BoxDecoration(
-                            color: _screenColor.shade200,
+                            color: Colors.grey.shade300,
                             borderRadius: BorderRadius.circular(10),
                           ),
                         ),
@@ -64,13 +66,13 @@ class DialogReplyTo {
                       const SizedBox(height: 12),
                       Text(
                         'Répondre à ${contentOwnerName.split(' ').first}',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: _screenColor.shade700),
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: _screenColor.shade800),
                       ),
                       const SizedBox(height: 12),
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: _screenColor.shade50,
+                          color: Colors.grey.shade100,
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Row(
@@ -92,7 +94,7 @@ class DialogReplyTo {
                                       ),
                                       Text(
                                         Helpers().displayTimeDuration(contentDate),
-                                        style: TextStyle(color: _screenColor.shade400, fontSize: 12),
+                                        style: TextStyle(color: _screenColor.shade500, fontSize: 12),
                                       ),
                                     ],
                                   ),
@@ -118,7 +120,7 @@ class DialogReplyTo {
                           fillColor: isDarkMode ? Colors.black26 : Colors.grey.shade100,
                           focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: _screenColor, width: 1.0), borderRadius: BorderRadius.circular(14)),
                           enabledBorder: OutlineInputBorder(
-                            borderSide: BorderSide(color: _screenColor.shade100),
+                            borderSide: BorderSide(color: Colors.grey.shade300),
                             borderRadius: BorderRadius.circular(14),
                           ),
                         ),
@@ -129,8 +131,8 @@ class DialogReplyTo {
                           Expanded(
                             child: ElevatedButton.icon(
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: _screenColor.shade50,
-                                foregroundColor: _screenColor.shade700,
+                                backgroundColor: Colors.grey.shade200,
+                                foregroundColor: _screenColor.shade800,
                                 elevation: 0,
                               ),
                               onPressed: () => Navigator.pop(context),

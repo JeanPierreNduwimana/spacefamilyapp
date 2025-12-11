@@ -20,6 +20,7 @@ class ReplyCard extends StatefulWidget {
 class _ReplyCardState extends State<ReplyCard> {
   bool _replyLikedByUser = false;
   bool _likeManagerIsLoading = false;
+  final MaterialColor _screenColor = Colors.blueGrey;
 
   Future<void> _initReplyComment() async {
     bool result = await PostsService().isContentLikedByUser(screenContext: widget.screenContext, contentId: widget.reply.id);
@@ -68,10 +69,10 @@ class _ReplyCardState extends State<ReplyCard> {
                   children: [
                     IconButton(
                       icon: _likeManagerIsLoading
-                          ? WidgetService().loadingCircle(color: Colors.orange, size: 18)
+                          ? WidgetService().loadingCircle(color: _screenColor.shade400, size: 18)
                           : Icon(
                               _replyLikedByUser ? Icons.favorite : Icons.favorite_outline,
-                              color: Colors.deepOrange[400],
+                              color: _screenColor.shade400,
                               size: 20,
                             ),
                       onPressed: () async {
@@ -90,7 +91,10 @@ class _ReplyCardState extends State<ReplyCard> {
                         });
                       },
                     ),
-                    Text('${widget.reply.likesCount}'),
+                    Text(
+                      '${widget.reply.likesCount}',
+                      style: TextStyle(color: _screenColor.shade700, fontWeight: FontWeight.w600),
+                    ),
                   ],
                 ),
               ],

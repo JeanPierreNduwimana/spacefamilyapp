@@ -24,7 +24,7 @@ class PostCommentsScreen extends StatefulWidget {
 }
 
 class _PostCommentsScreenState extends State<PostCommentsScreen> {
-  final MaterialColor _sreenColor = Colors.red;
+  final MaterialColor _sreenColor = Colors.blueGrey;
   final ScrollController _scrollController = ScrollController();
   List<Comment> _mainCommentsToShow = [];
 
@@ -38,14 +38,8 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: SharedAppBar(title: 'Commentaires', titleColor: _sreenColor),
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Colors.red.shade50, Colors.white],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
+      body: Container(
+        color: Colors.white,
         child: ShimmerLoadingState(
           loadingTriggerValue: isloading,
           shimmerToShow: ShimmerToShow.postCommentsShimmer,
