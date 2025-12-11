@@ -1,7 +1,7 @@
 import 'package:espace_famille/models/context_models.dart';
 import 'package:espace_famille/models/posts_models.dart';
 import 'package:espace_famille/screens/posts_screens/dialog_reply_to.dart';
-import 'package:espace_famille/screens/posts_screens/posts_widget_reply_card.dart';
+import 'package:espace_famille/screens/posts_screens/reply_card.dart';
 import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/utils/firebase_collections.dart';
 import 'package:espace_famille/utils/helpers.dart';
@@ -102,7 +102,7 @@ class _CommentCardState extends State<CommentCard> {
               children: widget.comment.replies
                   .map(
                     (reply) =>
-                        BuildReply(reply: reply, relatedPostId: widget.relatedPostId, screenContext: widget.screenContext),
+                        ReplyCard(reply: reply, relatedPostId: widget.relatedPostId, screenContext: widget.screenContext),
                   )
                   .toList(),
             ),

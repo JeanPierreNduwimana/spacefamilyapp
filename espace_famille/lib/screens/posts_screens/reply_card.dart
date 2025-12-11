@@ -7,17 +7,17 @@ import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
 import 'package:espace_famille/models/posts_models.dart';
 
-class BuildReply extends StatefulWidget {
+class ReplyCard extends StatefulWidget {
   final Comment reply;
   final ScreenContext screenContext;
   final String relatedPostId;
-  const BuildReply({super.key, required this.reply, required this.relatedPostId, required this.screenContext});
+  const ReplyCard({super.key, required this.reply, required this.relatedPostId, required this.screenContext});
 
   @override
-  State<BuildReply> createState() => _BuildReplyState();
+  State<ReplyCard> createState() => _ReplyCardState();
 }
 
-class _BuildReplyState extends State<BuildReply> {
+class _ReplyCardState extends State<ReplyCard> {
   bool _replyLikedByUser = false;
   bool _likeManagerIsLoading = false;
 
