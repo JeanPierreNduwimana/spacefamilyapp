@@ -75,13 +75,14 @@ class DialogCreateEditPost {
                                 children: [
                                   Text(
                                     isEditing ? 'Mettre à jour le post' : 'Créer un nouveau post',
-                                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: _screenColor.shade700),
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                      color: _screenColor.shade700,
+                                    ),
                                   ),
                                   const SizedBox(height: 6),
-                                  Text(
-                                    'Partagez vos moments du foyer',
-                                    style: TextStyle(color: _screenColor.shade500),
-                                  ),
+                                  Text('Partagez vos moments du foyer', style: TextStyle(color: _screenColor.shade500)),
                                 ],
                               ),
                             ),
@@ -91,118 +92,119 @@ class DialogCreateEditPost {
                             ),
                           ],
                         ),
-                      const SizedBox(height: 12),
-                      Container(
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade100,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: Colors.grey.shade300),
-                        ),
-                        child: TextField(
-                          controller: FormController.controllerPostContent,
-                          cursorColor: _screenColor,
-                          keyboardType: TextInputType.multiline,
-                          textInputAction: TextInputAction.newline,
-                          minLines: 5,
-                          maxLines: 10,
-                          maxLength: 200,
-                          autofocus: true,
-                          decoration: InputDecoration(
-                            hintText: S.of(context).labelHintWhatsUp,
-                            counterStyle: TextStyle(color: _screenColor.shade500),
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                            focusedBorder: OutlineInputBorder(
-                              borderSide: BorderSide(color: _screenColor, width: 1.5),
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderSide: BorderSide(color: Colors.grey.shade300),
-                              borderRadius: BorderRadius.circular(16),
+                        const SizedBox(height: 12),
+                        Container(
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade100,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: Colors.grey.shade300),
+                          ),
+                          child: TextField(
+                            controller: FormController.controllerPostContent,
+                            cursorColor: _screenColor,
+                            keyboardType: TextInputType.multiline,
+                            textInputAction: TextInputAction.newline,
+                            minLines: 5,
+                            maxLines: 10,
+                            maxLength: 200,
+                            autofocus: true,
+                            decoration: InputDecoration(
+                              hintText: S.of(context).labelHintWhatsUp,
+                              counterStyle: TextStyle(color: _screenColor.shade500),
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                              focusedBorder: OutlineInputBorder(
+                                borderSide: BorderSide(color: _screenColor, width: 1.5),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderSide: BorderSide(color: Colors.grey.shade300),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: MainButton(
-                              onPressed: () async {
-                                File? result = await ImageUploader.getImage();
-                                if (result != null) {
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: MainButton(
+                                onPressed: () async {
+                                  File? result = await ImageUploader.getImage();
+                                  if (result != null) {
+                                    setState(() {
+                                      _uploadedImageFile = result;
+                                    });
+                                  }
+                                },
+                                buttonLabel: S.of(context).buttonUploadImage,
+                                icon: const Icon(Icons.upload_outlined),
+                                backgroundColor: Colors.grey.shade100,
+                                foregroundColor: _screenColor,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            if (_uploadedImageFile != null)
+                              IconButton(
+                                onPressed: () {
                                   setState(() {
-                                    _uploadedImageFile = result;
+                                    _uploadedImageFile = null;
                                   });
-                                }
-                              },
-                              buttonLabel: S.of(context).buttonUploadImage,
-                              icon: const Icon(Icons.upload_outlined),
-                              backgroundColor: Colors.grey.shade100,
-                              foregroundColor: _screenColor,
+                                },
+                                icon: Icon(Icons.delete_outline, color: Colors.grey.shade500),
+                              ),
+                          ],
+                        ),
+                        if (_uploadedImageFile != null || (currentImage != null && !_removeExistingImage))
+                          Container(
+                            margin: const EdgeInsets.symmetric(vertical: 14),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: Colors.grey.shade200),
                             ),
+                            clipBehavior: Clip.hardEdge,
+                            child: _uploadedImageFile != null
+                                ? Image.file(_uploadedImageFile!, height: 220, width: double.infinity, fit: BoxFit.cover)
+                                : currentImage,
                           ),
-                          const SizedBox(width: 10),
-                          if (_uploadedImageFile != null)
-                            IconButton(
+                        if (currentImage != null && !_removeExistingImage && isEditing)
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton.icon(
                               onPressed: () {
                                 setState(() {
+                                  _removeExistingImage = true;
                                   _uploadedImageFile = null;
                                 });
                               },
-                              icon: Icon(Icons.delete_outline, color: Colors.grey.shade500),
+                              icon: const Icon(Icons.delete_outline),
+                              style: TextButton.styleFrom(foregroundColor: Colors.grey.shade700),
+                              label: const Text('Retirer l\'image'),
                             ),
-                        ],
-                      ),
-                      if (_uploadedImageFile != null || (currentImage != null && !_removeExistingImage))
-                        Container(
-                          margin: const EdgeInsets.symmetric(vertical: 14),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: Colors.grey.shade200),
                           ),
-                          clipBehavior: Clip.hardEdge,
-                          child: _uploadedImageFile != null
-                              ? Image.file(_uploadedImageFile!, height: 220, width: double.infinity, fit: BoxFit.cover)
-                              : currentImage,
+                        const SizedBox(height: 6),
+                        MainButton(
+                          onPressed: isCreateOrEditButtonLoading
+                              ? null
+                              : () async {
+                                  setState(() => isCreateOrEditButtonLoading = true);
+                                  await _createEditPostActionButton(
+                                    context,
+                                    isEditing,
+                                    screenContext.household.id,
+                                    postToBeEdited,
+                                    setState,
+                                  );
+                                  setState(() => isCreateOrEditButtonLoading = false);
+                                },
+                          buttonLabel: isEditing ? 'Modifier' : 'Envoyer',
+                          icon: isCreateOrEditButtonLoading
+                              ? WidgetService().loadingCircle(color: Colors.white, size: 18)
+                              : Icon(isEditing ? Icons.edit : Icons.send),
+                          foregroundColor: isEditing ? Colors.orange : _screenColor,
+                          backgroundColor: isEditing ? Colors.orange.shade50 : _screenColor.shade50,
                         ),
-                      if (currentImage != null && !_removeExistingImage && isEditing)
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: TextButton.icon(
-                            onPressed: () {
-                              setState(() {
-                                _removeExistingImage = true;
-                                _uploadedImageFile = null;
-                              });
-                            },
-                            icon: const Icon(Icons.delete_outline),
-                            style: TextButton.styleFrom(foregroundColor: Colors.grey.shade700),
-                            label: const Text('Retirer l\'image'),
-                          ),
-                        ),
-                      const SizedBox(height: 6),
-                      MainButton(
-                        onPressed: isCreateOrEditButtonLoading
-                            ? null
-                            : () async {
-                                setState(() => isCreateOrEditButtonLoading = true);
-                                await _createEditPostActionButton(
-                                  context,
-                                  isEditing,
-                                  screenContext.household.id,
-                                  postToBeEdited,
-                                  setState,
-                                );
-                                setState(() => isCreateOrEditButtonLoading = false);
-                              },
-                        buttonLabel: isEditing ? 'Modifier' : 'Envoyer',
-                        icon: isCreateOrEditButtonLoading
-                            ? WidgetService().loadingCircle(color: Colors.white, size: 18)
-                            : Icon(isEditing ? Icons.edit : Icons.send),
-                        foregroundColor: isEditing ? Colors.orange : _screenColor,
-                        backgroundColor: isEditing ? Colors.orange.shade50 : _screenColor.shade50,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
