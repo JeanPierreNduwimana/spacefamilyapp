@@ -243,12 +243,17 @@ class DialogCreateEditPost {
             await SharedService().uploadImage(FirebaseCollections.storagePostsImagesPath, _uploadedImageFile!) ?? '';
       }
       if (isEditing) {
+        PostImageUpdate imageUpdate = const PostImageUpdate.keep();
+        if (_uploadedImageFile != null && uploadedImageUrl.isNotEmpty) {
+          imageUpdate = PostImageUpdate.replace(uploadedImageUrl);
+        } else if (_removeExistingImage) {
+          imageUpdate = const PostImageUpdate.remove();
+        }
         await PostsService().updatePost(
           householdId: famId,
           post: postToBeEdited!,
           newContent: FormController.controllerPostContent.text,
-          newImgUrl: uploadedImageUrl,
-          removeExistingImage: _removeExistingImage,
+          imageUpdate: imageUpdate,
         );
       } else {
         await PostsService().createPost(

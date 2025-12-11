@@ -6,6 +6,26 @@ import 'package:espace_famille/services/shared_service.dart';
 import 'package:espace_famille/utils/firebase_collections.dart';
 import 'package:flutter/material.dart';
 
+enum PostImageUpdateAction {
+  keep,
+  remove,
+  replace,
+}
+
+class PostImageUpdate {
+  final PostImageUpdateAction action;
+  final String newUrl;
+
+  const PostImageUpdate._(this.action, this.newUrl);
+
+  const PostImageUpdate.keep() : this._(PostImageUpdateAction.keep, '');
+
+  const PostImageUpdate.remove() : this._(PostImageUpdateAction.remove, '');
+
+  const PostImageUpdate.replace(String newUrl)
+      : this._(PostImageUpdateAction.replace, newUrl);
+}
+
 class PostsService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   late final FirebaseCollections _col = FirebaseCollections(firestore: _firestore);
@@ -56,23 +76,25 @@ class PostsService {
     required String householdId,
     required Post post,
     required String newContent,
-    required String newImgUrl,
-    bool removeExistingImage = false,
+    required PostImageUpdate imageUpdate,
   }) async {
-    bool newImageUpdate = newImgUrl != '';
-    bool postHasImageAlready = post.postImgUrl != '';
+    final bool postHasImageAlready = post.postImgUrl.isNotEmpty;
 
-    if (removeExistingImage && postHasImageAlready) {
-      await SharedService().deleteImage(post.postImgUrl);
-      post.postImgUrl = '';
-      postHasImageAlready = false;
-    }
-
-    if (newImageUpdate) {
-      if (postHasImageAlready) {
-        await SharedService().deleteImage(post.postImgUrl);
-      }
-      post.postImgUrl = newImgUrl;
+    switch (imageUpdate.action) {
+      case PostImageUpdateAction.keep:
+        break;
+      case PostImageUpdateAction.remove:
+        if (postHasImageAlready) {
+          await SharedService().deleteImage(post.postImgUrl);
+          post.postImgUrl = '';
+        }
+        break;
+      case PostImageUpdateAction.replace:
+        if (postHasImageAlready) {
+          await SharedService().deleteImage(post.postImgUrl);
+        }
+        post.postImgUrl = imageUpdate.newUrl;
+        break;
     }
 
     post.content = newContent;
