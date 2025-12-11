@@ -30,87 +30,144 @@ class DialogReplyTo {
     showModalBottomSheet(
       context: screenContext.context,
       isScrollControlled: true, // Permet de s'ajuster au clavier
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      backgroundColor: Colors.transparent,
       builder: (context) {
         return StatefulBuilder(
           builder: (BuildContext context, StateSetter setState) {
             return Padding(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.of(context).viewInsets.bottom, // Ajustement pour le clavier
-              ),
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: !isDarkMode ? Colors.white : null,
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min, // Ajuste la hauteur au contenu
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Row(
+              padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+              child: SafeArea(
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: !isDarkMode ? Colors.white : Theme.of(context).colorScheme.surface,
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                    boxShadow: [
+                      BoxShadow(color: Colors.black.withOpacity(0.12), blurRadius: 18, offset: const Offset(0, -2)),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 45,
+                          height: 5,
+                          decoration: BoxDecoration(
+                            color: _screenColor.shade200,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Répondre à ${contentOwnerName.split(' ').first}',
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: _screenColor.shade700),
+                      ),
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: _screenColor.shade50,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ImageDisplay(imageUrl: contentOwnerImgUrl, ovalShaped: true, size: 40),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  ImageDisplay(imageUrl: contentOwnerImgUrl, ovalShaped: true, size: 30),
-                                  const SizedBox(width: 12),
-                                  Text(contentOwnerName, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                                  const SizedBox(width: 12),
-                                  Text(Helpers().displayTimeDuration(contentDate), style: TextStyle(fontSize: 14)),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          contentOwnerName,
+                                          style: const TextStyle(fontWeight: FontWeight.bold),
+                                        ),
+                                      ),
+                                      Text(
+                                        Helpers().displayTimeDuration(contentDate),
+                                        style: TextStyle(color: _screenColor.shade400, fontSize: 12),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(contentDescr, textAlign: TextAlign.left),
                                 ],
                               ),
-                              const SizedBox(height: 12),
-                              Container(
-                                margin: const EdgeInsets.only(left: 4),
-                                child: Text(contentDescr, textAlign: TextAlign.left),
-                              ),
-                            ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      TextField(
+                        controller: FormController.controllercommentRepondre,
+                        cursorColor: _screenColor,
+                        maxLines: 6,
+                        minLines: 3,
+                        keyboardType: TextInputType.multiline,
+                        decoration: InputDecoration(
+                          labelText: S.of(context).labelYourAnswer,
+                          alignLabelWithHint: true,
+                          filled: true,
+                          fillColor: isDarkMode ? Colors.black26 : Colors.grey.shade100,
+                          focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: _screenColor, width: 1.0), borderRadius: BorderRadius.circular(14)),
+                          enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(color: _screenColor.shade100),
+                            borderRadius: BorderRadius.circular(14),
                           ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: FormController.controllercommentRepondre,
-                            cursorColor: _screenColor,
-                            maxLines: 8, // Makes the TextField multiline
-                            keyboardType: TextInputType.multiline,
-                            //autofocus: true,
-                            decoration: InputDecoration(
-                              hintText: S.of(context).labelYourAnswer,
-                              focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: _screenColor, width: 1.0)),
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: _screenColor.shade50,
+                                foregroundColor: _screenColor.shade700,
+                                elevation: 0,
+                              ),
+                              onPressed: () => Navigator.pop(context),
+                              icon: const Icon(Icons.close),
+                              label: const Text('Fermer'),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(foregroundColor: Colors.white, backgroundColor: _screenColor),
-                          onPressed: () async {
-                            final contenu = FormController.controllercommentRepondre.text;
-                            if (contenu.trim().isNotEmpty) {
-                              await PostsService().addComment(
-                                screenContext: screenContext,
-                                postOrCommentId: postOrCommentId,
-                                content: contenu,
-                                onSuccess: () => Navigator.pop(context),
-                                relatedPostId: relatedPostId,
-                              );
-                              await PostsService().increaseCommentCount(relatedPostId, screenContext.household.id);
-                            }
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: _screenColor,
+                                foregroundColor: Colors.white,
+                              ),
+                              onPressed: () async {
+                                final contenu = FormController.controllercommentRepondre.text;
+                                if (contenu.trim().isNotEmpty) {
+                                  await PostsService().addComment(
+                                    screenContext: screenContext,
+                                    postOrCommentId: postOrCommentId,
+                                    content: contenu,
+                                    onSuccess: () => Navigator.pop(context),
+                                    relatedPostId: relatedPostId,
+                                  );
+                                  await PostsService().increaseCommentCount(relatedPostId, screenContext.household.id);
+                                }
 
-                            FormController().clearAllControllers();
-                          },
-                          child: const Icon(Icons.send),
-                        ),
-                      ],
-                    ),
-                  ],
+                                FormController().clearAllControllers();
+                              },
+                              icon: const Icon(Icons.send),
+                              label: Text(S.of(context).buttonSend),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );

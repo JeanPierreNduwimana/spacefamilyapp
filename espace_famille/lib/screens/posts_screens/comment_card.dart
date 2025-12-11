@@ -41,93 +41,137 @@ class _CommentCardState extends State<CommentCard> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        ListTile(
-          leading: ImageDisplay(imageUrl: widget.comment.ownerImgUrl, ovalShaped: true, size: 46),
-          title: Text(widget.comment.ownerName),
-          subtitle: Column(
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: _screenColor.shade50,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: _screenColor.shade100),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(widget.comment.content),
-              Row(
-                children: [
-                  IconButton(
-                    icon: _likeManagerIsLoading
-                        ? WidgetService().loadingCircle(color: Colors.orange)
-                        : Icon(
-                            _commentLikedByUser ? Icons.favorite : Icons.favorite_outline,
-                            color: Colors.deepOrange[400],
-                            size: 20,
+              ImageDisplay(imageUrl: widget.comment.ownerImgUrl, ovalShaped: true, size: 46),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            widget.comment.ownerName,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
-                    onPressed: () async {
-                      setState(() {
-                        _likeManagerIsLoading = true;
-                      });
-                      bool isliked = await PostsService().toggleLikeManager(
-                        screenContext: widget.screenContext,
-                        contentId: widget.comment.id,
-                        relatedPostId: widget.relatedPostId,
-                        postOrCommentCollectionName: FirebaseCollections.colComments,
-                      );
-                      setState(() {
-                        _commentLikedByUser = isliked;
-                        _likeManagerIsLoading = false;
-                      });
-                    },
-                  ),
-                  Text('${widget.comment.likesCount}'),
-                  const SizedBox(width: 16),
-                  TextButton(
-                    child: Text(
-                      widget.comment.showReplies ? 'Cacher' : '${widget.comment.replyCount} réponses',
-                      style: TextStyle(color: widget.comment.showReplies ? Colors.grey : _screenColor),
+                        ),
+                        Text(
+                          Helpers().displayTimeDuration(widget.comment.date),
+                          style: TextStyle(color: _screenColor.shade400, fontSize: 12),
+                        ),
+                      ],
                     ),
-                    onPressed: () {
-                      setState(() {
-                        widget.comment.showReplies = !widget.comment.showReplies;
-                      });
-                    },
-                  ),
-                ],
+                    const SizedBox(height: 6),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 6)],
+                      ),
+                      child: Text(widget.comment.content),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        InkWell(
+                          borderRadius: BorderRadius.circular(24),
+                          onTap: () async {
+                            setState(() {
+                              _likeManagerIsLoading = true;
+                            });
+                            bool isliked = await PostsService().toggleLikeManager(
+                              screenContext: widget.screenContext,
+                              contentId: widget.comment.id,
+                              relatedPostId: widget.relatedPostId,
+                              postOrCommentCollectionName: FirebaseCollections.colComments,
+                            );
+                            setState(() {
+                              _commentLikedByUser = isliked;
+                              _likeManagerIsLoading = false;
+                            });
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                            child: Row(
+                              children: [
+                                _likeManagerIsLoading
+                                    ? WidgetService().loadingCircle(color: Colors.orange, size: 18)
+                                    : Icon(
+                                        _commentLikedByUser ? Icons.favorite : Icons.favorite_outline,
+                                        color: Colors.deepOrange[400],
+                                        size: 20,
+                                      ),
+                                const SizedBox(width: 6),
+                                Text('${widget.comment.likesCount}', style: TextStyle(color: Colors.deepOrange[400])),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        TextButton(
+                          child: Text(
+                            widget.comment.showReplies ? 'Cacher' : '${widget.comment.replyCount} réponses',
+                            style: TextStyle(color: widget.comment.showReplies ? Colors.grey : _screenColor),
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              widget.comment.showReplies = !widget.comment.showReplies;
+                            });
+                          },
+                        ),
+                        const Spacer(),
+                        TextButton(
+                          child: Text('Répondre', style: TextStyle(color: _screenColor)),
+                          onPressed: () => DialogReplyTo(
+                            screenContext: widget.screenContext,
+                            contentOwnerName: widget.comment.ownerName,
+                            contentOwnerImgUrl: widget.comment.ownerImgUrl,
+                            contentDescr: widget.comment.content,
+                            contentDate: widget.comment.date,
+                            relatedPostId: widget.relatedPostId,
+                            postOrCommentId: widget.comment.id,
+                          ).show(),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
-          trailing: Text(Helpers().displayTimeDuration(widget.comment.date)),
-        ),
-        if (widget.comment.showReplies && widget.comment.replies.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(left: 16.0),
-            child: Column(
-              children: widget.comment.replies
-                  .map(
-                    (reply) =>
-                        ReplyCard(reply: reply, relatedPostId: widget.relatedPostId, screenContext: widget.screenContext),
-                  )
-                  .toList(),
+          if (widget.comment.showReplies && widget.comment.replies.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(left: 54.0, top: 10),
+              child: Column(
+                children: widget.comment.replies
+                    .map(
+                      (reply) => ReplyCard(
+                        reply: reply,
+                        relatedPostId: widget.relatedPostId,
+                        screenContext: widget.screenContext,
+                      ),
+                    )
+                    .toList(),
+              ),
             ),
-          ),
-        Padding(
-          padding: const EdgeInsets.only(right: 12),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              TextButton(
-                child: Text('Répondre', style: TextStyle(color: _screenColor)),
-                onPressed: () => DialogReplyTo(
-                  screenContext: widget.screenContext,
-                  contentOwnerName: widget.comment.ownerName,
-                  contentOwnerImgUrl: widget.comment.ownerImgUrl,
-                  contentDescr: widget.comment.content,
-                  contentDate: widget.comment.date,
-                  relatedPostId: widget.relatedPostId,
-                  postOrCommentId: widget.comment.id,
-                ).show(),
-              ),
-            ],
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

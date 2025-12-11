@@ -35,45 +35,69 @@ class _ReplyCardState extends State<ReplyCard> {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      leading: ImageDisplay(imageUrl: widget.reply.ownerImgUrl, ovalShaped: true, size: 46),
-      title: Text(widget.reply.ownerName),
-      subtitle: Column(
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 6)],
+      ),
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(widget.reply.content),
-          Row(
-            children: [
-              IconButton(
-                icon: _likeManagerIsLoading
-                    ? WidgetService().loadingCircle(color: Colors.orange)
-                    : Icon(
-                        _replyLikedByUser ? Icons.favorite : Icons.favorite_outline,
-                        color: Colors.deepOrange[400],
-                        size: 20,
-                      ),
-                onPressed: () async {
-                  setState(() {
-                    _likeManagerIsLoading = true;
-                  });
-                  bool isliked = await PostsService().toggleLikeManager(
-                    screenContext: widget.screenContext,
-                    contentId: widget.reply.id,
-                    relatedPostId: widget.relatedPostId,
-                    postOrCommentCollectionName: FirebaseCollections.colComments,
-                  );
-                  setState(() {
-                    _replyLikedByUser = isliked;
-                    _likeManagerIsLoading = false;
-                  });
-                },
-              ),
-              Text('${widget.reply.likesCount}'),
-            ],
+          ImageDisplay(imageUrl: widget.reply.ownerImgUrl, ovalShaped: true, size: 40),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: Text(widget.reply.ownerName, style: const TextStyle(fontWeight: FontWeight.bold))),
+                    Text(
+                      Helpers().displayTimeDuration(widget.reply.date),
+                      style: const TextStyle(color: Colors.grey, fontSize: 12),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(widget.reply.content),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    IconButton(
+                      icon: _likeManagerIsLoading
+                          ? WidgetService().loadingCircle(color: Colors.orange, size: 18)
+                          : Icon(
+                              _replyLikedByUser ? Icons.favorite : Icons.favorite_outline,
+                              color: Colors.deepOrange[400],
+                              size: 20,
+                            ),
+                      onPressed: () async {
+                        setState(() {
+                          _likeManagerIsLoading = true;
+                        });
+                        bool isliked = await PostsService().toggleLikeManager(
+                          screenContext: widget.screenContext,
+                          contentId: widget.reply.id,
+                          relatedPostId: widget.relatedPostId,
+                          postOrCommentCollectionName: FirebaseCollections.colComments,
+                        );
+                        setState(() {
+                          _replyLikedByUser = isliked;
+                          _likeManagerIsLoading = false;
+                        });
+                      },
+                    ),
+                    Text('${widget.reply.likesCount}'),
+                  ],
+                ),
+              ],
+            ),
           ),
         ],
       ),
-      trailing: Text(Helpers().displayTimeDuration(widget.reply.date)),
     );
   }
 }

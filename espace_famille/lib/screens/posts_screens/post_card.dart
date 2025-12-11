@@ -45,137 +45,208 @@ class _PostCardState extends State<PostCard> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+      margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: widget.isDarkMode ? Colors.black26 : Colors.white,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: widget.isDarkMode ? Colors.black87 : Colors.grey.withOpacity(0.1),
+            color: widget.isDarkMode ? Colors.black87 : Colors.red.shade50,
             spreadRadius: 2,
-            blurRadius: 3,
-            offset: const Offset(2, 2),
+            blurRadius: 12,
+            offset: const Offset(0, 8),
           ),
         ],
+        border: Border.all(color: _screenColor.shade100),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  ClickableImageDisplay(
-                    imageUrl: widget.post.ownerImgUrl,
-                    connectionState: widget.screenContext.connectionCheck,
-                    onTap: () => NavigationService.navigateTo(MemberProfileScreen(memberId: widget.post.ownerId)),
-                    ovalShaped: true,
-                    size: 46,
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    widget.post.ownerName,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, overflow: TextOverflow.ellipsis),
-                  ),
-                ],
-              ),
-              if (widget.post.ownerId == FirebaseAuth.instance.currentUser?.uid)
-                Row(
-                  children: [
-                    SmallButton(
-                      onPressed: () => DialogCreateEditPost(
-                        screenContext: widget.screenContext,
-                        currentImage: widget.post.postImgUrl != '' ? Image.network(widget.post.postImgUrl) : null,
-                        postToBeEdited: widget.post,
-                      ).show(),
-                      iconData: Icons.edit,
-                      foregroundColor: Colors.orangeAccent,
-                      secondaryButton: true,
-                      elevation: 0,
-                    ),
-                    SmallButton(
-                      onPressedAsync: () async {
-                        final bool? result = await MessageDisplay.showYesOrNoDialog(
-                          context,
-                          S.of(context).messageDeletePost,
-                        );
-                        if (result == true) {
-                          await PostsService().deletePost(context, widget.post, widget.screenContext.household.id);
-                          widget.onPostDeleted?.call();
-                        }
-                      },
-                      iconData: Icons.delete_outlined,
-                      foregroundColor: _screenColor,
-                      secondaryButton: true,
-                      elevation: 0,
-                    ),
-                  ],
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: Text(widget.post.content)),
-              if (widget.post.postImgUrl != '')
-                ClickableImageDisplay(
-                  imageUrl: widget.post.postImgUrl,
-                  size: 60,
-                  connectionState: widget.screenContext.connectionCheck,
+              ClickableImageDisplay(
+                imageUrl: widget.post.ownerImgUrl,
+                connectionState: widget.screenContext.connectionCheck,
+                onTap: () => NavigationService.navigateTo(MemberProfileScreen(memberId: widget.post.ownerId)),
+                ovalShaped: true,
+                size: 56,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            widget.post.ownerName,
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, overflow: TextOverflow.ellipsis),
+                          ),
+                        ),
+                        if (widget.post.ownerId == FirebaseAuth.instance.currentUser?.uid)
+                          Row(
+                            children: [
+                              SmallButton(
+                                onPressed: () => DialogCreateEditPost(
+                                  screenContext: widget.screenContext,
+                                  currentImage: widget.post.postImgUrl != '' ? Image.network(widget.post.postImgUrl) : null,
+                                  postToBeEdited: widget.post,
+                                ).show(),
+                                iconData: Icons.edit,
+                                foregroundColor: Colors.orangeAccent,
+                                secondaryButton: true,
+                                elevation: 0,
+                              ),
+                              SmallButton(
+                                onPressedAsync: () async {
+                                  final bool? result = await MessageDisplay.showYesOrNoDialog(
+                                    context,
+                                    S.of(context).messageDeletePost,
+                                  );
+                                  if (result == true) {
+                                    await PostsService().deletePost(context, widget.post, widget.screenContext.household.id);
+                                    widget.onPostDeleted?.call();
+                                  }
+                                },
+                                iconData: Icons.delete_outlined,
+                                foregroundColor: _screenColor,
+                                secondaryButton: true,
+                                elevation: 0,
+                              ),
+                            ],
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Icon(Icons.access_time_filled, color: _screenColor.shade300, size: 16),
+                        const SizedBox(width: 6),
+                        Text(
+                          Helpers().displayTimeDuration(widget.post.date),
+                          style: TextStyle(color: _screenColor.shade400, fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-            ],
-          ),
-          Column(
-            children: [
-              Divider(thickness: 1, color: _screenColor[200], height: 20),
-              Row(
-                children: [
-                  SmallButton(
-                    onPressedAsync: () async {
-                      bool isliked = await PostsService().toggleLikeManager(
-                        contentId: widget.post.id,
-                        relatedPostId: widget.post.id,
-                        postOrCommentCollectionName: FirebaseCollections.colPosts,
-                        screenContext: widget.screenContext,
-                      );
-                      _postLikedByUser = isliked;
-                    },
-                    iconData: _postLikedByUser ? Icons.favorite : Icons.favorite_outline,
-                    foregroundColor: Colors.deepOrange[400],
-                    secondaryButton: true,
-                    //elevation: _postLikedByUser ? 0 : 2,
-                  ),
-                  Text(
-                    widget.post.likesCount.toString(),
-                    style: TextStyle(color: Colors.deepOrange[400], fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(width: 24),
-
-                  SmallButton(
-                    onPressed: () => DialogReplyTo(
-                      screenContext: widget.screenContext,
-                      contentOwnerName: widget.post.ownerName,
-                      contentOwnerImgUrl: widget.post.ownerImgUrl,
-                      contentDescr: widget.post.content,
-                      contentDate: widget.post.date,
-                      relatedPostId: widget.post.id,
-                      postOrCommentId: widget.post.id,
-                    ).show(),
-                    iconData: Icons.mode_comment_outlined,
-                    foregroundColor: _screenColor[600],
-                    secondaryButton: true,
-                  ),
-                  Text(
-                    widget.post.commentCount.toString(),
-                    style: TextStyle(color: _screenColor[600], fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  const Spacer(),
-                  Text(Helpers().displayTimeDuration(widget.post.date), style: const TextStyle(fontStyle: FontStyle.italic)),
-                ],
               ),
             ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: _screenColor.shade50,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              widget.post.content,
+              style: const TextStyle(fontSize: 15, height: 1.4),
+            ),
+          ),
+          if (widget.post.postImgUrl != '')
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: ClickableImageDisplay(
+                  imageUrl: widget.post.postImgUrl,
+                  size: 200,
+                  connectionState: widget.screenContext.connectionCheck,
+                ),
+              ),
+            ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+            decoration: BoxDecoration(
+              color: widget.isDarkMode ? Colors.black12 : Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: _screenColor.shade100),
+            ),
+            child: Row(
+              children: [
+                InkWell(
+                  borderRadius: BorderRadius.circular(30),
+                  onTap: () async {
+                    bool isliked = await PostsService().toggleLikeManager(
+                      contentId: widget.post.id,
+                      relatedPostId: widget.post.id,
+                      postOrCommentCollectionName: FirebaseCollections.colPosts,
+                      screenContext: widget.screenContext,
+                    );
+                    setState(() {
+                      _postLikedByUser = isliked;
+                    });
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    child: Row(
+                      children: [
+                        Icon(
+                          _postLikedByUser ? Icons.favorite : Icons.favorite_outline,
+                          color: Colors.deepOrange[400],
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          widget.post.likesCount.toString(),
+                          style: TextStyle(color: Colors.deepOrange[400], fontWeight: FontWeight.bold),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                InkWell(
+                  borderRadius: BorderRadius.circular(30),
+                  onTap: () => DialogReplyTo(
+                    screenContext: widget.screenContext,
+                    contentOwnerName: widget.post.ownerName,
+                    contentOwnerImgUrl: widget.post.ownerImgUrl,
+                    contentDescr: widget.post.content,
+                    contentDate: widget.post.date,
+                    relatedPostId: widget.post.id,
+                    postOrCommentId: widget.post.id,
+                  ).show(),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    child: Row(
+                      children: [
+                        Icon(Icons.mode_comment_outlined, color: _screenColor[600]),
+                        const SizedBox(width: 6),
+                        Text(
+                          widget.post.commentCount.toString(),
+                          style: TextStyle(color: _screenColor[600], fontWeight: FontWeight.bold),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const Spacer(),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: _screenColor.shade100,
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.group, color: _screenColor.shade700, size: 16),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Famille',
+                        style: TextStyle(color: _screenColor.shade700, fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

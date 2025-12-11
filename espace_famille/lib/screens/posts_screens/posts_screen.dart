@@ -69,27 +69,53 @@ class _PostsScreenState extends State<PostsScreen> {
   }
 
   Widget _widgetStreamBuilder(ScreenContextMultipleHouseholds screenContext) {
-    return StreamBuilder<List<Post>>(
-      stream: PostsService().streamPosts(screenContext.currentHousehold!.id),
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return Center(child: Text('Erreur: ${snapshot.error}'));
-        }
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            _screenColor.shade50,
+            Colors.white,
+          ],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ),
+      ),
+      child: StreamBuilder<List<Post>>(
+        stream: PostsService().streamPosts(screenContext.currentHousehold!.id),
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Center(child: Text('Erreur: ${snapshot.error}'));
+          }
 
-        _isPostsListloading = snapshot.connectionState == ConnectionState.waiting;
+          _isPostsListloading = snapshot.connectionState == ConnectionState.waiting;
 
-        _postsListToShow = snapshot.data ?? [];
+          _postsListToShow = snapshot.data ?? [];
 
-        if (_isPostsListloading) {
-          return Center(child: ShimmerLoadingState.shimmerPostsScreen(context));
-        }
+          if (_isPostsListloading) {
+            return Center(child: ShimmerLoadingState.shimmerPostsScreen(context));
+          }
 
-        if (_postsListToShow.isEmpty) {
-          return const Center(child: Text('Aucun produit trouvé.'));
-        }
+          if (_postsListToShow.isEmpty) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.chat_bubble_outline, color: _screenColor.shade300, size: 48),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Rien à partager pour le moment',
+                    style: TextStyle(color: _screenColor.shade700, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text('Commencez une conversation familiale pour voir vos posts ici.'),
+                ],
+              ),
+            );
+          }
 
-        return buildBody(screenContext);
-      },
+          return buildBody(screenContext);
+        },
+      ),
     );
   }
 
@@ -97,7 +123,9 @@ class _PostsScreenState extends State<PostsScreen> {
     return RefreshIndicator(
       onRefresh: _onRefresh,
       color: _screenColor,
-      child: ListView.builder(
+      child: ListView.separated(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        separatorBuilder: (_, __) => const SizedBox(height: 4),
         itemCount: _postsListToShow.length,
         itemBuilder: (BuildContext context, int index) {
           final post = _postsListToShow[index];

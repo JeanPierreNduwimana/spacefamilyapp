@@ -38,10 +38,19 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: SharedAppBar(title: 'Commentaires', titleColor: _sreenColor),
-      body: ShimmerLoadingState(
-        loadingTriggerValue: isloading,
-        shimmerToShow: ShimmerToShow.postCommentsShimmer,
-        widgetToShow: () => buildBody(),
+      body: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Colors.red.shade50, Colors.white],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+        ),
+        child: ShimmerLoadingState(
+          loadingTriggerValue: isloading,
+          shimmerToShow: ShimmerToShow.postCommentsShimmer,
+          widgetToShow: () => buildBody(),
+        ),
       ),
       bottomNavigationBar: _designService.navigationBar(context, 2, setState),
     );
@@ -117,17 +126,20 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
             controller: _scrollController,
             slivers: [
               SliverToBoxAdapter(
-                child: PostCard(
-                  post: streamedPost,
-                  isDarkMode: isDarkMode,
-                  onPostDeleted: () {
-                    if (Navigator.canPop(context)) {
-                      Navigator.pop(context);
-                    } else {
-                      NavigationService.navigateTo(PostsScreen(), navType: NavType.pushReplacement);
-                    }
-                  },
-                  screenContext: widget.screenContext,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: PostCard(
+                    post: streamedPost,
+                    isDarkMode: isDarkMode,
+                    onPostDeleted: () {
+                      if (Navigator.canPop(context)) {
+                        Navigator.pop(context);
+                      } else {
+                        NavigationService.navigateTo(PostsScreen(), navType: NavType.pushReplacement);
+                      }
+                    },
+                    screenContext: widget.screenContext,
+                  ),
                 ),
               ),
 
@@ -142,32 +154,40 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
 
   Widget _buildCommentsList(bool isDarkMode) {
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isDarkMode ? Colors.black26 : Colors.white,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
-          BoxShadow(
-            color: isDarkMode ? Colors.black87 : Colors.grey.withOpacity(0.1),
-            spreadRadius: 2,
-            blurRadius: 3,
-            offset: const Offset(2, 2),
-          ),
+          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 12, offset: const Offset(0, 6)),
         ],
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '${_getCommentCount()} Commentaires',
-            textAlign: TextAlign.right,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          Row(
+            children: [
+              Icon(Icons.chat_bubble_outline, color: _sreenColor.shade300),
+              const SizedBox(width: 8),
+              Text(
+                '${_getCommentCount()} Commentaires',
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: _sreenColor.shade50,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text('Espace famille', style: TextStyle(color: _sreenColor.shade600)),
+              ),
+            ],
           ),
-          MediaQuery.of(context).viewInsets.bottom > 0
-              ? const SizedBox()
-              : Divider(thickness: 1, color: Colors.grey[400], height: 20),
+          if (MediaQuery.of(context).viewInsets.bottom == 0)
+            Divider(thickness: 1, color: Colors.grey[300], height: 20),
 
-          // ⬇️ ici la différence : plus de Expanded, et la ListView ne scrolle plus
           ListView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
