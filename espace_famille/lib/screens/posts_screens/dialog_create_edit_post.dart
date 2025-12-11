@@ -237,23 +237,18 @@ class DialogCreateEditPost {
     }
 
     try {
-      String uploadedImageUrl = '';
+      String? uploadedImageUrl;
       if (_uploadedImageFile != null) {
         uploadedImageUrl =
             await SharedService().uploadImage(FirebaseCollections.storagePostsImagesPath, _uploadedImageFile!) ?? '';
       }
       if (isEditing) {
-        PostImageUpdate imageUpdate = const PostImageUpdate.keep();
-        if (_uploadedImageFile != null && uploadedImageUrl.isNotEmpty) {
-          imageUpdate = PostImageUpdate.replace(uploadedImageUrl);
-        } else if (_removeExistingImage) {
-          imageUpdate = const PostImageUpdate.remove();
-        }
         await PostsService().updatePost(
           householdId: famId,
           post: postToBeEdited!,
           newContent: FormController.controllerPostContent.text,
-          imageUpdate: imageUpdate,
+          newImageUrl: uploadedImageUrl,
+          removeExistingImage: _removeExistingImage,
         );
       } else {
         await PostsService().createPost(
