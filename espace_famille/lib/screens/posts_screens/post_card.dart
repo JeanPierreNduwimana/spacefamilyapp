@@ -121,16 +121,6 @@ class _PostCardState extends State<PostCard> {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Icon(Icons.access_time_filled, color: _screenColor.shade400, size: 16),
-                        const SizedBox(width: 6),
-                        Text(
-                          Helpers().displayTimeDuration(widget.post.date),
-                          style: TextStyle(color: _screenColor.shade500, fontWeight: FontWeight.w600),
-                        ),
-                      ],
-                    ),
                   ],
                 ),
               ),
@@ -236,10 +226,10 @@ class _PostCardState extends State<PostCard> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.group, color: _screenColor.shade700, size: 16),
+                      Icon(Icons.access_time_filled, color: _screenColor.shade700, size: 16),
                       const SizedBox(width: 6),
                       Text(
-                        'Famille',
+                        Helpers().displayTimeDuration(widget.post.date),
                         style: TextStyle(color: _screenColor.shade700, fontWeight: FontWeight.w600),
                       ),
                     ],

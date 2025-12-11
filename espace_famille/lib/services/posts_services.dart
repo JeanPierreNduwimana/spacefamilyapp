@@ -57,9 +57,16 @@ class PostsService {
     required Post post,
     required String newContent,
     required String newImgUrl,
+    bool removeExistingImage = false,
   }) async {
     bool newImageUpdate = newImgUrl != '';
     bool postHasImageAlready = post.postImgUrl != '';
+
+    if (removeExistingImage && postHasImageAlready) {
+      await SharedService().deleteImage(post.postImgUrl);
+      post.postImgUrl = '';
+      postHasImageAlready = false;
+    }
 
     if (newImageUpdate) {
       if (postHasImageAlready) {

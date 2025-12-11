@@ -20,12 +20,15 @@ class DialogCreateEditPost {
   final Image? currentImage;
   DialogCreateEditPost({required this.screenContext, this.postToBeEdited, this.currentImage});
   File? _uploadedImageFile;
+  bool _removeExistingImage = false;
   final MaterialColor _screenColor = Colors.red;
 
   void show() {
     final bool isDarkMode = Theme.of(screenContext.context).brightness == Brightness.dark;
     bool isEditing = postToBeEdited != null;
     FormController.controllerPostContent.text = isEditing ? postToBeEdited!.content : '';
+    _removeExistingImage = false;
+    _uploadedImageFile = null;
 
     showModalBottomSheet(
       context: screenContext.context,
@@ -150,7 +153,7 @@ class DialogCreateEditPost {
                             ),
                         ],
                       ),
-                      if (_uploadedImageFile != null || currentImage != null)
+                      if (_uploadedImageFile != null || (currentImage != null && !_removeExistingImage))
                         Container(
                           margin: const EdgeInsets.symmetric(vertical: 14),
                           decoration: BoxDecoration(
@@ -161,6 +164,21 @@ class DialogCreateEditPost {
                           child: _uploadedImageFile != null
                               ? Image.file(_uploadedImageFile!, height: 220, width: double.infinity, fit: BoxFit.cover)
                               : currentImage,
+                        ),
+                      if (currentImage != null && !_removeExistingImage && isEditing)
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton.icon(
+                            onPressed: () {
+                              setState(() {
+                                _removeExistingImage = true;
+                                _uploadedImageFile = null;
+                              });
+                            },
+                            icon: const Icon(Icons.delete_outline),
+                            style: TextButton.styleFrom(foregroundColor: Colors.grey.shade700),
+                            label: const Text('Retirer l\'image'),
+                          ),
                         ),
                       const SizedBox(height: 6),
                       MainButton(
@@ -211,7 +229,7 @@ class DialogCreateEditPost {
       return;
     }
 
-    if (isEditing && postToBeEdited != null && _uploadedImageFile == null) {
+    if (isEditing && postToBeEdited != null && _uploadedImageFile == null && !_removeExistingImage) {
       if (postToBeEdited.content == FormController.controllerPostContent.text) {
         Navigator.pop(context);
         return;
@@ -230,6 +248,7 @@ class DialogCreateEditPost {
           post: postToBeEdited!,
           newContent: FormController.controllerPostContent.text,
           newImgUrl: uploadedImageUrl,
+          removeExistingImage: _removeExistingImage,
         );
       } else {
         await PostsService().createPost(
