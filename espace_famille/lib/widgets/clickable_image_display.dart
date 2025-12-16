@@ -17,7 +17,8 @@ class ClickableImageDisplay extends ImageDisplay {
 
   const ClickableImageDisplay({
     super.key,
-    required super.imageUrl,
+    super.imageUrl,
+    super.imageFile,
     required this.connectionState,
     super.size,
     super.ovalShaped,
@@ -32,6 +33,10 @@ class ClickableImageDisplay extends ImageDisplay {
       onTap:
           onTap ??
           () async {
+            if (imageFile != null) {
+              _displayImageSizeLarge(context);
+            }
+
             if (connectionState) {
               // As we have network, we check the image before rendering.
               _displayImageSizeLargeVerifyBefore(context);
@@ -59,10 +64,10 @@ class ClickableImageDisplay extends ImageDisplay {
   }
 
   void _displayImageSizeLargeVerifyBefore(BuildContext context) async {
-    final image = super.imageUrl;
+    final imageUrl = super.imageUrl;
 
     // Case without image : redirect to upload
-    if (image.isEmpty && onImageSave != null) {
+    if (imageUrl == null && super.imageFile == null && onImageSave != null) {
       _uploadImageDialog(context, onImageSave!);
       return;
     }
@@ -71,7 +76,7 @@ class ClickableImageDisplay extends ImageDisplay {
     final messageDialogContext = await MessageDisplay.showDialogMessage(context, 'Vérification de l’image…');
 
     bool isValid = false;
-    isValid = await _isImageValid(image);
+    isValid = await _isImageValid(imageUrl!);
 
     // closing the loading dialog
     if (messageDialogContext != null) {

@@ -109,7 +109,15 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
                 child: Stack(
                   alignment: Alignment.bottomRight,
                   children: [
-                    ImageDisplay(imageUrl: member.profileImgUrl, size: 120, ovalShaped: true),
+                    Builder(
+                      builder: (context) {
+                        if (_selectedImage != null) {
+                          return ImageDisplay(imageFile: _selectedImage, size: 120, ovalShaped: true);
+                        }
+
+                        return ImageDisplay(imageUrl: member.profileImgUrl, size: 120, ovalShaped: true);
+                      },
+                    ),
                     Positioned(
                       bottom: 6,
                       right: 6,
@@ -148,14 +156,6 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
         Positioned(bottom: -16, right: 32, child: Icon(Icons.star_rounded, color: Colors.white.withOpacity(0.32), size: 40)),
       ],
     );
-  }
-
-  Widget _buildProfileImage(Member member) {
-    if (_selectedImage != null) {
-      return Image.file(_selectedImage!, fit: BoxFit.cover);
-    }
-
-    return ImageDisplay(imageUrl: member.profileImgUrl, size: 120, ovalShaped: true);
   }
 
   Widget _buildEditForm(BaseContext screenContext) {

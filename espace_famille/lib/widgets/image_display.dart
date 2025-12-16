@@ -1,15 +1,19 @@
+import 'dart:io';
+
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
 
 class ImageDisplay extends StatelessWidget {
-  final String imageUrl;
+  final String? imageUrl;
+  final File? imageFile;
   final double size;
   final bool ovalShaped;
   final bool withBorder;
 
   const ImageDisplay({
     super.key,
-    required this.imageUrl,
+    this.imageUrl,
+    this.imageFile,
     this.size = 80, // default size
     this.ovalShaped = false,
     this.withBorder = false,
@@ -50,19 +54,32 @@ class ImageDisplay extends StatelessWidget {
   }
 
   Widget renderImage() {
-    return Image.network(
-      imageUrl,
-      fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) {
-        return _brokenImage();
-      },
-      loadingBuilder: (context, child, loadingProgress) {
-        if (loadingProgress == null) return child;
-        return Center(
-          child: WidgetService().loadingCircle(color: Colors.redAccent, size: size),
-        );
-      },
-    );
+    Image? imageToRender;
+    loadingbuilder(child, loadingProgress) {
+      if (loadingProgress == null) return child;
+      return Center(
+        child: WidgetService().loadingCircle(color: Colors.redAccent, size: size),
+      );
+    }
+
+    if (imageUrl != null) {
+      imageToRender = Image.network(
+        imageUrl!,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => _brokenImage(),
+        loadingBuilder: (_, child, loadingProgress) => loadingbuilder(child, loadingProgress),
+      );
+    }
+
+    if (imageFile != null) {
+      imageToRender = Image.file(imageFile!, fit: BoxFit.cover, errorBuilder: (_, _, _) => _brokenImage());
+    }
+
+    if (imageToRender == null) {
+      return _brokenImage();
+    }
+
+    return imageToRender;
   }
 
   Widget _brokenImage() {
