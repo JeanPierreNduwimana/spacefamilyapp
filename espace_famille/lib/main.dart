@@ -1,5 +1,6 @@
 import 'package:espace_famille/screens/food_screens/food_list_by_type_screen.dart';
 import 'package:espace_famille/screens/home_page_screen.dart';
+import 'package:espace_famille/screens/household_screens/household_profile_screen.dart';
 import 'package:espace_famille/screens/member_screens/member_profile_screen.dart';
 import 'package:espace_famille/screens/member_screens/member_profile_edit_screen.dart';
 import 'package:espace_famille/screens/posts_screens/posts_screen.dart';
@@ -52,6 +53,7 @@ class MyApp extends StatelessWidget {
         '/app_options': (context) => const MemberProfileScreen(),
         '/edit_profile': (context) => const MemberProfileEditScreen(),
         '/notifications': (context) => const NotificationsScreen(),
+        '/household_profile': (context) => const HouseholdProfileScreen(),
       },
     );
   }
