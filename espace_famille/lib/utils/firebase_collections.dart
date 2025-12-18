@@ -12,6 +12,7 @@ class FirebaseCollections {
   static String storagePostsImagesPath = 'posts_images';
   static String storageFoodImagesPath = 'groceryImages';
   static String storageProfileImagesPath = 'profile_images';
+  static String storageHouseholdImagesPath = 'household_images';
 
   final FirebaseFirestore firestore;
 

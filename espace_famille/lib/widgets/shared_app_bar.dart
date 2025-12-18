@@ -12,6 +12,7 @@ class SharedAppBar extends StatelessWidget implements PreferredSizeWidget {
   final Widget? widgetTitle;
   final Color? backgroundColor;
   final bool showLeading;
+  final List<Widget>? extraActions;
 
   const SharedAppBar({
     super.key,
@@ -23,6 +24,7 @@ class SharedAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.widgetTitle,
     this.backgroundColor,
     this.showLeading = false,
+    this.extraActions,
   });
 
   @override
@@ -34,29 +36,45 @@ class SharedAppBar extends StatelessWidget implements PreferredSizeWidget {
       title: _getTitle(),
       centerTitle: true,
       actionsPadding: EdgeInsets.only(right: 12),
-      actions: showProfileAction
-          ? [
-              Builder(
-                builder: (context) {
-                  if (currentMember != null || connectionState != null) {
-                    return ClickableImageDisplay(
-                      imageUrl: currentMember!.profileImgUrl,
-                      connectionState: connectionState!,
-                      size: 32,
-                      ovalShaped: true,
-                      withBorder: true,
-                      onTap: () =>
-                          Navigator.push(context, MaterialPageRoute(builder: (context) => const MemberProfileScreen())),
-                    );
-                  }
-
-                  return SizedBox.shrink();
-                },
-              ),
-            ]
-          : null,
+      actions: _buildActions(),
       backgroundColor: backgroundColor,
     );
+  }
+
+  List<Widget>? _buildActions() {
+    final actions = <Widget>[];
+
+    if (extraActions != null) {
+      actions.addAll(extraActions!);
+    }
+
+    if (showProfileAction) {
+      actions.add(
+        Builder(
+          builder: (context) {
+            if (currentMember != null || connectionState != null) {
+              return ClickableImageDisplay(
+                imageUrl: currentMember!.profileImgUrl,
+                connectionState: connectionState!,
+                size: 32,
+                ovalShaped: true,
+                withBorder: true,
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const MemberProfileScreen()),
+                ),
+              );
+            }
+
+            return SizedBox.shrink();
+          },
+        ),
+      );
+    }
+
+    if (actions.isEmpty) return null;
+
+    return actions;
   }
 
   Widget _getTitle() {

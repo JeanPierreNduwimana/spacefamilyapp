@@ -3,6 +3,7 @@ import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/services/member_service.dart';
 import 'package:espace_famille/services/request_handler.dart';
 import 'package:espace_famille/utils/firebase_collections.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 
 class HouseholdService {
   HouseholdService();
@@ -47,7 +48,24 @@ class HouseholdService {
       if (householdDoc.data() == null) {
         return null;
       }
-      return Household.fromJson(householdDoc.data()!);
+      return Household.fromJson({...householdDoc.data()!, 'id': householdDoc.id});
     }, defaultValue: null);
+  }
+
+  Stream<Household?> streamHousehold(String householdId) {
+    return _firestore.collection(FirebaseCollections.colHouseholds).doc(householdId).snapshots().map((snapshot) {
+      if (snapshot.data() == null) return null;
+      return Household.fromJson({...snapshot.data()!, 'id': snapshot.id});
+    });
+  }
+
+  Future<void> updateHouseholdProfile({required Household updatedHousehold, required String currentImgUrl}) async {
+    await RequestHandler.run(() async {
+      await _firestore.collection(FirebaseCollections.colHouseholds).doc(updatedHousehold.id).update(updatedHousehold.toJson());
+
+      if (updatedHousehold.imgUrl != currentImgUrl && currentImgUrl.isNotEmpty) {
+        await FirebaseStorage.instance.refFromURL(currentImgUrl).delete();
+      }
+    });
   }
 }

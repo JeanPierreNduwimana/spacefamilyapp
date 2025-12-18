@@ -32,4 +32,14 @@ class MemberService {
       }
     });
   }
+
+  Stream<List<Member>> streamHouseholdMembers(String householdId) {
+    return _firestore
+        .collection(FirebaseCollections.colMembers)
+        .where('householdId', isEqualTo: householdId)
+        .snapshots()
+        .map((snapshot) {
+      return snapshot.docs.map((doc) => Member.fromJson({...doc.data(), 'id': doc.id})).toList();
+    });
+  }
 }
