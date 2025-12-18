@@ -1,7 +1,6 @@
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/screens/signup_screen.dart';
 import 'package:espace_famille/services/shared_service.dart';
-import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/widgets/buttons.dart';
 import 'package:flutter/material.dart';
 
@@ -171,7 +170,9 @@ class _SignInScreenState extends State<SignInScreen> {
                                 mainButton: false,
                                 onPressed: () async {
                                   FormController().clearAllControllers();
-                                  NavigationService.navigateTo(SignUpScreen(), navType: NavType.pushRemoveUntil);
+                                  Navigator.of(
+                                    context,
+                                  ).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => SignUpScreen()), (route) => false);
                                 },
                               ),
                             ],
@@ -219,7 +220,7 @@ class _SignInScreenState extends State<SignInScreen> {
         FormController.username_controller.text,
         FormController.password_controller.text,
       );
-      await SharedService().logIn(logInRequest);
+      await SharedService().logIn(context, logInRequest);
     }
   }
 }

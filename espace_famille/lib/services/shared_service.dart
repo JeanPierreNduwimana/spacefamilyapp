@@ -1,16 +1,14 @@
 import 'dart:io';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:espace_famille/models/transfer_models.dart';
+import 'package:espace_famille/screens/main_screen.dart';
 import 'package:espace_famille/services/request_handler.dart';
 import 'package:espace_famille/utils/firebase_collections.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
-import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-
 import '../screens/home_page_screen.dart';
 
 class SharedService {
@@ -51,13 +49,13 @@ class SharedService {
       // 4. Login seulement si l’ajout DB a marché
       if (success) {
         final logInRequest = LogInRequest(signUpRequest.username, signUpRequest.password);
-        await logIn(logInRequest);
+        await logIn(context, logInRequest);
       }
     }
   }
 
   /// Authentification par connection
-  Future<void> logIn(LogInRequest logInRequest) async {
+  Future<void> logIn(BuildContext context, LogInRequest logInRequest) async {
     // Concatenation qui crée un email d'authentification pour l'utilisateur
     String logInEmail = '${logInRequest.username.trim()}@espacefamille.com';
 
@@ -68,7 +66,10 @@ class SharedService {
 
     if (result != null) {
       FormController().clearAllControllers();
-      NavigationService.navigateTo(HomePageScreen(), navType: NavType.pushRemoveUntil);
+      Navigator.of(
+        context,
+        rootNavigator: true,
+      ).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const MainScreen()), (route) => false);
     }
   }
 

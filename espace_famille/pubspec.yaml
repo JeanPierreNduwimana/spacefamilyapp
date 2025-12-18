@@ -25,6 +25,7 @@ dependencies:
   firebase_storage: ^13.0.3
   provider: ^6.1.5+1
   connectivity_plus: ^7.0.0
+  persistent_bottom_nav_bar_v2: ^6.2.0
 
 flutter_native_splash:
   color: "#04898A"  # Couleur de fond

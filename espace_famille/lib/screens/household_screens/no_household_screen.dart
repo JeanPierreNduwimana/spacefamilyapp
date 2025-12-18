@@ -1,8 +1,8 @@
 import 'package:espace_famille/models/context_models.dart';
 import 'package:espace_famille/screens/home_page_screen.dart';
+import 'package:espace_famille/screens/main_screen.dart';
 import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/services/household_service.dart';
-import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
@@ -25,7 +25,6 @@ class _NoHouseholdScreenState extends State<NoHouseholdScreen> {
         return Scaffold(
           appBar: SharedAppBar(title: '', titleColor: Colors.cyan),
           body: _buidBody(baseContext),
-          bottomNavigationBar: WidgetService().navigationBar(context, 2, setState),
         );
       },
     );
@@ -243,7 +242,10 @@ class _NoHouseholdScreenState extends State<NoHouseholdScreen> {
                           _isLoadingOkButton = false;
                         });
                         if (isResultSucceded) {
-                          NavigationService.navigateTo(HomePageScreen(), navType: NavType.pushRemoveUntil);
+                          Navigator.of(
+                            context,
+                            rootNavigator: true,
+                          ).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const MainScreen()), (route) => false);
                         } else {
                           dialogSetState(() {
                             _showFailedErrorMessage = true;

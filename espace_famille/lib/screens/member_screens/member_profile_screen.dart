@@ -8,7 +8,6 @@ import 'package:espace_famille/services/member_service.dart';
 import 'package:espace_famille/services/shared_service.dart';
 import 'package:espace_famille/utils/current_user_provider.dart';
 import 'package:espace_famille/utils/helpers.dart';
-import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
@@ -61,7 +60,6 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
               },
             ),
           ),
-          bottomNavigationBar: WidgetService().navigationBar(context, 0, setState),
         );
       },
     );
@@ -741,7 +739,10 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
               onPressed: () async {
                 final provider = context.read<CurrentUserProvider>();
                 await provider.clear();
-                NavigationService.navigateTo(SignInScreen(), navType: NavType.pushRemoveUntil);
+                Navigator.of(
+                  context,
+                  rootNavigator: true,
+                ).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const SignInScreen()), (route) => false);
               },
               child: Text('Logout', style: TextStyle(color: _screenColor)),
             ),

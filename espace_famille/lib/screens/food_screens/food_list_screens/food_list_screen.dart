@@ -5,7 +5,6 @@ import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/models/food_models.dart';
 import 'package:espace_famille/screens/food_screens/add_food_dialog.dart';
 import 'package:espace_famille/screens/food_screens/food_list_screens/dismissible_food_item.dart';
-import 'package:espace_famille/screens/food_screens/food_list_screens/food_item.dart';
 import 'package:espace_famille/screens/food_screens/food_list_screens/quick_add_food_item.dart';
 import 'package:espace_famille/screens/food_screens/food_list_screens/selectable_food_item.dart';
 import 'package:espace_famille/screens/household_screens/no_household_screen.dart';
@@ -13,14 +12,11 @@ import 'package:espace_famille/screens/member_screens/member_profile_screen.dart
 import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/services/food_service.dart';
 import 'package:espace_famille/utils/helpers.dart';
-import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/widgets/buttons.dart';
 import 'package:espace_famille/widgets/image_display.dart';
-import 'package:espace_famille/widgets/message_display.dart';
 import 'package:espace_famille/widgets/shimmers_loading_state_handler.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
-import '../food_detail_dialog.dart';
 
 class FoodListScreen extends StatefulWidget {
   final List<FoodListByType> foodListByType;
@@ -103,7 +99,6 @@ class _FoodListScreenState extends State<FoodListScreen> {
         ),
         child: _bodyStreamBuilder(foodsContext, foodListToShow),
       ),
-      bottomNavigationBar: WidgetService().navigationBar(context, 1, setState),
       floatingActionButton: _multipleSelectActivated
           ? Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -308,11 +303,7 @@ class _FoodListScreenState extends State<FoodListScreen> {
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.redAccent),
           ),
           const SizedBox(height: 6),
-          Text(
-            S.of(context).groceriePageSubTitle,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12),
-          ),
+          Text(S.of(context).groceriePageSubTitle, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12)),
           const SizedBox(height: 18),
           if (allPurchased)
             Container(
@@ -323,11 +314,7 @@ class _FoodListScreenState extends State<FoodListScreen> {
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: Colors.redAccent.withOpacity(0.2)),
                 boxShadow: [
-                  BoxShadow(
-                    color: Colors.redAccent.withOpacity(0.08),
-                    blurRadius: 18,
-                    offset: const Offset(0, 10),
-                  ),
+                  BoxShadow(color: Colors.redAccent.withOpacity(0.08), blurRadius: 18, offset: const Offset(0, 10)),
                 ],
               ),
               child: Row(
@@ -338,11 +325,7 @@ class _FoodListScreenState extends State<FoodListScreen> {
                   Expanded(
                     child: Text(
                       'Toute l\'épicerie est achetée',
-                      style: TextStyle(
-                        color: Colors.redAccent,
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: TextStyle(color: Colors.redAccent, fontSize: 14, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ],
@@ -370,13 +353,7 @@ class _FoodListScreenState extends State<FoodListScreen> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: Colors.redAccent.withOpacity(0.2)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.redAccent.withOpacity(0.06),
-              blurRadius: 16,
-              offset: const Offset(0, 10),
-            ),
-          ],
+          boxShadow: [BoxShadow(color: Colors.redAccent.withOpacity(0.06), blurRadius: 16, offset: const Offset(0, 10))],
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -384,10 +361,7 @@ class _FoodListScreenState extends State<FoodListScreen> {
             Container(
               width: 32,
               height: 32,
-              decoration: BoxDecoration(
-                color: Colors.redAccent.withOpacity(0.12),
-                shape: BoxShape.circle,
-              ),
+              decoration: BoxDecoration(color: Colors.redAccent.withOpacity(0.12), shape: BoxShape.circle),
               child: Icon(icon, color: Colors.redAccent, size: 18),
             ),
             const SizedBox(width: 12),
@@ -396,19 +370,11 @@ class _FoodListScreenState extends State<FoodListScreen> {
               children: [
                 Text(
                   '$count',
-                  style: const TextStyle(
-                    color: Colors.redAccent,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: const TextStyle(color: Colors.redAccent, fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 Text(
                   label,
-                  style: TextStyle(
-                    color: Colors.redAccent.withOpacity(0.9),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: TextStyle(color: Colors.redAccent.withOpacity(0.9), fontSize: 12, fontWeight: FontWeight.w600),
                 ),
               ],
             ),
@@ -432,7 +398,7 @@ class _FoodListScreenState extends State<FoodListScreen> {
             child: PopupMenuButton<String>(
               onSelected: (selected) {
                 if (selected == 'joinHousehold') {
-                  NavigationService.navigateTo(NoHouseholdScreen());
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => NoHouseholdScreen()));
                 } else {
                   _foodListToSwitchTo = widget.foodListByType.firstWhere(
                     (g) => g.householdOrUserId == selected,
@@ -552,10 +518,7 @@ class _FoodListScreenState extends State<FoodListScreen> {
                 ],
                 icon: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  decoration: BoxDecoration(color: Colors.white.withOpacity(0.15), borderRadius: BorderRadius.circular(12)),
                   child: Row(
                     children: [
                       Text(

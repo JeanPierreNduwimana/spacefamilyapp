@@ -64,7 +64,6 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
               ],
             ),
           ),
-          bottomNavigationBar: WidgetService().navigationBar(context, 0, setState),
         );
       },
     );
