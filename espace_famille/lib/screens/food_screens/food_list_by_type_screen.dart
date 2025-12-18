@@ -5,8 +5,6 @@ import 'package:espace_famille/screens/food_screens/food_list_screens/food_list_
 import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/services/food_service.dart';
 import 'package:espace_famille/utils/helpers.dart';
-import 'package:espace_famille/utils/navigation_service.dart';
-import 'package:espace_famille/widgets/buttons.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/message_display.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
@@ -98,7 +96,6 @@ class _FoodListByTypeScreenState extends State<FoodListByTypeScreen> {
           );
         },
       ),
-      bottomNavigationBar: WidgetService().navigationBar(context, 1, setState),
       floatingActionButton: !screenManager.connectionCheck
           ? MessageDisplay.displayMessageWithFAB('You are in offline mode')
           : null,
@@ -189,13 +186,11 @@ class _FoodListByTypeScreenState extends State<FoodListByTypeScreen> {
       ),
       onTap: () {
         if (currentfoodListByType.foodListTitleName == 'My Grocery') {
-          NavigationService.navigateTo(
-            FoodListScreen(foodListByType: foodListByType, currentFoodList: currentfoodListByType),
-          );
+          final nextScreen = FoodListScreen(foodListByType: foodListByType, currentFoodList: currentfoodListByType);
+          Navigator.of(context).push(MaterialPageRoute(builder: (_) => nextScreen));
         } else {
-          NavigationService.navigateTo(
-            FoodListScreen(foodListByType: foodListByType, currentFoodList: currentfoodListByType),
-          );
+          final nextScreen = FoodListScreen(foodListByType: foodListByType, currentFoodList: currentfoodListByType);
+          Navigator.of(context).push(MaterialPageRoute(builder: (_) => nextScreen));
         }
       },
     );

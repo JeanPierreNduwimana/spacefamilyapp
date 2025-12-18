@@ -7,7 +7,6 @@ import 'package:espace_famille/screens/posts_screens/dialog_reply_to.dart';
 import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/utils/firebase_collections.dart';
 import 'package:espace_famille/utils/helpers.dart';
-import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/widgets/buttons.dart';
 import 'package:espace_famille/widgets/clickable_image_display.dart';
 import 'package:espace_famille/widgets/message_display.dart';
@@ -69,7 +68,9 @@ class _PostCardState extends State<PostCard> {
               ClickableImageDisplay(
                 imageUrl: widget.post.ownerImgUrl,
                 connectionState: widget.screenContext.connectionCheck,
-                onTap: () => NavigationService.navigateTo(MemberProfileScreen(memberId: widget.post.ownerId)),
+                onTap: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => MemberProfileScreen(memberId: widget.post.ownerId))),
                 ovalShaped: true,
                 size: 56,
               ),

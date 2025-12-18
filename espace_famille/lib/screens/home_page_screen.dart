@@ -69,7 +69,6 @@ class _HomePageScreenState extends State<HomePageScreen> {
           widgetToShow: () => buildBody(),
         ),
       ),
-      bottomNavigationBar: _designService.navigationBar(context, 0, setState),
     );
   }
 

@@ -8,7 +8,6 @@ import 'package:espace_famille/screens/signup_screen.dart';
 import 'package:espace_famille/screens/notification_screen.dart';
 import 'package:espace_famille/screens/main_screen.dart';
 import 'package:espace_famille/utils/current_user_provider.dart';
-import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
@@ -43,7 +42,6 @@ class MyApp extends StatelessWidget {
       theme: ThemeData.light(), // Mode clair
       darkTheme: ThemeData.dark(), // Mode sombre
       themeMode: ThemeMode.system, // Hérite le mode du système
-      navigatorKey: NavigationService.navigatorKey,
       home: const MainScreen(),
       routes: {
         '/accfam': (context) => const PostsScreen(),

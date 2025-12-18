@@ -7,11 +7,9 @@ import 'package:espace_famille/screens/posts_screens/post_card.dart';
 import 'package:espace_famille/screens/posts_screens/post_comments_screen.dart';
 import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/services/posts_services.dart';
-import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
 import 'package:espace_famille/widgets/shimmers_loading_state_handler.dart';
-import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -52,7 +50,6 @@ class _PostsScreenState extends State<PostsScreen> {
         return Scaffold(
           appBar: _getAppBar(screenContext),
           body: _widgetStreamBuilder(screenContext),
-          bottomNavigationBar: WidgetService().navigationBar(context, 2, setState),
           floatingActionButton: FloatingActionButton(
             backgroundColor: _isPostsListloading ? Colors.grey : _screenColor.shade400,
             foregroundColor: Colors.white,
@@ -121,8 +118,10 @@ class _PostsScreenState extends State<PostsScreen> {
         itemBuilder: (BuildContext context, int index) {
           final post = _postsListToShow[index];
           return GestureDetector(
-            onTap: () => NavigationService.navigateTo(
-              PostCommentsScreen(postId: post.id, screenContext: ScreenContext.getFrom(screenContext)),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => PostCommentsScreen(postId: post.id, screenContext: ScreenContext.getFrom(screenContext)),
+              ),
             ),
             child: PostCard(
               isDarkMode: Theme.of(context).brightness == Brightness.dark,
@@ -167,7 +166,7 @@ class _PostsScreenState extends State<PostsScreen> {
           entries.add(
             PopupMenuItem(
               onTap: () {
-                NavigationService.navigateTo(NoHouseholdScreen());
+                Navigator.of(context).push(MaterialPageRoute(builder: (_) => NoHouseholdScreen()));
               },
               child: Row(
                 children: [

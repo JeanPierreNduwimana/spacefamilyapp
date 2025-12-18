@@ -61,7 +61,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: SharedAppBar(title: 'Notification', titleColor: Colors.cyan),
-      bottomNavigationBar: _designService.navigationBar(context, 0, setState),
       body: notifications.isEmpty
           ? const Center(
               child: Text('Aucune notification', style: TextStyle(fontSize: 16, color: Colors.grey)),

@@ -4,7 +4,6 @@ import 'package:espace_famille/screens/posts_screens/post_card.dart';
 import 'package:espace_famille/screens/posts_screens/posts_screen.dart';
 import 'package:espace_famille/screens/posts_screens/comment_card.dart';
 import 'package:espace_famille/services/posts_services.dart';
-import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
 import 'package:espace_famille/widgets/shimmers_loading_state_handler.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
@@ -52,7 +51,6 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
           widgetToShow: () => buildBody(),
         ),
       ),
-      bottomNavigationBar: _designService.navigationBar(context, 2, setState),
     );
   }
 
@@ -94,7 +92,7 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
                       if (Navigator.canPop(context)) {
                         Navigator.pop(context);
                       } else {
-                        NavigationService.navigateTo(PostsScreen(), navType: NavType.pushReplacement);
+                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => PostsScreen()));
                       }
                     },
                     screenContext: widget.screenContext,
@@ -135,7 +133,7 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
                       if (Navigator.canPop(context)) {
                         Navigator.pop(context);
                       } else {
-                        NavigationService.navigateTo(PostsScreen(), navType: NavType.pushReplacement);
+                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => PostsScreen()));
                       }
                     },
                     screenContext: widget.screenContext,

@@ -4,7 +4,7 @@ import '../generated/l10n.dart';
 
 class WidgetService {
   WidgetService();
-
+  /*
   //region Widget utilisé pour la navigation en bas de l'écran
   BottomNavigationBar navigationBar(BuildContext context, int _selectedIndex, StateSetter setState) {
     // Méthode qui vérifie si l'utilisateur se trouve à la meme page
@@ -79,7 +79,7 @@ class WidgetService {
       elevation: 8, // Ajoute une ombre pour un meilleur visuel
     );
   }
-
+*/
   //endregion
 
   Widget loadingCircle({Color? color, double? size}) {

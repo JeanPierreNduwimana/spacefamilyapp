@@ -99,7 +99,6 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: _designService.navigationBar(context, 0, setState),
     );
   }
 }
