@@ -62,3 +62,12 @@ Map<String, dynamic> _$HouseholdToJson(Household instance) => <String, dynamic>{
   'code': instance.code,
   'imgUrl': instance.imgUrl,
 };
+
+HouseholdMembers _$HouseholdMembersFromJson(Map<String, dynamic> json) =>
+    HouseholdMembers(json['memberId'] as String, json['householdId'] as String);
+
+Map<String, dynamic> _$HouseholdMembersToJson(HouseholdMembers instance) =>
+    <String, dynamic>{
+      'householdId': instance.householdId,
+      'memberId': instance.memberId,
+    };

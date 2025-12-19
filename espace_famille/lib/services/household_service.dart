@@ -8,6 +8,15 @@ import 'package:firebase_storage/firebase_storage.dart';
 class HouseholdService {
   HouseholdService();
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  late final FirebaseCollections _col = FirebaseCollections(firestore: _firestore);
+
+  void _checkConnection(bool connectionState) {
+    if (connectionState) {
+      _firestore.enableNetwork();
+    } else {
+      _firestore.disableNetwork();
+    }
+  }
 
   Future<bool> joinHouseholdWithCode(String codeRequested, String userId) async {
     return RequestHandler.runWithResult<bool>(() async {
@@ -41,7 +50,7 @@ class HouseholdService {
     }, defaultValue: false);
   }
 
-  Future<Household?> getHouseldById(String householdId) {
+  Future<Household?> getHouseholdById(String householdId) {
     return RequestHandler.runWithResult<Household?>(() async {
       final householdDoc = await _firestore.collection(FirebaseCollections.colHouseholds).doc(householdId).get();
 
@@ -61,11 +70,42 @@ class HouseholdService {
 
   Future<void> updateHouseholdProfile({required Household updatedHousehold, required String currentImgUrl}) async {
     await RequestHandler.run(() async {
-      await _firestore.collection(FirebaseCollections.colHouseholds).doc(updatedHousehold.id).update(updatedHousehold.toJson());
+      await _firestore
+          .collection(FirebaseCollections.colHouseholds)
+          .doc(updatedHousehold.id)
+          .update(updatedHousehold.toJson());
 
       if (updatedHousehold.imgUrl != currentImgUrl && currentImgUrl.isNotEmpty) {
         await FirebaseStorage.instance.refFromURL(currentImgUrl).delete();
       }
     });
+  }
+
+  Future<List<Household>> getMemberHouseholds({required String memberId, bool includeUser = false}) async {
+    return await RequestHandler.runWithResult<List<Household>>(() async {
+      List<Household> households = [];
+
+      if (includeUser) {
+        final memberDoc = await _col.getMembers().doc(memberId).get();
+        if (memberDoc.data() != null) {
+          Member member = Member.fromJson({...memberDoc.data()!, 'id': memberDoc.id});
+          households.add(Household(member.id, member.username, '', member.profileImgUrl));
+        } else {
+          return households;
+        }
+      }
+
+      final householdsMembersSnap = await _col.getHouseholdMembers().where('memberId', isEqualTo: memberId).get();
+      final householdsMembers = householdsMembersSnap.docs.map((doc) => HouseholdMembers.fromJson(doc.data())).toList();
+
+      for (final hm in householdsMembers) {
+        final household = await _col.getHouseholds().doc(hm.householdId).get();
+        if (household.data() != null) {
+          households.add(Household.fromJson(household.data()!));
+        }
+      }
+
+      return households;
+    }, defaultValue: []);
   }
 }

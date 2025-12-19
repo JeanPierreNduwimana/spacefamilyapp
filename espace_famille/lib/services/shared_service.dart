@@ -80,41 +80,6 @@ class SharedService {
     });
   }
 
-  Future<List<Household>> getUserhouseholds({required String userId, bool includeUser = false}) async {
-    return await RequestHandler.runWithResult<List<Household>>(() async {
-      List<Household> houseHolds = [];
-
-      if (includeUser) {
-        final userDoc = await FirebaseFirestore.instance.collection(FirebaseCollections.colMembers).doc(userId).get();
-
-        if (userDoc.data() != null) {
-          Member member = Member.fromJson({...userDoc.data()!, 'id': userDoc.id});
-          houseHolds.add(Household(member.id, member.username, '', member.profileImgUrl));
-        } else {
-          return houseHolds;
-        }
-      }
-
-      final querySnapshot = await FirebaseFirestore.instance
-          .collection(FirebaseCollections.colMembers)
-          .doc(userId)
-          .collection(FirebaseCollections.colHouseholds)
-          .get();
-
-      if (querySnapshot.docs.isEmpty) {
-        return houseHolds;
-      }
-
-      final userhouseholds = querySnapshot.docs.map((doc) {
-        return Household.fromJson(doc.data());
-      }).toList();
-
-      houseHolds.addAll(userhouseholds);
-
-      return houseHolds;
-    }, defaultValue: []);
-  }
-
   Future<String?> uploadImage(String path, File imageFile) async {
     // Crée un chemin unique (par exemple avec timestamp)
     final fileName = DateTime.now().millisecondsSinceEpoch.toString();

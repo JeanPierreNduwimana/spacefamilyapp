@@ -1,9 +1,8 @@
 import 'dart:async';
-
 import 'package:espace_famille/models/transfer_models.dart';
+import 'package:espace_famille/services/household_service.dart';
 import 'package:espace_famille/services/member_service.dart';
 import 'package:espace_famille/services/network_monitor.dart';
-import 'package:espace_famille/services/shared_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 
@@ -20,7 +19,6 @@ class CurrentUserProvider with ChangeNotifier {
   List<Household> _householdsUserIncluded = [];
   List<Household> get getAllHouseHoldsUserIncluded => _householdsUserIncluded;
   List<Household> get getAllHouseHolds => _households;
-  Household? _lastSelectedhousehold;
   bool _initialWaiting = true;
   bool get initialWaiting => _initialWaiting;
 
@@ -59,10 +57,10 @@ class CurrentUserProvider with ChangeNotifier {
 
   Future<void> setCurrentUser(User user) async {
     _member = await MemberService().getMember(user.uid);
-    _households = await SharedService().getUserhouseholds(userId: user.uid);
+    _households = await HouseholdService().getMemberHouseholds(memberId: user.uid);
     // [_householdsUserIncluded] is a property used to display household groceries
     // at the sametime as user's household.
-    _householdsUserIncluded = await SharedService().getUserhouseholds(userId: user.uid, includeUser: true);
+    _householdsUserIncluded = await HouseholdService().getMemberHouseholds(memberId: user.uid, includeUser: true);
     notifyListeners();
   }
 

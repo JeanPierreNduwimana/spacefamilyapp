@@ -7,6 +7,7 @@ import 'package:espace_famille/services/household_service.dart';
 import 'package:espace_famille/services/member_service.dart';
 import 'package:espace_famille/utils/current_user_provider.dart';
 import 'package:espace_famille/utils/helpers.dart';
+import 'package:espace_famille/widgets/custom_builders.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
@@ -109,7 +110,7 @@ class _HouseholdProfileScreenState extends State<HouseholdProfileScreen> {
           children: [
             _buildHeaderCard(household),
             const SizedBox(height: 18),
-            _buildMembersSection(household),
+            _buildMembersSection(household, screenContext),
             const SizedBox(height: 16),
             _buildHouseholdCode(household),
             const SizedBox(height: 40),
@@ -222,22 +223,12 @@ class _HouseholdProfileScreenState extends State<HouseholdProfileScreen> {
     );
   }
 
-  Widget _buildMembersSection(Household household) {
-    return StreamBuilder<List<Member>>(
+  Widget _buildMembersSection(Household household, ScreenContext screenContext) {
+    return CustomStreamBuilder(
       stream: _memberService.streamHouseholdMembers(household.id),
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return Center(child: Text('Erreur: ${snapshot.error}'));
-        }
-
-        final isLoading = snapshot.connectionState == ConnectionState.waiting;
-        final members = snapshot.data ?? [];
-
-        if (isLoading && members.isEmpty) {
-          return Center(child: WidgetService().loadingCircle(color: _screenColor));
-        }
-
-        return Container(
+      widgetToShow: (result) => CustomFutureBuilder(
+        future: _memberService.getHouseholdMembers(result),
+        widgetToShow: (members) => Container(
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(20),
@@ -321,21 +312,25 @@ class _HouseholdProfileScreenState extends State<HouseholdProfileScreen> {
                                   ),
                                 ],
                               )
-                            else
+                            else if (member.id != screenContext.member.id)
                               Icon(Icons.arrow_forward_ios, color: Colors.grey.shade400, size: 16),
                           ],
                         ),
-                        onTap: () => Navigator.of(
-                          context,
-                        ).push(MaterialPageRoute(builder: (_) => MemberProfileScreen(memberId: member.id))),
+                        onTap: () {
+                          if (member.id != screenContext.member.id) {
+                            Navigator.of(
+                              context,
+                            ).push(MaterialPageRoute(builder: (_) => MemberProfileScreen(memberId: member.id)));
+                          }
+                        },
                       ),
                     );
                   },
                 ),
             ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 

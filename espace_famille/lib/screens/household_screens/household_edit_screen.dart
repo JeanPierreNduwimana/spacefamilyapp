@@ -185,6 +185,7 @@ class _HouseholdEditScreenState extends State<HouseholdEditScreen> {
             const SizedBox(height: 18),
             TextFormField(
               controller: _nameController,
+              maxLength: 20,
               decoration: InputDecoration(
                 labelText: 'Nom du ménage',
                 hintText: 'Nom visible par tous',

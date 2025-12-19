@@ -79,3 +79,13 @@ class Household {
   factory Household.fromJson(Map<String, dynamic> json) => _$HouseholdFromJson(json);
   Map<String, dynamic> toJson() => _$HouseholdToJson(this);
 }
+
+@JsonSerializable()
+class HouseholdMembers {
+  String householdId;
+  String memberId;
+  HouseholdMembers(this.memberId, this.householdId);
+
+  factory HouseholdMembers.fromJson(Map<String, dynamic> json) => _$HouseholdMembersFromJson(json);
+  Map<String, dynamic> toJson() => _$HouseholdMembersToJson(this);
+}

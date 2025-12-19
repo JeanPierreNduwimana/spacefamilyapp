@@ -8,6 +8,7 @@ class FirebaseCollections {
   static String colPostsLikes = 'postsLikes';
   static String colFoods = 'foods';
   static String colSavedFoods = 'savedFoods';
+  static String colHouseHoldsMembers = 'households_members';
 
   static String storagePostsImagesPath = 'posts_images';
   static String storageFoodImagesPath = 'groceryImages';
@@ -23,7 +24,11 @@ class FirebaseCollections {
   }
 
   CollectionReference<Map<String, dynamic>> getMembers() {
-    return firestore.collection(colHouseholds);
+    return firestore.collection(colMembers);
+  }
+
+  CollectionReference<Map<String, dynamic>> getHouseholdMembers() {
+    return firestore.collection(colHouseHoldsMembers);
   }
 
   CollectionReference<Map<String, dynamic>> getMemberFoods({required String memberId}) {

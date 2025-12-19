@@ -1,13 +1,16 @@
 import 'package:espace_famille/models/context_models.dart';
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/screens/about_us_screen.dart';
+import 'package:espace_famille/screens/household_screens/household_profile_screen.dart';
 import 'package:espace_famille/screens/notification_screen.dart';
 import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/screens/signin_screen.dart';
+import 'package:espace_famille/services/household_service.dart';
 import 'package:espace_famille/services/member_service.dart';
 import 'package:espace_famille/services/shared_service.dart';
 import 'package:espace_famille/utils/current_user_provider.dart';
 import 'package:espace_famille/utils/helpers.dart';
+import 'package:espace_famille/widgets/custom_builders.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
@@ -26,7 +29,7 @@ class MemberProfileScreen extends StatefulWidget {
 class _MemberProfileScreenState extends State<MemberProfileScreen> {
   Member? _otherMember;
   final MemberService _memberService = MemberService();
-  final SharedService _sharedService = SharedService();
+  final HouseholdService _householdService = HouseholdService();
   List<Household> _otherMemberHouseholds = [];
   List<Household> _currentMemberHouseholds = [];
   List<Household> _sharedMemberHouseholds = [];
@@ -50,10 +53,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
             onRefresh: _refreshMember,
             child: Builder(
               builder: (_) {
-                if (widget.memberId == null) {
-                  return _buildCurrentMemberProfile(screenContext: screenContext);
-                }
-                if (widget.memberId == screenContext.member.id) {
+                if (widget.memberId == null || widget.memberId == screenContext.member.id) {
                   return _buildCurrentMemberProfile(screenContext: screenContext);
                 }
                 return _buildOtherMemberProfile(screenContext: screenContext);
@@ -74,8 +74,8 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
 
     if (_otherMember == null) return null;
     final member = _otherMember!;
-    _otherMemberHouseholds = await _sharedService.getUserhouseholds(userId: targetMemberId);
-    _currentMemberHouseholds = await _sharedService.getUserhouseholds(userId: currentUser.id);
+    _otherMemberHouseholds = await _householdService.getMemberHouseholds(memberId: targetMemberId);
+    _currentMemberHouseholds = await _householdService.getMemberHouseholds(memberId: currentUser.id);
     _sharedMemberHouseholds = _otherMemberHouseholds
         .where((h) => _currentMemberHouseholds.any((c) => c.id == h.id))
         .toList();
@@ -90,21 +90,12 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
 
   Widget _buildCurrentMemberProfile({required BaseContext screenContext}) {
     final member = screenContext.member;
-    return FutureBuilder(
-      future: _sharedService.getUserhouseholds(userId: screenContext.member.id),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return WidgetService().loadingCircle(color: _screenColor);
-        }
 
-        if (snapshot.hasError) {
-          return _buildErrorState();
-        }
-
-        if (snapshot.hasData && snapshot.data != null) {
-          _currentMemberHouseholds = snapshot.data!;
-        }
-
+    return CustomFutureBuilder(
+      future: _householdService.getMemberHouseholds(memberId: screenContext.member.id),
+      hasErrorWidget: _buildErrorState(),
+      widgetToShow: (memberHouseholds) {
+        _currentMemberHouseholds = memberHouseholds;
         return ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
@@ -145,34 +136,21 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
       return _buildErrorState();
     }
 
-    return FutureBuilder(
+    return CustomFutureBuilder(
       future: _loadOtherMember(context, widget.memberId!, screenContext.member),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return WidgetService().loadingCircle(color: _screenColor);
-        }
-
-        if (snapshot.hasError) {
-          return _buildOtherMemberErrorState();
-        }
-
-        if (snapshot.hasData && snapshot.data != null) {
-          return ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-            children: [
-              _buildHeaderCard(screenContext),
-              const SizedBox(height: 22),
-              _buildDescriptionCard(screenContext),
-              const SizedBox(height: 22),
-              _buildSharedHouseholdsCard(),
-              const SizedBox(height: 32),
-            ],
-          );
-        }
-
-        return _buildOtherMemberErrorState();
-      },
+      hasErrorWidget: _buildOtherMemberErrorState(),
+      widgetToShow: (member) => ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        children: [
+          _buildHeaderCard(screenContext),
+          const SizedBox(height: 22),
+          _buildDescriptionCard(screenContext),
+          const SizedBox(height: 22),
+          _buildSharedHouseholdsCard(),
+          const SizedBox(height: 32),
+        ],
+      ),
     );
   }
 
@@ -438,19 +416,23 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
             Text('Aucun foyer', style: TextStyle(color: Colors.grey.shade600))
           else
             ..._currentMemberHouseholds.map(
-              (household) => Padding(
-                padding: const EdgeInsets.only(bottom: 12.0),
+              (household) => GestureDetector(
+                onTap: () =>
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => HouseholdProfileScreen(household: household))),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      ImageDisplay(imageUrl: household.imgUrl, ovalShaped: true, size: 40),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(household.name, style: TextStyle(color: Colors.grey[900])),
-                      ),
-                    ],
+                  padding: const EdgeInsets.only(bottom: 12.0),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        ImageDisplay(imageUrl: household.imgUrl, ovalShaped: true, size: 40),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(household.name, style: TextStyle(color: Colors.grey[900])),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -599,22 +581,28 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
             Column(
               children: _sharedMemberHouseholds
                   .map(
-                    (household) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12.0),
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            backgroundColor: _screenColor.withOpacity(0.12),
-                            child: Icon(Icons.home_work_outlined, color: _screenColor.shade700),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              household.name,
-                              style: TextStyle(color: Colors.grey[900], fontWeight: FontWeight.bold),
+                    (household) => GestureDetector(
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => HouseholdProfileScreen(household: household)),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 12.0),
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              backgroundColor: _screenColor.withOpacity(0.12),
+                              child: Icon(Icons.home_work_outlined, color: _screenColor.shade700),
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                household.name,
+                                style: TextStyle(color: Colors.grey[900], fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   )
