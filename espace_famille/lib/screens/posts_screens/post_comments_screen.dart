@@ -38,7 +38,6 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
     return Scaffold(
       appBar: SharedAppBar(
         title: 'Commentaires',
-        titleColor: _sreenColor,
         showLeading: true,
         currentMember: widget.screenContext.member,
         connectionState: widget.screenContext.connectionCheck,

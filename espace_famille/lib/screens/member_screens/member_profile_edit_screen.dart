@@ -111,7 +111,7 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
                     Builder(
                       builder: (context) {
                         if (_selectedImage != null) {
-                          return ImageDisplay(imageFile: _selectedImage, size: 120, ovalShaped: true);
+                          return ImageDisplay(imageFromStorage: _selectedImage, size: 120, ovalShaped: true);
                         }
 
                         return ImageDisplay(imageUrl: member.profileImgUrl, size: 120, ovalShaped: true);

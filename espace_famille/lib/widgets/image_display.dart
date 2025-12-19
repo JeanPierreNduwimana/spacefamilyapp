@@ -5,7 +5,8 @@ import 'package:flutter/material.dart';
 
 class ImageDisplay extends StatelessWidget {
   final String? imageUrl;
-  final File? imageFile;
+  final File? imageFromStorage;
+  final String? imageFromProject;
   final double size;
   final bool ovalShaped;
   final bool withBorder;
@@ -13,7 +14,8 @@ class ImageDisplay extends StatelessWidget {
   const ImageDisplay({
     super.key,
     this.imageUrl,
-    this.imageFile,
+    this.imageFromStorage,
+    this.imageFromProject,
     this.size = 80, // default size
     this.ovalShaped = false,
     this.withBorder = false,
@@ -71,8 +73,12 @@ class ImageDisplay extends StatelessWidget {
       );
     }
 
-    if (imageFile != null) {
-      imageToRender = Image.file(imageFile!, fit: BoxFit.cover, errorBuilder: (_, _, _) => _brokenImage());
+    if (imageFromStorage != null) {
+      imageToRender = Image.file(imageFromStorage!, fit: BoxFit.cover, errorBuilder: (_, _, _) => _brokenImage());
+    }
+
+    if (imageFromProject != null) {
+      imageToRender = Image.asset(imageFromProject!, fit: BoxFit.contain, errorBuilder: (_, _, _) => _brokenImage());
     }
 
     if (imageToRender == null) {

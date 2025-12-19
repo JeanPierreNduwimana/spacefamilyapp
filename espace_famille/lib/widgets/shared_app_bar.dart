@@ -37,7 +37,7 @@ class SharedAppBar extends StatelessWidget implements PreferredSizeWidget {
       centerTitle: true,
       actionsPadding: EdgeInsets.only(right: 12),
       actions: _buildActions(),
-      backgroundColor: backgroundColor,
+      backgroundColor: backgroundColor ?? Colors.red,
     );
   }
 
@@ -59,10 +59,7 @@ class SharedAppBar extends StatelessWidget implements PreferredSizeWidget {
                 size: 32,
                 ovalShaped: true,
                 withBorder: true,
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const MemberProfileScreen()),
-                ),
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const MemberProfileScreen())),
               );
             }
 

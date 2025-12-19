@@ -6,6 +6,7 @@ import 'package:espace_famille/screens/household_screens/no_household_screen.dar
 import 'package:espace_famille/screens/signin_screen.dart';
 import 'package:espace_famille/services/food_service.dart';
 import 'package:espace_famille/utils/current_user_provider.dart';
+import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -18,7 +19,10 @@ abstract class ScreenManagerBase<TCtx> extends StatefulWidget {
 
   static void goToSignInScreen(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const SignInScreen()), (route) => false);
+      Navigator.of(
+        context,
+        rootNavigator: true,
+      ).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const SignInScreen()), (route) => false);
     });
   }
 
@@ -38,6 +42,19 @@ abstract class ScreenManagerBase<TCtx> extends StatefulWidget {
 
     return null;
   }
+
+  static Widget waitingWidget() {
+    return Scaffold(
+      body: Center(
+        child: Column(
+          children: [
+            Text('En attente...'),
+            WidgetService().loadingCircle(size: 20, color: Colors.red),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// [ScreenManager] is a class that behaves as a wrapper and provider to screens by providing the [ScreenContext] *
@@ -51,6 +68,9 @@ class _ScreenManagerState extends State<ScreenManager> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CurrentUserProvider>();
+    if (provider.initialWaiting) {
+      return ScreenManagerBase.waitingWidget();
+    }
     final memberErrorScreen = ScreenManagerBase.verifyUser(context, provider.member);
     final houseHoldErrorScreen = ScreenManagerBase.verifyHousehold(context, provider.household);
 
@@ -79,6 +99,9 @@ class _UserOnlyScreenManagerState extends State<UserOnlyScreenManager> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CurrentUserProvider>();
+    if (provider.initialWaiting) {
+      return ScreenManagerBase.waitingWidget();
+    }
     final memberErrorScreen = ScreenManagerBase.verifyUser(context, provider.member);
     return memberErrorScreen ??
         widget.screenToBuild(
@@ -97,7 +120,9 @@ class _ScreenManagerMultipleHouseholdsState extends State<FoodListScreenManager>
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CurrentUserProvider>();
-
+    if (provider.initialWaiting) {
+      return ScreenManagerBase.waitingWidget();
+    }
     final memberErrorScreen = ScreenManagerBase.verifyUser(context, provider.member);
     final houseHoldErrorScreen = ScreenManagerBase.verifyHousehold(context, provider.household);
 
@@ -143,7 +168,9 @@ class _PostsScreenManagerState extends State<PostsScreenManager> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CurrentUserProvider>();
-
+    if (provider.initialWaiting) {
+      return ScreenManagerBase.waitingWidget();
+    }
     final memberErrorScreen = ScreenManagerBase.verifyUser(context, provider.member);
     final houseHoldErrorScreen = ScreenManagerBase.verifyHousehold(context, provider.household);
 

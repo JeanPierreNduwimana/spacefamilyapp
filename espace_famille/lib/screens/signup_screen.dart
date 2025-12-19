@@ -5,11 +5,12 @@ import 'package:espace_famille/utils/error_handling.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
 import 'package:espace_famille/widgets/buttons.dart';
 import 'package:espace_famille/widgets/date_picker.dart';
+import 'package:espace_famille/widgets/image_display.dart';
 import 'package:flutter/material.dart';
 
 import '../generated/l10n.dart';
 
-const Color _accentColor = Color(0xFF008DA8);
+const Color _accentColor = Colors.red; //Color(0xFF008DA8);
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -35,7 +36,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        const double verticalPadding = 24;
+        const double verticalPadding = 48;
         final double baseHeight = constraints.maxHeight.isFinite
             ? constraints.maxHeight
             : MediaQuery.of(context).size.height;
@@ -196,7 +197,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               MainButton(
                                 onPressed: null,
                                 buttonLabel: S.of(context).labelRegisterWith,
-                                icon: Image.asset('assets/images/google_image_logo.png'),
+                                icon: ImageDisplay(imageFromProject: 'assets/images/google_image_logo.png', size: 14),
                                 iconAlignment: IconAlignment.end,
                                 mainButton: false,
                                 bordered: true,

@@ -35,7 +35,7 @@ class MainButton extends StatefulWidget {
 
 class _MainButtonState extends State<MainButton> {
   bool _loadingStateTrigger = false;
-  final Color _primaryColor = Color(0xFF008DA8);
+  final Color _primaryColor = Colors.red; //Color(0xFF008DA8);
   final Color _secondaryColor = Colors.white;
 
   Color _getBackgroundColor() {

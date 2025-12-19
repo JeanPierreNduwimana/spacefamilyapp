@@ -1,14 +1,17 @@
+import 'dart:io';
+
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/screens/signup_screen.dart';
 import 'package:espace_famille/services/shared_service.dart';
 import 'package:espace_famille/widgets/buttons.dart';
+import 'package:espace_famille/widgets/image_display.dart';
 import 'package:flutter/material.dart';
 
 import '../generated/l10n.dart';
 import '../utils/error_handling.dart';
 import '../utils/form_controllers.dart';
 
-const Color _accentColor = Color(0xFF008DA8);
+const Color _accentColor = Colors.red; //Color(0xFF008DA8);
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -143,7 +146,7 @@ class _SignInScreenState extends State<SignInScreen> {
                               const SizedBox(height: 16),
                               MainButton(
                                 buttonLabel: S.of(context).buttonConnexionWith,
-                                icon: Image.asset('assets/images/google_image_logo.png'),
+                                icon: ImageDisplay(imageFromProject: 'assets/images/google_image_logo.png', size: 14),
                                 bordered: true,
                                 iconAlignment: IconAlignment.end,
                                 mainButton: false,

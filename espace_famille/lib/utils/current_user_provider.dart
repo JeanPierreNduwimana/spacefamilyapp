@@ -28,22 +28,27 @@ class CurrentUserProvider with ChangeNotifier {
   bool get connectionCheck => _connectionCheck;
 
   CurrentUserProvider() {
-    _authSub = FirebaseAuth.instance.authStateChanges().listen((user) {
+    _authSub = FirebaseAuth.instance.authStateChanges().listen((user) async {
+      //everytime there is a change on auth, _initialWaiting is activated
+      _initialWaiting = true;
+      notifyListeners();
+
       if (user == null) {
         _member = null;
         _householdsUserIncluded = [];
         _households = [];
-        notifyListeners();
       } else {
-        setCurrentUser(user);
+        await setCurrentUser(user);
       }
       _initialWaiting = false;
+      notifyListeners();
     });
 
     _networkMonitor.startListening();
 
     _netSub = _networkMonitor.onConnectionChange.listen((isConnected) {
       _connectionCheck = isConnected;
+      notifyListeners();
     });
   }
 

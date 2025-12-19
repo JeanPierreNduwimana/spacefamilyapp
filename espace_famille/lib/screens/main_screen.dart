@@ -21,55 +21,53 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CurrentUserProvider>();
-
     if (provider.initialWaiting) {
       return Scaffold(
         body: Center(child: WidgetService().loadingCircle(color: _accentColor, size: 24)),
       );
     }
-
-    List<PersistentTabConfig> tabs() => [
-      PersistentTabConfig(
-        screen: const HomePageScreen(),
-        item: ItemConfig(
-          icon: const Icon(Icons.dashboard),
-          title: "Home",
-          inactiveIcon: Icon(Icons.dashboard_outlined),
-          activeForegroundColor: _accentColor,
-        ),
-      ),
-      PersistentTabConfig(
-        screen: const FoodListByTypeScreen(),
-        item: ItemConfig(
-          icon: const Icon(Icons.local_grocery_store),
-          title: "Grocery",
-          inactiveIcon: Icon(Icons.local_grocery_store_outlined),
-          activeForegroundColor: _accentColor,
-        ),
-      ),
-      PersistentTabConfig(
-        screen: const PostsScreen(),
-        item: ItemConfig(
-          icon: const Icon(Icons.diversity_2),
-          title: "Space",
-          inactiveIcon: Icon(Icons.diversity_2_outlined),
-          activeForegroundColor: _accentColor,
-        ),
-      ),
-      PersistentTabConfig(
-        screen: const MemberProfileScreen(),
-        item: ItemConfig(
-          icon: const Icon(Icons.person),
-          title: "Profile",
-          inactiveIcon: Icon(Icons.person_outline),
-          activeForegroundColor: _accentColor,
-        ),
-      ),
-    ];
-
     return PersistentTabView(
-      tabs: tabs(),
+      tabs: _tabs(),
       navBarBuilder: (navBarConfig) => Style12BottomNavBar(navBarConfig: navBarConfig),
     );
   }
+
+  List<PersistentTabConfig> _tabs() => [
+    PersistentTabConfig(
+      screen: const HomePageScreen(),
+      item: ItemConfig(
+        icon: const Icon(Icons.dashboard),
+        title: "Home",
+        inactiveIcon: Icon(Icons.dashboard_outlined),
+        activeForegroundColor: _accentColor,
+      ),
+    ),
+    PersistentTabConfig(
+      screen: const FoodListByTypeScreen(),
+      item: ItemConfig(
+        icon: const Icon(Icons.local_grocery_store),
+        title: "Grocery",
+        inactiveIcon: Icon(Icons.local_grocery_store_outlined),
+        activeForegroundColor: _accentColor,
+      ),
+    ),
+    PersistentTabConfig(
+      screen: const PostsScreen(),
+      item: ItemConfig(
+        icon: const Icon(Icons.diversity_2),
+        title: "Space",
+        inactiveIcon: Icon(Icons.diversity_2_outlined),
+        activeForegroundColor: _accentColor,
+      ),
+    ),
+    PersistentTabConfig(
+      screen: const MemberProfileScreen(),
+      item: ItemConfig(
+        icon: const Icon(Icons.person),
+        title: "Profile",
+        inactiveIcon: Icon(Icons.person_outline),
+        activeForegroundColor: _accentColor,
+      ),
+    ),
+  ];
 }

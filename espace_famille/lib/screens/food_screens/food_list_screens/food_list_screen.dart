@@ -13,6 +13,7 @@ import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/services/food_service.dart';
 import 'package:espace_famille/utils/helpers.dart';
 import 'package:espace_famille/widgets/buttons.dart';
+import 'package:espace_famille/widgets/clickable_image_display.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/shimmers_loading_state_handler.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
@@ -535,30 +536,17 @@ class _FoodListScreenState extends State<FoodListScreen> {
                 ), // Icône à trois points
               ),
               const SizedBox(width: 12),
-              GestureDetector(
+              ClickableImageDisplay(
+                imageUrl: fooodsContext.member.profileImgUrl,
+                size: 34,
+                withBorder: true,
+                ovalShaped: true,
                 onTap: () {
                   if (!_isGroceriesLoading) {
                     Navigator.push(context, MaterialPageRoute(builder: (context) => const MemberProfileScreen()));
                   }
                 },
-                child: Container(
-                  padding: const EdgeInsets.all(2),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white.withOpacity(0.7)),
-                  ),
-                  child: SizedBox(
-                    height: 34,
-                    width: 34,
-                    child: ClipOval(
-                      child: Image.asset(
-                        'assets/images/cat_profile_img.jpg',
-                        semanticLabel: 'Image du profil',
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                  ),
-                ),
+                connectionState: fooodsContext.connectionCheck,
               ),
             ],
           ),

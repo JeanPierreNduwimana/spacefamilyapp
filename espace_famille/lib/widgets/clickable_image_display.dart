@@ -18,7 +18,7 @@ class ClickableImageDisplay extends ImageDisplay {
   const ClickableImageDisplay({
     super.key,
     super.imageUrl,
-    super.imageFile,
+    super.imageFromStorage,
     required this.connectionState,
     super.size,
     super.ovalShaped,
@@ -33,7 +33,7 @@ class ClickableImageDisplay extends ImageDisplay {
       onTap:
           onTap ??
           () async {
-            if (imageFile != null) {
+            if (imageFromStorage != null) {
               _displayImageSizeLarge(context);
             }
 
@@ -67,7 +67,7 @@ class ClickableImageDisplay extends ImageDisplay {
     final imageUrl = super.imageUrl;
 
     // Case without image : redirect to upload
-    if (imageUrl == null && super.imageFile == null && onImageSave != null) {
+    if (imageUrl == null && super.imageFromStorage == null && onImageSave != null) {
       _uploadImageDialog(context, onImageSave!);
       return;
     }
