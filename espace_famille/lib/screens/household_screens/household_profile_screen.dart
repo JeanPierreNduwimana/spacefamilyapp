@@ -7,7 +7,6 @@ import 'package:espace_famille/services/household_service.dart';
 import 'package:espace_famille/services/member_service.dart';
 import 'package:espace_famille/utils/current_user_provider.dart';
 import 'package:espace_famille/utils/helpers.dart';
-import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
@@ -64,13 +63,13 @@ class _HouseholdProfileScreenState extends State<HouseholdProfileScreen> {
                 setState(() {});
               },
               color: _screenColor,
-              child: _buildHouseholdContent(screenContext, activeHousehold),
+              child: _buildHouseholdContent(screenContext),
             ),
           ),
           floatingActionButton: FloatingActionButton.extended(
             onPressed: () async {
-              final updatedHousehold = await NavigationService.navigateTo(
-                HouseholdEditScreen(household: _householdDetails ?? activeHousehold),
+              final updatedHousehold = await Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => HouseholdEditScreen(household: _householdDetails ?? activeHousehold)),
               );
 
               if (updatedHousehold is Household) {
@@ -84,7 +83,6 @@ class _HouseholdProfileScreenState extends State<HouseholdProfileScreen> {
             icon: const Icon(Icons.edit_outlined),
             label: const Text('Modifier le ménage'),
           ),
-          bottomNavigationBar: WidgetService().navigationBar(context, 2, setState),
         );
       },
     );
@@ -182,9 +180,7 @@ class _HouseholdProfileScreenState extends State<HouseholdProfileScreen> {
               end: Alignment.bottomRight,
             ),
             borderRadius: BorderRadius.circular(28),
-            boxShadow: [
-              BoxShadow(color: _screenColor.withOpacity(0.25), blurRadius: 24, offset: const Offset(0, 12)),
-            ],
+            boxShadow: [BoxShadow(color: _screenColor.withOpacity(0.25), blurRadius: 24, offset: const Offset(0, 12))],
           ),
           child: Column(
             children: [
@@ -197,19 +193,15 @@ class _HouseholdProfileScreenState extends State<HouseholdProfileScreen> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: Colors.white,
-                  boxShadow: [
-                    BoxShadow(color: _screenColor.withOpacity(0.25), blurRadius: 16, offset: const Offset(0, 6)),
-                  ],
+                  boxShadow: [BoxShadow(color: _screenColor.withOpacity(0.25), blurRadius: 16, offset: const Offset(0, 6))],
                 ),
                 child: ImageDisplay(imageUrl: household.imgUrl, size: 120, ovalShaped: true),
               ),
               const SizedBox(height: 14),
               Text(
                 household.name,
-                style: Theme.of(context)
-                        .textTheme
-                        .headlineSmall
-                        ?.copyWith(color: Colors.white, fontWeight: FontWeight.bold) ??
+                style:
+                    Theme.of(context).textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.bold) ??
                     const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
@@ -261,10 +253,10 @@ class _HouseholdProfileScreenState extends State<HouseholdProfileScreen> {
                   const SizedBox(width: 10),
                   Text(
                     'Membres (${members.length})',
-                    style: Theme.of(context)
-                            .textTheme
-                            .titleMedium
-                            ?.copyWith(color: _screenColor, fontWeight: FontWeight.w700) ??
+                    style:
+                        Theme.of(
+                          context,
+                        ).textTheme.titleMedium?.copyWith(color: _screenColor, fontWeight: FontWeight.w700) ??
                         TextStyle(color: _screenColor, fontSize: 18, fontWeight: FontWeight.w700),
                   ),
                 ],
@@ -323,14 +315,19 @@ class _HouseholdProfileScreenState extends State<HouseholdProfileScreen> {
                                 children: const [
                                   Icon(Icons.cake_outlined, color: Colors.orange, size: 20),
                                   SizedBox(width: 4),
-                                  Text('Aujourd\'hui', style: TextStyle(color: Colors.orange, fontWeight: FontWeight.w600)),
+                                  Text(
+                                    'Aujourd\'hui',
+                                    style: TextStyle(color: Colors.orange, fontWeight: FontWeight.w600),
+                                  ),
                                 ],
                               )
                             else
                               Icon(Icons.arrow_forward_ios, color: Colors.grey.shade400, size: 16),
                           ],
                         ),
-                        onTap: () => NavigationService.navigateTo(MemberProfileScreen(memberId: member.id)),
+                        onTap: () => Navigator.of(
+                          context,
+                        ).push(MaterialPageRoute(builder: (_) => MemberProfileScreen(memberId: member.id))),
                       ),
                     );
                   },

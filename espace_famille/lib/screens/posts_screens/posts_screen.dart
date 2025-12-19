@@ -194,16 +194,6 @@ class _PostsScreenState extends State<PostsScreen> {
       ),
       currentMember: screenContext.member,
       connectionState: screenContext.connectionCheck,
-      extraActions: [
-        IconButton(
-          onPressed: () {
-            NavigationService.navigateTo(
-              HouseholdProfileScreen(household: screenContext.currentHousehold ?? screenContext.households.first),
-            );
-          },
-          icon: const Icon(Icons.home_work_outlined, color: Colors.white),
-        ),
-      ],
     );
   }
 }

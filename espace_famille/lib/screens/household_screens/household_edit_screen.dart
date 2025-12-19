@@ -1,11 +1,9 @@
 import 'dart:io';
-
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/services/household_service.dart';
 import 'package:espace_famille/services/shared_service.dart';
 import 'package:espace_famille/utils/firebase_collections.dart';
-import 'package:espace_famille/utils/navigation_service.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/image_uploader.dart';
 import 'package:espace_famille/widgets/message_display.dart';
@@ -72,7 +70,6 @@ class _HouseholdEditScreenState extends State<HouseholdEditScreen> {
               ],
             ),
           ),
-          bottomNavigationBar: WidgetService().navigationBar(context, 2, setState),
         );
       },
     );
@@ -136,10 +133,8 @@ class _HouseholdEditScreenState extends State<HouseholdEditScreen> {
               const SizedBox(height: 14),
               Text(
                 _nameController.text.trim().isEmpty ? widget.household.name : _nameController.text.trim(),
-                style: Theme.of(context)
-                        .textTheme
-                        .headlineSmall
-                        ?.copyWith(color: Colors.white, fontWeight: FontWeight.bold) ??
+                style:
+                    Theme.of(context).textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.bold) ??
                     const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
@@ -181,10 +176,8 @@ class _HouseholdEditScreenState extends State<HouseholdEditScreen> {
                 const SizedBox(width: 10),
                 Text(
                   'Informations du ménage',
-                  style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(color: _screenColor, fontWeight: FontWeight.w700) ??
+                  style:
+                      Theme.of(context).textTheme.titleMedium?.copyWith(color: _screenColor, fontWeight: FontWeight.w700) ??
                       TextStyle(color: _screenColor, fontSize: 18, fontWeight: FontWeight.w700),
                 ),
               ],
@@ -294,22 +287,14 @@ class _HouseholdEditScreenState extends State<HouseholdEditScreen> {
     String newImageUrl = widget.household.imgUrl;
 
     if (_selectedImage != null) {
-      final uploaded = await _sharedService.uploadImage(
-        FirebaseCollections.storageHouseholdImagesPath,
-        _selectedImage!,
-      );
+      final uploaded = await _sharedService.uploadImage(FirebaseCollections.storageHouseholdImagesPath, _selectedImage!);
 
       if (uploaded != null) {
         newImageUrl = uploaded;
       }
     }
 
-    final updatedHousehold = Household(
-      widget.household.id,
-      _nameController.text.trim(),
-      widget.household.code,
-      newImageUrl,
-    );
+    final updatedHousehold = Household(widget.household.id, _nameController.text.trim(), widget.household.code, newImageUrl);
 
     await _householdService.updateHouseholdProfile(
       updatedHousehold: updatedHousehold,
@@ -323,6 +308,6 @@ class _HouseholdEditScreenState extends State<HouseholdEditScreen> {
     });
 
     MessageDisplay.showSnackBarMessage(message: 'Ménage mis à jour', buildContext: context, duration: 4);
-    NavigationService.pop(updatedHousehold);
+    Navigator.of(context).pop();
   }
 }
