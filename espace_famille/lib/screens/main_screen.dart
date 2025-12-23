@@ -1,3 +1,4 @@
+import 'package:espace_famille/screens/flyer_foods/flyer_foods_list.dart';
 import 'package:espace_famille/screens/food_screens/food_list_by_type_screen.dart';
 import 'package:espace_famille/screens/home_page_screen.dart';
 import 'package:espace_famille/screens/member_screens/member_profile_screen.dart';
@@ -43,11 +44,20 @@ class _MainScreenState extends State<MainScreen> {
       ),
     ),
     PersistentTabConfig(
+      screen: const FlyerFoodsList(),
+      item: ItemConfig(
+        icon: const Icon(Icons.storefront),
+        title: "Circulaire",
+        inactiveIcon: Icon(Icons.storefront_outlined),
+        activeForegroundColor: _accentColor,
+      ),
+    ),
+    PersistentTabConfig(
       screen: const FoodListByTypeScreen(),
       item: ItemConfig(
-        icon: const Icon(Icons.local_grocery_store),
+        icon: const Icon(Icons.rice_bowl),
         title: "Grocery",
-        inactiveIcon: Icon(Icons.local_grocery_store_outlined),
+        inactiveIcon: Icon(Icons.rice_bowl_outlined),
         activeForegroundColor: _accentColor,
       ),
     ),
@@ -57,15 +67,6 @@ class _MainScreenState extends State<MainScreen> {
         icon: const Icon(Icons.diversity_2),
         title: "Space",
         inactiveIcon: Icon(Icons.diversity_2_outlined),
-        activeForegroundColor: _accentColor,
-      ),
-    ),
-    PersistentTabConfig(
-      screen: const MemberProfileScreen(),
-      item: ItemConfig(
-        icon: const Icon(Icons.person),
-        title: "Profile",
-        inactiveIcon: Icon(Icons.person_outline),
         activeForegroundColor: _accentColor,
       ),
     ),
