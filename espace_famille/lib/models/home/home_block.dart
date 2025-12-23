@@ -84,6 +84,7 @@ class HomeBlockContent {
     this.icon,
     this.accentColor,
     this.badgeLabel,
+    this.visuals = const <HomeBlockVisualItem>[],
   });
 
   final String title;
@@ -93,4 +94,13 @@ class HomeBlockContent {
   final IconData? icon;
   final Color? accentColor;
   final String? badgeLabel;
+  final List<HomeBlockVisualItem> visuals;
+}
+
+/// Optional visual attachment for food or store-centric blocks.
+class HomeBlockVisualItem {
+  const HomeBlockVisualItem({required this.label, this.imageUrl});
+
+  final String label;
+  final String? imageUrl;
 }

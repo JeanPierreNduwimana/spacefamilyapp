@@ -121,12 +121,12 @@ class _HomePageScreenState extends State<HomePageScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          'Espace famille',
+          'Tableau de bord épicerie',
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 6),
         Text(
-          'Une page d’accueil douce et utile pour toute la famille. Découvrez vos rappels, vos idées repas et vos surprises en un seul endroit.',
+          'Vos rappels, vos offres et vos idées épicerie sont regroupés ici pour toute la famille.',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.grey[700]),
         ),
         const SizedBox(height: 10),
@@ -143,7 +143,7 @@ class _HomePageScreenState extends State<HomePageScreen> {
               SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  'Les blocs prioritaires restent en haut. Le reste change un peu à chaque visite !',
+                  'Astuce famille : profitez des offres avant leur fin de semaine.',
                   style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w700),
                 ),
               ),

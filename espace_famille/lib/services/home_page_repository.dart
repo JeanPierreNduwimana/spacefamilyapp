@@ -222,6 +222,11 @@ class HomePageRepository {
       ctaLabel: 'Ajouter à l’épicerie',
       icon: Icons.shopping_basket,
       accentColor: Colors.redAccent,
+      visuals: <HomeBlockVisualItem>[
+        HomeBlockVisualItem(label: 'Lait d’amande', imageUrl: 'https://picsum.photos/seed/almondmilk/400/240'),
+        HomeBlockVisualItem(label: 'Pâtes fraîches', imageUrl: 'https://picsum.photos/seed/pasta/400/240'),
+        HomeBlockVisualItem(label: 'Pommes Honeycrisp', imageUrl: 'https://picsum.photos/seed/apple/400/240'),
+      ],
     );
   }
 
@@ -232,6 +237,11 @@ class HomePageRepository {
       subtitle: 'Les choix préférés reviennent chaque semaine.',
       details: <String>['Bagels multi-céréales', 'Poulet rôti', 'Fraises locales'],
       icon: Icons.star_rate,
+      visuals: <HomeBlockVisualItem>[
+        HomeBlockVisualItem(label: 'Bagels multi-céréales', imageUrl: 'https://picsum.photos/seed/bagel/400/240'),
+        HomeBlockVisualItem(label: 'Poulet rôti', imageUrl: 'https://picsum.photos/seed/chicken/400/240'),
+        HomeBlockVisualItem(label: 'Fraises locales', imageUrl: 'https://picsum.photos/seed/strawberry/400/240'),
+      ],
     );
   }
 
@@ -243,6 +253,11 @@ class HomePageRepository {
       details: <String>['Yogourt grec -30 %', 'Saumon frais -15 %', 'Café filtre 2 pour 1'],
       icon: Icons.local_offer,
       accentColor: Colors.redAccent,
+      visuals: <HomeBlockVisualItem>[
+        HomeBlockVisualItem(label: 'Yogourt grec', imageUrl: 'https://picsum.photos/seed/yogurt/400/240'),
+        HomeBlockVisualItem(label: 'Saumon frais', imageUrl: 'https://picsum.photos/seed/salmon/400/240'),
+        HomeBlockVisualItem(label: 'Café filtre', imageUrl: 'https://picsum.photos/seed/coffee/400/240'),
+      ],
     );
   }
 
@@ -253,6 +268,11 @@ class HomePageRepository {
       subtitle: 'Des idées pour vos repas de la semaine.',
       details: <String>['Tofu mariné -25 %', 'Fromage halloumi -20 %', 'Saumon keto -15 %', 'Lait d’avoine -10 %', 'Falafels -25 %'],
       icon: Icons.eco,
+      visuals: <HomeBlockVisualItem>[
+        HomeBlockVisualItem(label: 'Tofu mariné', imageUrl: 'https://picsum.photos/seed/tofu/400/240'),
+        HomeBlockVisualItem(label: 'Fromage halloumi', imageUrl: 'https://picsum.photos/seed/halloumi/400/240'),
+        HomeBlockVisualItem(label: 'Falafels', imageUrl: 'https://picsum.photos/seed/falafel/400/240'),
+      ],
     );
   }
 
@@ -264,6 +284,9 @@ class HomePageRepository {
       details: <String>['Préparez son dessert préféré', 'Ajoutez une petite surprise à la liste'],
       icon: Icons.cake,
       accentColor: Colors.redAccent,
+      visuals: <HomeBlockVisualItem>[
+        HomeBlockVisualItem(label: 'Gâteau maison', imageUrl: 'https://picsum.photos/seed/cake/400/240'),
+      ],
     );
   }
 
@@ -274,6 +297,9 @@ class HomePageRepository {
       subtitle: 'L’anniversaire de Maxime est dans 3 jours.',
       details: <String>['Penser à la carte de vœux', 'Vérifier les décorations', 'Prévoir le gâteau'],
       icon: Icons.calendar_month,
+      visuals: <HomeBlockVisualItem>[
+        HomeBlockVisualItem(label: 'Décorations', imageUrl: 'https://picsum.photos/seed/party/400/240'),
+      ],
     );
   }
 
@@ -284,6 +310,11 @@ class HomePageRepository {
       subtitle: 'Idées végétariennes, keto et halal pour toute la famille.',
       details: <String>['Bol tahini croustillant', 'Saumon au four miel-citron', 'Salade de pois chiches', 'Brochettes halal maison'],
       icon: Icons.local_florist,
+      visuals: <HomeBlockVisualItem>[
+        HomeBlockVisualItem(label: 'Bol tahini', imageUrl: 'https://picsum.photos/seed/tahini/400/240'),
+        HomeBlockVisualItem(label: 'Saumon au four', imageUrl: 'https://picsum.photos/seed/oven-salmon/400/240'),
+        HomeBlockVisualItem(label: 'Brochettes halal', imageUrl: 'https://picsum.photos/seed/kebab/400/240'),
+      ],
     );
   }
 
@@ -295,6 +326,11 @@ class HomePageRepository {
       details: <String>['Entrer un nom', 'Choisir la quantité', 'Ajouter au panier familial'],
       icon: Icons.add_circle_outline,
       accentColor: Colors.redAccent,
+      visuals: <HomeBlockVisualItem>[
+        HomeBlockVisualItem(label: 'Lait', imageUrl: 'https://picsum.photos/seed/milk/400/240'),
+        HomeBlockVisualItem(label: 'Pâtes', imageUrl: 'https://picsum.photos/seed/pasta2/400/240'),
+        HomeBlockVisualItem(label: 'Fruits', imageUrl: 'https://picsum.photos/seed/fruitbasket/400/240'),
+      ],
     );
   }
 
@@ -305,6 +341,11 @@ class HomePageRepository {
       subtitle: 'Maxi, Super C et Walmart ferment leurs circulaires cette semaine.',
       details: <String>['Maxi : offres jusqu’à samedi', 'Super C : profitez des -30 % sur les fruits', 'Walmart : derniers jours pour les collations'],
       icon: Icons.hourglass_bottom,
+      visuals: <HomeBlockVisualItem>[
+        HomeBlockVisualItem(label: 'Maxi', imageUrl: 'https://picsum.photos/seed/maxi/400/240'),
+        HomeBlockVisualItem(label: 'Super C', imageUrl: 'https://picsum.photos/seed/superc/400/240'),
+        HomeBlockVisualItem(label: 'Walmart', imageUrl: 'https://picsum.photos/seed/walmart/400/240'),
+      ],
     );
   }
 
@@ -316,6 +357,9 @@ class HomePageRepository {
       details: <String>['Consultez les nouveaux partages', 'Vérifiez les rabais expirés', 'Découvrir la mise à jour de l’app'],
       icon: Icons.family_restroom,
       accentColor: Colors.redAccent,
+      visuals: <HomeBlockVisualItem>[
+        HomeBlockVisualItem(label: 'Fil famille', imageUrl: 'https://picsum.photos/seed/familyfeed/400/240'),
+      ],
     );
   }
 }

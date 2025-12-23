@@ -23,6 +23,43 @@ class HomeQuickActionsBlock extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
+          if (block.content.visuals.isNotEmpty)
+            SizedBox(
+              height: 94,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: block.content.visuals.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 10),
+                itemBuilder: (BuildContext context, int index) {
+                  final visual = block.content.visuals[index];
+                  return Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      CircleAvatar(
+                        radius: 26,
+                        backgroundColor: accent.withOpacity(0.15),
+                        backgroundImage: visual.imageUrl != null ? NetworkImage(visual.imageUrl!) : null,
+                        child: visual.imageUrl == null
+                            ? Icon(Icons.local_grocery_store, color: accent)
+                            : null,
+                      ),
+                      const SizedBox(height: 6),
+                      SizedBox(
+                        width: 90,
+                        child: Text(
+                          visual.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          if (block.content.visuals.isNotEmpty) const SizedBox(height: 12),
           Wrap(
             spacing: 8,
             runSpacing: 8,
