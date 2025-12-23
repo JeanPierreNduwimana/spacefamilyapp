@@ -79,7 +79,6 @@ class HomeBlockContent {
   const HomeBlockContent({
     required this.title,
     this.subtitle,
-    this.details = const <String>[],
     this.ctaLabel,
     this.icon,
     this.accentColor,
@@ -89,7 +88,6 @@ class HomeBlockContent {
 
   final String title;
   final String? subtitle;
-  final List<String> details;
   final String? ctaLabel;
   final IconData? icon;
   final Color? accentColor;
@@ -99,8 +97,9 @@ class HomeBlockContent {
 
 /// Optional visual attachment for food or store-centric blocks.
 class HomeBlockVisualItem {
-  const HomeBlockVisualItem({required this.label, this.imageUrl});
+  const HomeBlockVisualItem({required this.label, this.imageUrl, this.description});
 
   final String label;
   final String? imageUrl;
+  final String? description;
 }

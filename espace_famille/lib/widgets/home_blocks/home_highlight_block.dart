@@ -13,7 +13,7 @@ class HomeHighlightBlock extends StatelessWidget {
     final Color accent = block.content.accentColor ?? Colors.redAccent;
 
     // Generic rich-text card used for most blocks (deals, birthdays, updates).
-    // Displays bullet points when provided and an optional CTA button.
+    // Displays visuals when provided and an optional CTA button.
     return HomeBlockScaffold(
       title: block.content.title,
       subtitle: block.content.subtitle,
@@ -67,6 +67,22 @@ class HomeHighlightBlock extends StatelessWidget {
                               ),
                             ),
                           ),
+                          if (visual.description != null)
+                            Positioned(
+                              top: 10,
+                              right: 10,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withOpacity(0.6),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                  visual.description!,
+                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -75,24 +91,6 @@ class HomeHighlightBlock extends StatelessWidget {
               ),
             ),
           if (block.content.visuals.isNotEmpty) const SizedBox(height: 12),
-          if (block.content.details.isNotEmpty)
-            ...block.content.details.map(
-              (String detail) => Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    const Text('• ', style: TextStyle(fontSize: 16, color: Colors.black54)),
-                    Expanded(
-                      child: Text(
-                        detail,
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           if (block.content.ctaLabel != null)
             Align(
               alignment: Alignment.centerLeft,

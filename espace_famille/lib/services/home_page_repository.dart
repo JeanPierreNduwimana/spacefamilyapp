@@ -205,11 +205,27 @@ class HomePageRepository {
     return const HomeBlockContent(
       title: 'Complétez votre profil',
       subtitle: 'Ajoutez une photo et précisez vos préférences alimentaires.',
-      details: <String>['Photo de profil manquante', 'Préférences alimentaires non renseignées', 'Seul membre déclaré dans le foyer'],
       ctaLabel: 'Mettre à jour mon profil',
       icon: Icons.person_add_alt,
       accentColor: Colors.redAccent,
       badgeLabel: 'Prioritaire',
+      visuals: <HomeBlockVisualItem>[
+        HomeBlockVisualItem(
+          label: 'Photo de profil',
+          description: 'Ajoutez un visage pour votre foyer',
+          imageUrl: 'https://picsum.photos/seed/profile/400/240',
+        ),
+        HomeBlockVisualItem(
+          label: 'Préférences alimentaires',
+          description: 'Végétarien, halal, keto... précisez vos choix',
+          imageUrl: 'https://picsum.photos/seed/preferences/400/240',
+        ),
+        HomeBlockVisualItem(
+          label: 'Membres du foyer',
+          description: 'Ajoutez vos proches pour des rappels ciblés',
+          imageUrl: 'https://picsum.photos/seed/family/400/240',
+        ),
+      ],
     );
   }
 
@@ -218,7 +234,6 @@ class HomePageRepository {
     return const HomeBlockContent(
       title: 'Ajout rapide',
       subtitle: 'Reprenez vos achats fréquents en un clic.',
-      details: <String>['Lait d’amande', 'Pâtes fraîches', 'Pommes Honeycrisp'],
       ctaLabel: 'Ajouter à l’épicerie',
       icon: Icons.shopping_basket,
       accentColor: Colors.redAccent,
@@ -235,12 +250,11 @@ class HomePageRepository {
     return const HomeBlockContent(
       title: 'Top des aliments du foyer',
       subtitle: 'Les choix préférés reviennent chaque semaine.',
-      details: <String>['Bagels multi-céréales', 'Poulet rôti', 'Fraises locales'],
       icon: Icons.star_rate,
       visuals: <HomeBlockVisualItem>[
-        HomeBlockVisualItem(label: 'Bagels multi-céréales', imageUrl: 'https://picsum.photos/seed/bagel/400/240'),
-        HomeBlockVisualItem(label: 'Poulet rôti', imageUrl: 'https://picsum.photos/seed/chicken/400/240'),
-        HomeBlockVisualItem(label: 'Fraises locales', imageUrl: 'https://picsum.photos/seed/strawberry/400/240'),
+        HomeBlockVisualItem(label: 'Bagels multi-céréales', description: '#1 | petit-déjeuner', imageUrl: 'https://picsum.photos/seed/bagel/400/240'),
+        HomeBlockVisualItem(label: 'Poulet rôti', description: '#2 | repas du soir', imageUrl: 'https://picsum.photos/seed/chicken/400/240'),
+        HomeBlockVisualItem(label: 'Fraises locales', description: '#3 | collation', imageUrl: 'https://picsum.photos/seed/strawberry/400/240'),
       ],
     );
   }
@@ -250,13 +264,12 @@ class HomePageRepository {
     return const HomeBlockContent(
       title: 'Favoris en rabais',
       subtitle: 'Vos aliments fréquents sont en promotion.',
-      details: <String>['Yogourt grec -30 %', 'Saumon frais -15 %', 'Café filtre 2 pour 1'],
       icon: Icons.local_offer,
       accentColor: Colors.redAccent,
       visuals: <HomeBlockVisualItem>[
-        HomeBlockVisualItem(label: 'Yogourt grec', imageUrl: 'https://picsum.photos/seed/yogurt/400/240'),
-        HomeBlockVisualItem(label: 'Saumon frais', imageUrl: 'https://picsum.photos/seed/salmon/400/240'),
-        HomeBlockVisualItem(label: 'Café filtre', imageUrl: 'https://picsum.photos/seed/coffee/400/240'),
+        HomeBlockVisualItem(label: 'Yogourt grec', description: '-30 %', imageUrl: 'https://picsum.photos/seed/yogurt/400/240'),
+        HomeBlockVisualItem(label: 'Saumon frais', description: '-15 %', imageUrl: 'https://picsum.photos/seed/salmon/400/240'),
+        HomeBlockVisualItem(label: 'Café filtre', description: '2 pour 1', imageUrl: 'https://picsum.photos/seed/coffee/400/240'),
       ],
     );
   }
@@ -266,12 +279,13 @@ class HomePageRepository {
     return const HomeBlockContent(
       title: 'Top 5 rabais végétarien / keto / halal',
       subtitle: 'Des idées pour vos repas de la semaine.',
-      details: <String>['Tofu mariné -25 %', 'Fromage halloumi -20 %', 'Saumon keto -15 %', 'Lait d’avoine -10 %', 'Falafels -25 %'],
       icon: Icons.eco,
       visuals: <HomeBlockVisualItem>[
-        HomeBlockVisualItem(label: 'Tofu mariné', imageUrl: 'https://picsum.photos/seed/tofu/400/240'),
-        HomeBlockVisualItem(label: 'Fromage halloumi', imageUrl: 'https://picsum.photos/seed/halloumi/400/240'),
-        HomeBlockVisualItem(label: 'Falafels', imageUrl: 'https://picsum.photos/seed/falafel/400/240'),
+        HomeBlockVisualItem(label: 'Tofu mariné', description: '-25 %', imageUrl: 'https://picsum.photos/seed/tofu/400/240'),
+        HomeBlockVisualItem(label: 'Fromage halloumi', description: '-20 %', imageUrl: 'https://picsum.photos/seed/halloumi/400/240'),
+        HomeBlockVisualItem(label: 'Falafels', description: '-25 %', imageUrl: 'https://picsum.photos/seed/falafel/400/240'),
+        HomeBlockVisualItem(label: 'Saumon keto', description: '-15 %', imageUrl: 'https://picsum.photos/seed/ketosalmon/400/240'),
+        HomeBlockVisualItem(label: 'Lait d’avoine', description: '-10 %', imageUrl: 'https://picsum.photos/seed/oatmilk/400/240'),
       ],
     );
   }
@@ -281,11 +295,14 @@ class HomePageRepository {
     return const HomeBlockContent(
       title: 'Souhaitez un joyeux anniversaire !',
       subtitle: 'C’est le jour de Léa aujourd’hui.',
-      details: <String>['Préparez son dessert préféré', 'Ajoutez une petite surprise à la liste'],
       icon: Icons.cake,
       accentColor: Colors.redAccent,
       visuals: <HomeBlockVisualItem>[
-        HomeBlockVisualItem(label: 'Gâteau maison', imageUrl: 'https://picsum.photos/seed/cake/400/240'),
+        HomeBlockVisualItem(
+          label: 'Léa - 9 ans',
+          description: 'Pensez à son gâteau préféré',
+          imageUrl: 'https://picsum.photos/seed/cake/400/240',
+        ),
       ],
     );
   }
@@ -295,10 +312,13 @@ class HomePageRepository {
     return const HomeBlockContent(
       title: 'Un anniversaire approche',
       subtitle: 'L’anniversaire de Maxime est dans 3 jours.',
-      details: <String>['Penser à la carte de vœux', 'Vérifier les décorations', 'Prévoir le gâteau'],
       icon: Icons.calendar_month,
       visuals: <HomeBlockVisualItem>[
-        HomeBlockVisualItem(label: 'Décorations', imageUrl: 'https://picsum.photos/seed/party/400/240'),
+        HomeBlockVisualItem(
+          label: 'Maxime - 6 ans',
+          description: 'Liste de souhaits à préparer',
+          imageUrl: 'https://picsum.photos/seed/party/400/240',
+        ),
       ],
     );
   }
@@ -308,12 +328,11 @@ class HomePageRepository {
     return const HomeBlockContent(
       title: 'Sélection santé de la semaine',
       subtitle: 'Idées végétariennes, keto et halal pour toute la famille.',
-      details: <String>['Bol tahini croustillant', 'Saumon au four miel-citron', 'Salade de pois chiches', 'Brochettes halal maison'],
       icon: Icons.local_florist,
       visuals: <HomeBlockVisualItem>[
-        HomeBlockVisualItem(label: 'Bol tahini', imageUrl: 'https://picsum.photos/seed/tahini/400/240'),
-        HomeBlockVisualItem(label: 'Saumon au four', imageUrl: 'https://picsum.photos/seed/oven-salmon/400/240'),
-        HomeBlockVisualItem(label: 'Brochettes halal', imageUrl: 'https://picsum.photos/seed/kebab/400/240'),
+        HomeBlockVisualItem(label: 'Bol tahini', description: 'Prêt en 15 min', imageUrl: 'https://picsum.photos/seed/tahini/400/240'),
+        HomeBlockVisualItem(label: 'Saumon au four', description: 'Option keto', imageUrl: 'https://picsum.photos/seed/oven-salmon/400/240'),
+        HomeBlockVisualItem(label: 'Brochettes halal', description: 'Version famille', imageUrl: 'https://picsum.photos/seed/kebab/400/240'),
       ],
     );
   }
@@ -323,13 +342,12 @@ class HomePageRepository {
     return const HomeBlockContent(
       title: 'Ajouter un aliment',
       subtitle: 'Ajoutez un aliment en deux secondes.',
-      details: <String>['Entrer un nom', 'Choisir la quantité', 'Ajouter au panier familial'],
       icon: Icons.add_circle_outline,
       accentColor: Colors.redAccent,
       visuals: <HomeBlockVisualItem>[
-        HomeBlockVisualItem(label: 'Lait', imageUrl: 'https://picsum.photos/seed/milk/400/240'),
-        HomeBlockVisualItem(label: 'Pâtes', imageUrl: 'https://picsum.photos/seed/pasta2/400/240'),
-        HomeBlockVisualItem(label: 'Fruits', imageUrl: 'https://picsum.photos/seed/fruitbasket/400/240'),
+        HomeBlockVisualItem(label: 'Lait', description: 'Ajouter 2L', imageUrl: 'https://picsum.photos/seed/milk/400/240'),
+        HomeBlockVisualItem(label: 'Pâtes', description: '2 paquets', imageUrl: 'https://picsum.photos/seed/pasta2/400/240'),
+        HomeBlockVisualItem(label: 'Fruits', description: 'Panier mix', imageUrl: 'https://picsum.photos/seed/fruitbasket/400/240'),
       ],
     );
   }
@@ -339,12 +357,12 @@ class HomePageRepository {
     return const HomeBlockContent(
       title: 'Ces rabais se terminent bientôt',
       subtitle: 'Maxi, Super C et Walmart ferment leurs circulaires cette semaine.',
-      details: <String>['Maxi : offres jusqu’à samedi', 'Super C : profitez des -30 % sur les fruits', 'Walmart : derniers jours pour les collations'],
       icon: Icons.hourglass_bottom,
+      ctaLabel: 'Profitez des offres avant samedi',
       visuals: <HomeBlockVisualItem>[
-        HomeBlockVisualItem(label: 'Maxi', imageUrl: 'https://picsum.photos/seed/maxi/400/240'),
-        HomeBlockVisualItem(label: 'Super C', imageUrl: 'https://picsum.photos/seed/superc/400/240'),
-        HomeBlockVisualItem(label: 'Walmart', imageUrl: 'https://picsum.photos/seed/walmart/400/240'),
+        HomeBlockVisualItem(label: 'Maxi', description: 'Fin : samedi', imageUrl: 'https://picsum.photos/seed/maxi/400/240'),
+        HomeBlockVisualItem(label: 'Super C', description: 'Fin : dimanche', imageUrl: 'https://picsum.photos/seed/superc/400/240'),
+        HomeBlockVisualItem(label: 'Walmart', description: 'Fin : dimanche', imageUrl: 'https://picsum.photos/seed/walmart/400/240'),
       ],
     );
   }
@@ -354,7 +372,6 @@ class HomePageRepository {
     return const HomeBlockContent(
       title: 'Nouveautés dans le foyer',
       subtitle: 'Votre ménage a publié 2 nouveaux posts et plusieurs rabais expirent.',
-      details: <String>['Consultez les nouveaux partages', 'Vérifiez les rabais expirés', 'Découvrir la mise à jour de l’app'],
       icon: Icons.family_restroom,
       accentColor: Colors.redAccent,
       visuals: <HomeBlockVisualItem>[

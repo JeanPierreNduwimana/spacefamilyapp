@@ -60,21 +60,30 @@ class HomeQuickActionsBlock extends StatelessWidget {
               ),
             ),
           if (block.content.visuals.isNotEmpty) const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: block.content.details
-                .map(
-                  (String item) => ActionChip(
-                    backgroundColor: accent.withOpacity(0.12),
-                    labelStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(color: accent, fontWeight: FontWeight.w700),
-                    avatar: Icon(Icons.add, color: accent, size: 18),
-                    label: Text(item),
-                    onPressed: () {},
-                  ),
-                )
-                .toList(),
-          ),
+          if (block.content.visuals.isNotEmpty)
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: block.content.visuals
+                  .map(
+                    (HomeBlockVisualItem item) => ActionChip(
+                      backgroundColor: accent.withOpacity(0.12),
+                      labelStyle:
+                          Theme.of(context).textTheme.bodyMedium?.copyWith(color: accent, fontWeight: FontWeight.w700),
+                      avatar: item.imageUrl != null
+                          ? CircleAvatar(backgroundImage: NetworkImage(item.imageUrl!))
+                          : Icon(Icons.add, color: accent, size: 18),
+                      label: Text(item.label),
+                      onPressed: () {},
+                    ),
+                  )
+                  .toList(),
+            ),
+          if (block.content.visuals.isEmpty)
+            Text(
+              'Ajoutez vos essentiels en un geste.',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
+            ),
           if (block.content.ctaLabel != null)
             Padding(
               padding: const EdgeInsets.only(top: 12),
