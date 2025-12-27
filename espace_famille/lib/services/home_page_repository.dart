@@ -7,40 +7,36 @@ import 'package:flutter/material.dart';
 class HomePageRepository {
   Future<List<HomeBlock>> loadBlocks({Random? random}) async {
     final Random randomizer = random ?? Random();
+    final DateTime now = DateTime.now();
 
-    // Step 1: fetch the minimal configuration for every block that could appear
-    // on the page. At this stage, the definitions only describe *what* should
-    // exist (type/key/priorities) rather than the final content.
-    final List<HomeBlockDefinition> definitions = await _fetchBlockDefinitions();
-
-    final List<HomeBlockDefinition> activeDefinitions = definitions
+    // 1) Custom blocks are fetched first from the admin backend (Firebase/DB).
+    // They usually carry urgent messages or seasonal content that should stay
+    // above the fold and honor the configured priority order.
+    final List<HomeBlockDefinition> customDefinitions = await _fetchCustomBlockDefinitions();
+    final Iterable<HomeBlockDefinition> activeCustomDefinitions = customDefinitions
         .where((definition) => definition.enabled)
-        .where((definition) => _isDefinitionActive(definition, DateTime.now()))
-        .toList();
-
-    // Step 2: split definitions by type and ask dedicated helpers to produce
-    // actual `HomeBlock` instances. Fixed blocks compute their content via
-    // algorithmic functions; custom blocks render the payload as-is.
-    final List<HomeBlock> materializedBlocks = <HomeBlock>[
-      ...await _materializeFixedBlocks(activeDefinitions.where((definition) => definition.type == HomeBlockType.fixed)),
-      ..._materializeCustomBlocks(activeDefinitions.where((definition) => definition.type == HomeBlockType.custom)),
-    ];
-
-    // Step 3: keep deterministic ordering for priority blocks, then shuffle the
-    // rest to introduce a bit of freshness on every reload.
-    final List<HomeBlock> priorityBlocks = materializedBlocks.where((block) => block.isPriority).toList()
+        .where((definition) => _isDefinitionActive(definition, now));
+    final List<HomeBlock> customBlocks = _materializeCustomBlocks(activeCustomDefinitions)
       ..sort((HomeBlock a, HomeBlock b) => b.priority.compareTo(a.priority));
 
-    final List<HomeBlock> regularBlocks = materializedBlocks.where((block) => !block.isPriority).toList()
-      ..shuffle(randomizer);
+    // 2) Fixed blocks are built locally by invoking algorithmic calculators.
+    // Their content depends on services (profile completeness, deals, posts...).
+    final Iterable<HomeBlockDefinition> fixedDefinitions = _buildFixedBlockDefinitions()
+        .where((definition) => definition.enabled)
+        .where((definition) => _isDefinitionActive(definition, now));
+    final List<HomeBlock> fixedBlocks = await _materializeFixedBlocks(fixedDefinitions);
 
-    return <HomeBlock>[...priorityBlocks, ...regularBlocks];
+    // 3) Apply randomness only to the fixed blocks to keep variety without
+    // impacting the ordering of admin-driven messages.
+    fixedBlocks.shuffle(randomizer);
+
+    // 4) Merge the two lists so priority custom announcements lead, followed by
+    // the refreshed fixed cards.
+    return <HomeBlock>[...customBlocks, ...fixedBlocks];
   }
 
-  Future<List<HomeBlockDefinition>> _fetchBlockDefinitions() async {
-    // TODO: replace with Firestore/Remote Config driven configuration.
-    // This is intentionally kept small and declarative so the admin backend can
-    // ship new blocks (or retire old ones) without changing the app binary.
+  /// Minimal configuration for algorithmic blocks hosted client-side.
+  List<HomeBlockDefinition> _buildFixedBlockDefinitions() {
     final DateTime now = DateTime.now();
     return <HomeBlockDefinition>[
       HomeBlockDefinition(
@@ -95,6 +91,15 @@ class HomePageRepository {
         type: HomeBlockType.fixed,
         key: HomeBlockKeys.householdActivity,
       ),
+    ];
+  }
+
+  Future<List<HomeBlockDefinition>> _fetchCustomBlockDefinitions() async {
+    // TODO: replace with Firestore/Remote Config driven configuration.
+    // This list is intentionally small and admin-owned so content can be
+    // updated without a deploy.
+    final DateTime now = DateTime.now();
+    return <HomeBlockDefinition>[
       HomeBlockDefinition(
         id: 'seasonal-suggestion',
         type: HomeBlockType.custom,
