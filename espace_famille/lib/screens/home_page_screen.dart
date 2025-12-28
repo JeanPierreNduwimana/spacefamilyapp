@@ -120,16 +120,8 @@ class _HomePageScreenState extends State<HomePageScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          'Tableau de bord épicerie',
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          'Vos rappels, vos offres et vos idées épicerie sont regroupés ici pour toute la famille.',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.grey[700]),
-        ),
-        const SizedBox(height: 10),
+        _buildQuickActions(context),
+        const SizedBox(height: 14),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
@@ -151,6 +143,87 @@ class _HomePageScreenState extends State<HomePageScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildQuickActions(BuildContext context) {
+    final TextStyle? labelStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700);
+
+    Widget buildAction({
+      required IconData icon,
+      required String label,
+      required VoidCallback onTap,
+      Color background = Colors.white,
+      Color foreground = Colors.redAccent,
+      bool muted = false,
+    }) {
+      return Expanded(
+        child: AspectRatio(
+          aspectRatio: 1,
+          child: Material(
+            color: muted ? Colors.grey.shade100 : background,
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    Icon(icon, color: muted ? Colors.grey : foreground, size: 26),
+                    const SizedBox(height: 8),
+                    Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: labelStyle?.copyWith(color: muted ? Colors.grey : foreground),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      children: <Widget>[
+        buildAction(
+          icon: Icons.fastfood,
+          label: 'Ajout rapide',
+          onTap: () => _showSnackBar(context, 'Ajouter un aliment rapidement'),
+        ),
+        const SizedBox(width: 10),
+        buildAction(
+          icon: Icons.post_add,
+          label: 'Créer un post',
+          onTap: () => _showSnackBar(context, 'Créer un post pour le foyer'),
+        ),
+        const SizedBox(width: 10),
+        buildAction(
+          icon: Icons.event_available,
+          label: 'À définir',
+          muted: true,
+          onTap: () => _showSnackBar(context, 'Action rapide à venir'),
+        ),
+        const SizedBox(width: 10),
+        buildAction(
+          icon: Icons.lightbulb_outline,
+          label: 'À définir',
+          muted: true,
+          onTap: () => _showSnackBar(context, 'Action rapide à venir'),
+        ),
+      ],
+    );
+  }
+
+  void _showSnackBar(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.redAccent,
+      ),
     );
   }
 
