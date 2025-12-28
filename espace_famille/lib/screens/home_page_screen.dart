@@ -157,64 +157,92 @@ class _HomePageScreenState extends State<HomePageScreen> {
       Color foreground = Colors.redAccent,
       bool muted = false,
     }) {
-      return Expanded(
-        child: AspectRatio(
-          aspectRatio: 1,
-          child: Material(
-            color: muted ? Colors.grey.shade100 : background,
-            borderRadius: BorderRadius.circular(12),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: onTap,
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    Icon(icon, color: muted ? Colors.grey : foreground, size: 26),
-                    const SizedBox(height: 8),
-                    Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: labelStyle?.copyWith(color: muted ? Colors.grey : foreground),
-                    ),
-                  ],
+      return Material(
+        elevation: 4,
+        shadowColor: Colors.redAccent.withOpacity(0.18),
+        color: muted ? Colors.grey.shade100 : background,
+        borderRadius: BorderRadius.circular(14),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          splashColor: foreground.withOpacity(0.12),
+          highlightColor: foreground.withOpacity(0.06),
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                Icon(icon, color: muted ? Colors.grey : foreground, size: 26),
+                const SizedBox(height: 8),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: labelStyle?.copyWith(color: muted ? Colors.grey : foreground),
                 ),
-              ),
+              ],
             ),
           ),
         ),
       );
     }
 
-    return Row(
-      children: <Widget>[
-        buildAction(
-          icon: Icons.fastfood,
-          label: 'Ajout rapide',
-          onTap: () => _showSnackBar(context, 'Ajouter un aliment rapidement'),
-        ),
-        const SizedBox(width: 10),
-        buildAction(
-          icon: Icons.post_add,
-          label: 'Créer un post',
-          onTap: () => _showSnackBar(context, 'Créer un post pour le foyer'),
-        ),
-        const SizedBox(width: 10),
-        buildAction(
-          icon: Icons.event_available,
-          label: 'À définir',
-          muted: true,
-          onTap: () => _showSnackBar(context, 'Action rapide à venir'),
-        ),
-        const SizedBox(width: 10),
-        buildAction(
-          icon: Icons.lightbulb_outline,
-          label: 'À définir',
-          muted: true,
-          onTap: () => _showSnackBar(context, 'Action rapide à venir'),
-        ),
-      ],
+    const double spacing = 10;
+
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        // Compute a square size that fits four buttons and the gaps without
+        // overflowing on smaller screens.
+        final double width = constraints.maxWidth;
+        final double itemSize = width > 0 ? (width - (spacing * 3)) / 4 : 70;
+
+        return Row(
+          children: <Widget>[
+            SizedBox(
+              width: itemSize,
+              height: itemSize,
+              child: buildAction(
+                icon: Icons.fastfood,
+                label: 'Ajout rapide',
+                onTap: () => _showSnackBar(context, 'Ajouter un aliment rapidement'),
+              ),
+            ),
+            const SizedBox(width: spacing),
+            SizedBox(
+              width: itemSize,
+              height: itemSize,
+              child: buildAction(
+                icon: Icons.post_add,
+                label: 'Créer un post',
+                onTap: () => _showSnackBar(context, 'Créer un post pour le foyer'),
+              ),
+            ),
+            const SizedBox(width: spacing),
+            SizedBox(
+              width: itemSize,
+              height: itemSize,
+              child: buildAction(
+                icon: Icons.event_available,
+                label: 'À définir',
+                muted: true,
+                onTap: () => _showSnackBar(context, 'Action rapide à venir'),
+              ),
+            ),
+            const SizedBox(width: spacing),
+            SizedBox(
+              width: itemSize,
+              height: itemSize,
+              child: buildAction(
+                icon: Icons.lightbulb_outline,
+                label: 'À définir',
+                muted: true,
+                onTap: () => _showSnackBar(context, 'Action rapide à venir'),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
