@@ -4,6 +4,7 @@ import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/screens/signup_screen.dart';
 import 'package:espace_famille/services/shared_service.dart';
 import 'package:espace_famille/widgets/buttons.dart';
+import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:flutter/material.dart';
 
@@ -23,6 +24,7 @@ class SignInScreen extends StatefulWidget {
 class _SignInScreenState extends State<SignInScreen> {
   final _connexionFormKey = GlobalKey<FormState>();
   bool _isPasswordVisible = false;
+  final ButtonsBusyGate _gate = ButtonsBusyGate();
 
   @override
   Widget build(BuildContext context) {
@@ -140,11 +142,13 @@ class _SignInScreenState extends State<SignInScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               MainButton(
+                                busyGate: _gate,
                                 buttonLabel: S.of(context).buttonConnexion,
                                 onPressed: () async => await _signInRequest(),
                               ),
                               const SizedBox(height: 16),
                               MainButton(
+                                busyGate: _gate,
                                 buttonLabel: S.of(context).buttonConnexionWith,
                                 icon: ImageDisplay(imageFromProject: 'assets/images/google_image_logo.png', size: 14),
                                 bordered: true,
@@ -169,6 +173,7 @@ class _SignInScreenState extends State<SignInScreen> {
                               ),
                               const SizedBox(height: 16),
                               MainButton(
+                                busyGate: _gate,
                                 buttonLabel: S.of(context).buttonCreateAccont,
                                 mainButton: false,
                                 onPressed: () async {

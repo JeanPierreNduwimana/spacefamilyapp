@@ -8,6 +8,7 @@ import 'package:espace_famille/services/shared_service.dart';
 import 'package:espace_famille/utils/firebase_collections.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
 import 'package:espace_famille/widgets/buttons.dart';
+import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/image_uploader.dart';
 import 'package:espace_famille/widgets/message_display.dart';
@@ -29,6 +30,7 @@ class DialogCreateEditPost {
     FormController.controllerPostContent.text = isEditing ? postToBeEdited!.content : '';
     _removeExistingImage = false;
     _uploadedImageFile = null;
+    ButtonsBusyGate _gate = ButtonsBusyGate();
 
     showModalBottomSheet(
       context: screenContext.context,
@@ -128,6 +130,7 @@ class DialogCreateEditPost {
                           children: [
                             Expanded(
                               child: MainButton(
+                                busyGate: _gate,
                                 onPressed: () async {
                                   File? result = await ImageUploader.getImage();
                                   if (result != null) {
@@ -183,6 +186,7 @@ class DialogCreateEditPost {
                           ),
                         const SizedBox(height: 6),
                         MainButton(
+                          busyGate: _gate,
                           onPressed: isCreateOrEditButtonLoading
                               ? null
                               : () async {

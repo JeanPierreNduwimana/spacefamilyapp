@@ -1,7 +1,6 @@
 import 'dart:io';
-
-import 'package:espace_famille/utils/helpers.dart';
 import 'package:espace_famille/widgets/buttons.dart';
+import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:espace_famille/widgets/message_display.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -113,6 +112,7 @@ class ClickableImageDisplay extends ImageDisplay {
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setState) {
+            ButtonsBusyGate gate = ButtonsBusyGate();
             return Dialog(
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               child: Padding(
@@ -134,13 +134,14 @@ class ClickableImageDisplay extends ImageDisplay {
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
                           MainButton(
+                            busyGate: gate,
                             onPressed: () async => Navigator.of(context).pop(),
-                            buttonLabel: 'Cancel',
+                            buttonLabel: 'Annuler',
                             foregroundColor: Colors.redAccent,
                             mainButton: false,
                             bordered: true,
                           ),
-
+                          /*
                           OutlinedButton(
                             style: ElevatedButton.styleFrom(
                               foregroundColor: Colors.redAccent,
@@ -149,8 +150,20 @@ class ClickableImageDisplay extends ImageDisplay {
                             ),
                             onPressed: () => Navigator.of(context).pop(),
                             child: const Text('Annuler'),
+                          ), */
+                          MainButton(
+                            busyGate: gate,
+                            buttonLabel: 'Téléverser',
+                            onPressed: () async {
+                              final file = await ImageUploader.getImage();
+                              if (file != null) {
+                                selectedImage = file;
+                                ImageUploader.uploadedImage = Image.file(file, fit: BoxFit.cover);
+                                setState(() {});
+                              }
+                            },
                           ),
-                          ElevatedButton(
+                          /*ElevatedButton(
                             style: ElevatedButton.styleFrom(
                               foregroundColor: Colors.white,
                               backgroundColor: Colors.redAccent,
@@ -164,7 +177,7 @@ class ClickableImageDisplay extends ImageDisplay {
                               }
                             },
                             child: const Text('Téléverser'),
-                          ),
+                          ), */
                         ],
                       ),
                     ] else ...[

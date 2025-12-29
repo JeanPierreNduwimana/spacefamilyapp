@@ -8,6 +8,7 @@ import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/utils/firebase_collections.dart';
 import 'package:espace_famille/utils/helpers.dart';
 import 'package:espace_famille/widgets/buttons.dart';
+import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:espace_famille/widgets/clickable_image_display.dart';
 import 'package:espace_famille/widgets/message_display.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -27,6 +28,7 @@ class PostCard extends StatefulWidget {
 class _PostCardState extends State<PostCard> {
   bool _postLikedByUser = false;
   final MaterialColor _screenColor = Colors.red;
+  final ButtonsBusyGate _gate = ButtonsBusyGate();
 
   Future<void> _initPostCard() async {
     bool result = await PostsService().isContentLikedByUser(screenContext: widget.screenContext, contentId: widget.post.id);
@@ -95,6 +97,7 @@ class _PostCardState extends State<PostCard> {
                           Row(
                             children: [
                               SmallButton(
+                                busyGate: _gate,
                                 onPressed: () => DialogCreateEditPost(
                                   screenContext: widget.screenContext,
                                   currentImage: widget.post.postImgUrl != '' ? Image.network(widget.post.postImgUrl) : null,
@@ -106,6 +109,7 @@ class _PostCardState extends State<PostCard> {
                                 elevation: 0,
                               ),
                               SmallButton(
+                                busyGate: _gate,
                                 onPressedAsync: () async {
                                   final bool? result = await MessageDisplay.showYesOrNoDialog(
                                     context,

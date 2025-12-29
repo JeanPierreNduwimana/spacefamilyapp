@@ -13,6 +13,7 @@ import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/services/food_service.dart';
 import 'package:espace_famille/utils/helpers.dart';
 import 'package:espace_famille/widgets/buttons.dart';
+import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:espace_famille/widgets/clickable_image_display.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/shimmers_loading_state_handler.dart';
@@ -35,6 +36,7 @@ bool _multipleSelectActivated = false;
 bool _multipleSelectActionLoading = false;
 List<Food> _selectedFoodList = [];
 FoodListByType? _foodListToSwitchTo;
+ButtonsBusyGate _gate = ButtonsBusyGate();
 
 class _FoodListScreenState extends State<FoodListScreen> {
   @override
@@ -227,6 +229,7 @@ class _FoodListScreenState extends State<FoodListScreen> {
                         border: Border.all(color: Colors.redAccent.withOpacity(0.2)),
                       ),
                       child: MainButton(
+                        busyGate: _gate,
                         backgroundColor: allFoodSelected ? Colors.white : Colors.redAccent,
                         foregroundColor: allFoodSelected ? Colors.redAccent : Colors.white,
                         onPressed: () async {
@@ -473,7 +476,7 @@ class _FoodListScreenState extends State<FoodListScreen> {
               GestureDetector(
                 onTap: () async {
                   if (!_isGroceriesLoading) {
-                    AddFoodDialog(context: context, foodsContext: fooodsContext).show();
+                    await AddFoodDialog(context: context, foodsContext: fooodsContext).show();
                   }
                 },
                 child: Container(
