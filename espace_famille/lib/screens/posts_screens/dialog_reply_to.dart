@@ -3,6 +3,8 @@ import 'package:espace_famille/models/context_models.dart';
 import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
 import 'package:espace_famille/utils/helpers.dart';
+import 'package:espace_famille/widgets/buttons.dart';
+import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:flutter/material.dart';
 
@@ -27,6 +29,7 @@ class DialogReplyTo {
   void show() {
     final bool isDarkMode = Theme.of(screenContext.context).brightness == Brightness.dark;
     final MaterialColor _screenColor = Colors.red;
+    final ButtonsBusyGate gate = ButtonsBusyGate();
     showModalBottomSheet(
       context: screenContext.context,
       isScrollControlled: true, // Permet de s'ajuster au clavier
@@ -129,24 +132,24 @@ class DialogReplyTo {
                       Row(
                         children: [
                           Expanded(
-                            child: ElevatedButton.icon(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.grey.shade200,
-                                foregroundColor: _screenColor.shade800,
-                                elevation: 0,
-                              ),
-                              onPressed: () => Navigator.pop(context),
+                            child: MainButton(
+                              busyGate: gate,
+                              onPressed: () async {
+                                Navigator.pop(context);
+                              },
                               icon: const Icon(Icons.close),
-                              label: const Text('Fermer'),
+                              buttonLabel: 'Fermer',
+                              mainButton: false,
+                              backgroundColor: Colors.grey.shade200,
+                              foregroundColor: _screenColor.shade800,
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              borderRadius: 12,
                             ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: ElevatedButton.icon(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: _screenColor,
-                                foregroundColor: Colors.white,
-                              ),
+                            child: MainButton(
+                              busyGate: gate,
                               onPressed: () async {
                                 final contenu = FormController.controllercommentRepondre.text;
                                 if (contenu.trim().isNotEmpty) {
@@ -163,7 +166,11 @@ class DialogReplyTo {
                                 FormController().clearAllControllers();
                               },
                               icon: const Icon(Icons.send),
-                              label: Text(S.of(context).buttonSend),
+                              buttonLabel: S.of(context).buttonSend,
+                              backgroundColor: _screenColor,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              borderRadius: 12,
                             ),
                           ),
                         ],

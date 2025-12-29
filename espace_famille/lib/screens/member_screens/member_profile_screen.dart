@@ -10,6 +10,8 @@ import 'package:espace_famille/services/member_service.dart';
 import 'package:espace_famille/services/shared_service.dart';
 import 'package:espace_famille/utils/current_user_provider.dart';
 import 'package:espace_famille/utils/helpers.dart';
+import 'package:espace_famille/widgets/buttons.dart';
+import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:espace_famille/widgets/custom_builders.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
@@ -34,6 +36,13 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
   List<Household> _currentMemberHouseholds = [];
   List<Household> _sharedMemberHouseholds = [];
   final MaterialColor _screenColor = Colors.red;
+  final ButtonsBusyGate _gate = ButtonsBusyGate();
+
+  @override
+  void dispose() {
+    _gate.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -342,12 +351,22 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                 ),
               ),
               actions: [
-                TextButton(
-                  onPressed: isSaving ? null : () => Navigator.of(dialogContext).pop(),
-                  child: const Text('Annuler'),
+                MainButton(
+                  busyGate: _gate,
+                  onPressed: isSaving
+                      ? null
+                      : () async {
+                          Navigator.of(dialogContext).pop();
+                        },
+                  buttonLabel: 'Annuler',
+                  mainButton: false,
+                  foregroundColor: _screenColor,
+                  backgroundColor: Colors.grey.shade200,
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 18),
+                  borderRadius: 12,
                 ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: _screenColor, foregroundColor: Colors.white),
+                MainButton(
+                  busyGate: _gate,
                   onPressed: isSaving
                       ? null
                       : () async {
@@ -378,7 +397,12 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                             ).showSnackBar(const SnackBar(content: Text('Description ajoutée !')));
                           }
                         },
-                  child: isSaving ? WidgetService().loadingCircle(color: Colors.white, size: 36) : const Text('Enregistrer'),
+                  buttonLabel: isSaving ? 'Enregistrement...' : 'Enregistrer',
+                  icon: isSaving ? WidgetService().loadingCircle(color: Colors.white, size: 20) : const Icon(Icons.save_rounded),
+                  backgroundColor: _screenColor,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
+                  borderRadius: 12,
                 ),
               ],
             );
@@ -509,11 +533,15 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 12),
-            ElevatedButton.icon(
-              onPressed: _refreshMember,
-              style: ElevatedButton.styleFrom(backgroundColor: _screenColor, foregroundColor: Colors.white),
+            MainButton(
+              busyGate: _gate,
+              onPressed: () async => _refreshMember(),
               icon: const Icon(Icons.refresh),
-              label: const Text('Réessayer'),
+              buttonLabel: 'Réessayer',
+              backgroundColor: _screenColor,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              borderRadius: 14,
             ),
           ],
         ),

@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:espace_famille/generated/l10n.dart';
+import 'package:espace_famille/widgets/buttons.dart';
+import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:flutter/material.dart';
 
 class MessageDisplay {
@@ -8,6 +10,7 @@ class MessageDisplay {
 
   static Future<bool?> showYesOrNoDialog(BuildContext context, String message) async {
     final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final ButtonsBusyGate gate = ButtonsBusyGate();
 
     return showDialog<bool>(
       context: context,
@@ -36,25 +39,26 @@ class MessageDisplay {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    ElevatedButton(
-                      onPressed: () => Navigator.of(context).pop(true),
-                      style: ElevatedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        backgroundColor: isDarkMode ? Colors.cyan.shade900 : Colors.cyan,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                      ),
-                      child: Text(S.of(context).labelYes, style: const TextStyle(fontSize: 16)),
+                    MainButton(
+                      busyGate: gate,
+                      onPressed: () async => Navigator.of(context).pop(true),
+                      buttonLabel: S.of(context).labelYes,
+                      backgroundColor: isDarkMode ? Colors.cyan.shade900 : Colors.cyan,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                      borderRadius: 12,
+                      textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                     ),
-                    ElevatedButton(
-                      onPressed: () => Navigator.of(context).pop(false),
-                      style: ElevatedButton.styleFrom(
-                        foregroundColor: Colors.redAccent,
-                        backgroundColor: !isDarkMode ? Colors.white : null,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                      ),
-                      child: Text(S.of(context).labelNon, style: const TextStyle(fontSize: 16)),
+                    MainButton(
+                      busyGate: gate,
+                      onPressed: () async => Navigator.of(context).pop(false),
+                      buttonLabel: S.of(context).labelNon,
+                      backgroundColor: !isDarkMode ? Colors.white : null,
+                      foregroundColor: Colors.redAccent,
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                      borderRadius: 12,
+                      bordered: isDarkMode,
+                      textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),

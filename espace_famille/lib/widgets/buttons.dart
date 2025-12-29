@@ -18,6 +18,9 @@ class MainButton extends StatefulWidget {
   final bool mainButton;
   final bool bordered;
   final double? elevation;
+  final EdgeInsetsGeometry? padding;
+  final TextStyle? textStyle;
+  final double borderRadius;
 
   const MainButton({
     super.key,
@@ -31,6 +34,9 @@ class MainButton extends StatefulWidget {
     this.mainButton = true,
     this.bordered = false,
     this.elevation,
+    this.padding,
+    this.textStyle,
+    this.borderRadius = 16,
   });
 
   @override
@@ -104,11 +110,11 @@ class _MainButtonState extends State<MainButton> {
           style: ElevatedButton.styleFrom(
             backgroundColor: _getBackgroundColor(),
             foregroundColor: _getForegroundColor(),
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            textStyle: const TextStyle(fontWeight: FontWeight.bold),
+            padding: widget.padding ?? const EdgeInsets.symmetric(vertical: 16),
+            textStyle: widget.textStyle ?? const TextStyle(fontWeight: FontWeight.bold),
             elevation: widget.elevation,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(widget.borderRadius),
               side: widget.bordered ? BorderSide(color: _getForegroundColor().withOpacity(0.4)) : BorderSide.none,
             ),
           ),

@@ -1,4 +1,6 @@
 import 'package:espace_famille/models/home/home_block.dart';
+import 'package:espace_famille/widgets/buttons.dart';
+import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:flutter/material.dart';
 
 import 'home_block_scaffold.dart';
@@ -12,6 +14,7 @@ class HomeBirthdayBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color accent = block.content.accentColor ?? Colors.redAccent;
     final HomeBlockVisualItem? mainVisual = block.content.visuals.isNotEmpty ? block.content.visuals.first : null;
+    final ButtonsBusyGate gate = ButtonsBusyGate();
 
     return HomeBlockScaffold(
       title: block.content.title,
@@ -75,15 +78,15 @@ class HomeBirthdayBlock extends StatelessWidget {
           if (block.content.ctaLabel != null)
             Padding(
               padding: const EdgeInsets.only(top: 12),
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: accent,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                ),
-                onPressed: () {},
+              child: MainButton(
+                busyGate: gate,
+                onPressed: () async {},
                 icon: const Icon(Icons.favorite),
-                label: Text(block.content.ctaLabel!),
+                buttonLabel: block.content.ctaLabel!,
+                backgroundColor: accent,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                borderRadius: 10,
               ),
             ),
         ],

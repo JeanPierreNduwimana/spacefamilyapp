@@ -13,6 +13,7 @@ class FormController {
   static TextEditingController quantite_aliment_controller = TextEditingController();
   static TextEditingController displayNameProfile_controller = TextEditingController();
   static TextEditingController descriptionProfile_controller = TextEditingController();
+  static TextEditingController feedbackMessage_controller = TextEditingController();
 
   FormController();
 
@@ -29,10 +30,15 @@ class FormController {
     quantite_aliment_controller.text = '';
     displayNameProfile_controller.text = '';
     descriptionProfile_controller.text = '';
+    feedbackMessage_controller.text = '';
   }
 
   void clearProfileControllers() {
     displayNameProfile_controller.text = '';
     descriptionProfile_controller.text = '';
+  }
+
+  void clearFeedbackController() {
+    feedbackMessage_controller.text = '';
   }
 }

@@ -1,7 +1,10 @@
+import 'package:espace_famille/widgets/buttons.dart';
+import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
 import 'package:flutter/material.dart';
 
 import '../generated/l10n.dart';
+import '../utils/form_controllers.dart';
 import '../widgets/widget_service.dart';
 
 class AboutUsScreen extends StatefulWidget {
@@ -14,7 +17,14 @@ class AboutUsScreen extends StatefulWidget {
 WidgetService _designService = WidgetService();
 
 class _AboutUsScreenState extends State<AboutUsScreen> {
-  final TextEditingController _messageController = TextEditingController();
+  final ButtonsBusyGate _gate = ButtonsBusyGate();
+
+  @override
+  void dispose() {
+    _gate.dispose();
+    FormController().clearFeedbackController();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +43,7 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
                 Text(S.of(context).dialogUserSuggestionsSubTitle, style: const TextStyle(fontSize: 14)),
                 const SizedBox(height: 12),
                 TextField(
-                  controller: _messageController,
+                  controller: FormController.feedbackMessage_controller,
                   cursorColor: Colors.cyan,
                   maxLines: 5,
                   decoration: InputDecoration(
@@ -45,18 +55,29 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
               ],
             ),
             actions: <Widget>[
-              TextButton(
-                onPressed: () {
+              MainButton(
+                busyGate: _gate,
+                onPressed: () async {
                   Navigator.of(context).pop();
                 },
-                child: Text(S.of(context).buttonCancel, style: const TextStyle(color: Colors.cyan)),
+                buttonLabel: S.of(context).buttonCancel,
+                mainButton: false,
+                foregroundColor: Colors.cyan,
+                backgroundColor: Colors.grey.shade200,
+                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+                borderRadius: 12,
               ),
-              TextButton(
-                onPressed: () {
-                  _messageController.clear();
+              MainButton(
+                busyGate: _gate,
+                onPressed: () async {
+                  FormController().clearFeedbackController();
                   Navigator.of(context).pop();
                 },
-                child: Text(S.of(context).buttonSend, style: const TextStyle(color: Colors.cyan)),
+                buttonLabel: S.of(context).buttonSend,
+                foregroundColor: Colors.white,
+                backgroundColor: Colors.cyan,
+                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+                borderRadius: 12,
               ),
             ],
           );
@@ -86,14 +107,15 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
               const SizedBox(height: 16),
               Text(S.of(context).AboutUsText, style: const TextStyle(fontSize: 16), textAlign: TextAlign.center),
               const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: _showFeedbackDialog,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.cyan,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
-                ),
-                child: Text(S.of(context).buttonSendCommentOrSuggestions, style: const TextStyle(fontSize: 16)),
+              MainButton(
+                busyGate: _gate,
+                onPressed: () async => _showFeedbackDialog(),
+                buttonLabel: S.of(context).buttonSendCommentOrSuggestions,
+                backgroundColor: Colors.cyan,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
+                textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                borderRadius: 14,
               ),
             ],
           ),

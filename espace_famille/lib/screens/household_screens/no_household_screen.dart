@@ -3,6 +3,8 @@ import 'package:espace_famille/screens/home_page_screen.dart';
 import 'package:espace_famille/screens/main_screen.dart';
 import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/services/household_service.dart';
+import 'package:espace_famille/widgets/buttons.dart';
+import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
@@ -14,10 +16,16 @@ class NoHouseholdScreen extends StatefulWidget {
   State<NoHouseholdScreen> createState() => _NoHouseholdScreenState();
 }
 
-bool _isLoadingOkButton = false;
-bool _showFailedErrorMessage = false;
-
 class _NoHouseholdScreenState extends State<NoHouseholdScreen> {
+  final ButtonsBusyGate _gate = ButtonsBusyGate();
+  bool _isLoadingOkButton = false;
+  bool _showFailedErrorMessage = false;
+
+  @override
+  void dispose() {
+    _gate.dispose();
+    super.dispose();
+  }
   @override
   Widget build(BuildContext context) {
     return UserOnlyScreenManager(
@@ -55,64 +63,40 @@ class _NoHouseholdScreenState extends State<NoHouseholdScreen> {
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, height: 1.5),
             ),
             const SizedBox(height: 40),
-            Container(
+            SizedBox(
               width: double.infinity,
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: Colors.cyan),
-              child: ElevatedButton(
-                onPressed: () {
+              child: MainButton(
+                busyGate: _gate,
+                onPressed: () async {
                   setState(() {
                     _showFailedErrorMessage = false;
                   });
                   _dialogJoinOrganizationDialog(baseContext);
                 },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.transparent,
-                  shadowColor: Colors.transparent,
-                  padding: const EdgeInsets.symmetric(vertical: 18),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: const [
-                    Icon(Icons.group_add_rounded, color: Colors.white, size: 24),
-                    SizedBox(width: 12),
-                    Text(
-                      "Rejoindre un ménage",
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
-                    ),
-                  ],
-                ),
+                buttonLabel: "Rejoindre un ménage",
+                icon: const Icon(Icons.group_add_rounded),
+                backgroundColor: Colors.cyan,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 18),
+                borderRadius: 16,
               ),
             ),
             const SizedBox(height: 16),
-            Container(
+            SizedBox(
               width: double.infinity,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.cyan.withOpacity(0.4), width: 2),
-              ),
-              child: OutlinedButton(
-                onPressed: () {
+              child: MainButton(
+                busyGate: _gate,
+                onPressed: () async {
                   _dialogCreateOrganizationDialog();
                 },
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: Colors.transparent,
-                  padding: const EdgeInsets.symmetric(vertical: 18),
-                  side: BorderSide.none,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: const [
-                    Icon(Icons.add_home_rounded, color: Colors.cyan, size: 24),
-                    SizedBox(width: 12),
-                    Text(
-                      "Créer un ménage",
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.cyan),
-                    ),
-                  ],
-                ),
+                buttonLabel: "Créer un ménage",
+                icon: const Icon(Icons.add_home_rounded, color: Colors.cyan),
+                mainButton: false,
+                bordered: true,
+                backgroundColor: Colors.white,
+                foregroundColor: Colors.cyan,
+                padding: const EdgeInsets.symmetric(vertical: 18),
+                borderRadius: 16,
               ),
             ),
           ],
@@ -152,19 +136,29 @@ class _NoHouseholdScreenState extends State<NoHouseholdScreen> {
             ),
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel', style: TextStyle(color: Colors.black)),
+            MainButton(
+              busyGate: _gate,
+              onPressed: () async => Navigator.pop(context),
+              buttonLabel: 'Cancel',
+              mainButton: false,
+              foregroundColor: Colors.cyan,
+              backgroundColor: Colors.grey.shade200,
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+              borderRadius: 12,
             ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.cyan),
-              onPressed: () {
+            MainButton(
+              busyGate: _gate,
+              onPressed: () async {
                 String organizationName = orgNameController.text.trim();
                 if (organizationName.isNotEmpty) {
                   Navigator.pop(context);
                 }
               },
-              child: const Text('Create', style: TextStyle(color: Colors.white)),
+              buttonLabel: 'Create',
+              backgroundColor: Colors.cyan,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+              borderRadius: 12,
             ),
           ],
         );
@@ -220,12 +214,18 @@ class _NoHouseholdScreenState extends State<NoHouseholdScreen> {
                 ],
               ),
               actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel', style: TextStyle(color: Colors.black)),
+                MainButton(
+                  busyGate: _gate,
+                  onPressed: () async => Navigator.pop(context),
+                  buttonLabel: 'Cancel',
+                  mainButton: false,
+                  foregroundColor: Colors.cyan,
+                  backgroundColor: Colors.grey.shade200,
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+                  borderRadius: 12,
                 ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.cyan, foregroundColor: Colors.white),
+                MainButton(
+                  busyGate: _gate,
                   onPressed: () async {
                     if (!_isLoadingOkButton) {
                       dialogSetState(() {
@@ -254,7 +254,12 @@ class _NoHouseholdScreenState extends State<NoHouseholdScreen> {
                       }
                     }
                   },
-                  child: _isLoadingOkButton ? WidgetService().loadingCircle() : const Text('Join'),
+                  buttonLabel: 'Join',
+                  icon: _isLoadingOkButton ? WidgetService().loadingCircle() : const Icon(Icons.login),
+                  backgroundColor: Colors.cyan,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+                  borderRadius: 12,
                 ),
               ],
             );

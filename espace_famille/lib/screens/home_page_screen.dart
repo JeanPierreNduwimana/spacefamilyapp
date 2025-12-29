@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:espace_famille/models/home/home_block.dart';
 import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/services/home_page_repository.dart';
+import 'package:espace_famille/widgets/buttons.dart';
+import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:espace_famille/widgets/home_blocks/home_block_factory.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
 import 'package:espace_famille/widgets/shimmers_loading_state_handler.dart';
@@ -22,6 +24,7 @@ class _HomePageScreenState extends State<HomePageScreen> {
   final HomePageRepository _repository = HomePageRepository();
   final HomeBlockFactory _homeBlockFactory = HomeBlockFactory();
   late Future<List<HomeBlock>> _blocksFuture;
+  final ButtonsBusyGate _gate = ButtonsBusyGate();
 
   Future<void> _onRefresh() async {
     // Trigger a new load and wait for the fresh future to complete so the
@@ -37,6 +40,12 @@ class _HomePageScreenState extends State<HomePageScreen> {
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp, // Optional
     ]);
+  }
+
+  @override
+  void dispose() {
+    _gate.dispose();
+    super.dispose();
   }
 
   void _loadBlocks() {
@@ -281,10 +290,14 @@ class _HomePageScreenState extends State<HomePageScreen> {
           const SizedBox(height: 12),
           Align(
             alignment: Alignment.centerLeft,
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
-              onPressed: _onRefresh,
-              child: const Text('Réessayer'),
+            child: MainButton(
+              busyGate: _gate,
+              onPressed: () async => _onRefresh(),
+              buttonLabel: 'Réessayer',
+              backgroundColor: Colors.redAccent,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+              borderRadius: 12,
             ),
           ),
           if (error != null)

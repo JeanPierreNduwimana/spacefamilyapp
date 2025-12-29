@@ -4,6 +4,8 @@ import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/services/household_service.dart';
 import 'package:espace_famille/services/shared_service.dart';
 import 'package:espace_famille/utils/firebase_collections.dart';
+import 'package:espace_famille/widgets/buttons.dart';
+import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/image_uploader.dart';
 import 'package:espace_famille/widgets/message_display.dart';
@@ -25,6 +27,7 @@ class _HouseholdEditScreenState extends State<HouseholdEditScreen> {
   final _householdService = HouseholdService();
   final _sharedService = SharedService();
   final _screenColor = Colors.red;
+  final ButtonsBusyGate _gate = ButtonsBusyGate();
   late TextEditingController _nameController;
   File? _selectedImage;
   bool _isSaving = false;
@@ -38,6 +41,7 @@ class _HouseholdEditScreenState extends State<HouseholdEditScreen> {
   @override
   void dispose() {
     _nameController.dispose();
+    _gate.dispose();
     super.dispose();
   }
 
@@ -214,22 +218,21 @@ class _HouseholdEditScreenState extends State<HouseholdEditScreen> {
             const SizedBox(height: 22),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton.icon(
-                icon: const Icon(Icons.save_outlined),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: _screenColor,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                ),
+              child: MainButton(
+                busyGate: _gate,
+                icon: _isSaving
+                    ? WidgetService().loadingCircle(color: Colors.white)
+                    : const Icon(Icons.save_outlined),
                 onPressed: _isSaving
                     ? null
                     : () async {
                         await _saveChanges();
                       },
-                label: _isSaving
-                    ? WidgetService().loadingCircle(color: Colors.white)
-                    : const Text('Enregistrer les modifications', style: TextStyle(fontWeight: FontWeight.bold)),
+                buttonLabel: 'Enregistrer les modifications',
+                backgroundColor: _screenColor,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                borderRadius: 14,
               ),
             ),
           ],

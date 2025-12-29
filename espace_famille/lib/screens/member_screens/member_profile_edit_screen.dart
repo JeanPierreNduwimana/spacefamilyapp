@@ -7,6 +7,8 @@ import 'package:espace_famille/services/member_service.dart';
 import 'package:espace_famille/services/shared_service.dart';
 import 'package:espace_famille/utils/firebase_collections.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
+import 'package:espace_famille/widgets/buttons.dart';
+import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/image_uploader.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
@@ -25,6 +27,7 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
   final MemberService _memberService = MemberService();
   final SharedService _sharedService = SharedService();
   final _screenColor = Colors.red;
+  final ButtonsBusyGate _gate = ButtonsBusyGate();
   File? _selectedImage;
   bool _isSaving = false;
   bool _initialized = false;
@@ -32,6 +35,7 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
   @override
   void dispose() {
     FormController().clearProfileControllers();
+    _gate.dispose();
     super.dispose();
   }
 
@@ -240,22 +244,17 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
             const SizedBox(height: 18),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: _screenColor,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                ),
-                onPressed: _isSaving ? null : () => _saveProfile(screenContext),
+              child: MainButton(
+                busyGate: _gate,
+                onPressed: _isSaving ? null : () async => _saveProfile(screenContext),
                 icon: _isSaving
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                      )
+                    ? WidgetService().loadingCircle(color: Colors.white, size: 18)
                     : const Icon(Icons.save_rounded),
-                label: Text(_isSaving ? 'Enregistrement...' : 'Enregistrer les modifications'),
+                buttonLabel: _isSaving ? 'Enregistrement...' : 'Enregistrer les modifications',
+                backgroundColor: _screenColor,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                borderRadius: 14,
               ),
             ),
           ],

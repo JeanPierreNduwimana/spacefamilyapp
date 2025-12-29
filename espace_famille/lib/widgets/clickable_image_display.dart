@@ -183,43 +183,50 @@ class ClickableImageDisplay extends ImageDisplay {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
-                            IconButton(
-                              style: ElevatedButton.styleFrom(
-                                foregroundColor: Colors.white,
-                                backgroundColor: uploading ? Colors.grey : Colors.redAccent,
-                              ),
-                              onPressed: () => uploading ? null : Navigator.of(context).pop(),
-                              icon: const Icon(Icons.close, size: 18),
-                            ),
-                            IconButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.white,
-                                foregroundColor: uploading ? Colors.grey : Colors.redAccent,
-                              ),
-                              onPressed: () {
-                                if (!uploading) {
-                                  ImageUploader.removeImage(setState);
-                                  selectedImage = null;
-                                }
+                            SmallButton(
+                              busyGate: gate,
+                              onPressedAsync: () async {
+                                if (uploading) return;
+                                Navigator.of(context).pop();
                               },
-                              icon: const Icon(Icons.delete_outlined),
+                              iconData: Icons.close,
+                              size: 40,
+                              iconSize: 18,
+                              backgroundColor: uploading ? Colors.grey : Colors.redAccent,
                             ),
-                            ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                fixedSize: Size(120, 6),
+                            SmallButton(
+                              busyGate: gate,
+                              onPressedAsync: () async {
+                                if (uploading) return;
+                                ImageUploader.removeImage(setState);
+                                selectedImage = null;
+                              },
+                              iconData: Icons.delete_outlined,
+                              size: 40,
+                              iconSize: 18,
+                              backgroundColor: Colors.white,
+                              foregroundColor: uploading ? Colors.grey : Colors.redAccent,
+                            ),
+                            SizedBox(
+                              width: 140,
+                              child: MainButton(
+                                busyGate: gate,
+                                buttonLabel: 'Enregistrer',
+                                onPressed: selectedImage != null
+                                    ? () async {
+                                        setState(() {
+                                          uploading = true;
+                                        });
+                                        await onImageSave(selectedImage!);
+                                        Navigator.of(context).pop();
+                                      }
+                                    : null,
                                 backgroundColor: Colors.redAccent,
                                 foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                icon: uploading ? WidgetService().loadingCircle(color: Colors.white, size: 20) : null,
+                                iconAlignment: IconAlignment.end,
                               ),
-                              onPressed: selectedImage != null
-                                  ? () async {
-                                      setState(() {
-                                        uploading = true;
-                                      });
-                                      await onImageSave(selectedImage!);
-                                      Navigator.of(context).pop();
-                                    }
-                                  : null,
-                              child: uploading ? WidgetService().loadingCircle(size: 20) : Text('Enregistrer'),
                             ),
                           ],
                         ),
