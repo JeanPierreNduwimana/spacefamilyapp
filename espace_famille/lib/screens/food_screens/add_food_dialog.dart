@@ -7,6 +7,7 @@ import 'package:espace_famille/services/food_service.dart';
 import 'package:espace_famille/utils/error_handling.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
 import 'package:espace_famille/widgets/buttons.dart';
+import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/image_uploader.dart';
 import 'package:espace_famille/widgets/widget_service.dart';
@@ -26,89 +27,93 @@ class AddFoodDialog {
   File? _imageToUpload;
   final _foodNameFormKey = GlobalKey<FormState>();
   List<SavedFood> _savedFoodList = [];
+  final ButtonsBusyGate _gate = ButtonsBusyGate();
 
-  void show() {
+  Future<void> show() async {
     ImageUploader.uploadedImage = null;
     FormController.nom_aliment_controller.text = '';
     FormController.descr_aliment_controller.text = '';
     FormController.quantite_aliment_controller.text = '';
 
     final saveFoodListToStream = FoodService().streamSavedFood(foodsContext);
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (dialogContext) {
-        return SizedBox(
-          height: MediaQuery.of(dialogContext).size.height * 0.9, // takes 90% of the height,
-          child: StatefulBuilder(
-            builder: (BuildContext context, StateSetter setState) {
-              return Column(
-                children: [
-                  Expanded(
-                    child: SingleChildScrollView(
-                      child: DefaultTabController(
-                        length: 2, // Nombre d'onglets
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min, // Adapte la hauteur au contenu
-                            children: [
-                              // Onglets (TabBar)
-                              Container(
-                                padding: const EdgeInsets.symmetric(vertical: 8),
-                                decoration: const BoxDecoration(
-                                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    try {
+      await showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        builder: (dialogContext) {
+          return SizedBox(
+            height: MediaQuery.of(dialogContext).size.height * 0.9, // takes 90% of the height,
+            child: StatefulBuilder(
+              builder: (BuildContext context, StateSetter setState) {
+                return Column(
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        child: DefaultTabController(
+                          length: 2, // Nombre d'onglets
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min, // Adapte la hauteur au contenu
+                              children: [
+                                // Onglets (TabBar)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(vertical: 8),
+                                  decoration: const BoxDecoration(
+                                    borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                                  ),
+                                  child: const TabBar(
+                                    labelColor: Colors.redAccent,
+                                    unselectedLabelColor: Colors.grey,
+                                    indicatorColor: Colors.redAccent,
+                                    tabs: [
+                                      Tab(icon: Icon(Icons.add)),
+                                      Tab(icon: Icon(Icons.tips_and_updates)),
+                                    ],
+                                  ),
                                 ),
-                                child: const TabBar(
-                                  labelColor: Colors.redAccent,
-                                  unselectedLabelColor: Colors.grey,
-                                  indicatorColor: Colors.redAccent,
-                                  tabs: [
-                                    Tab(icon: Icon(Icons.add)),
-                                    Tab(icon: Icon(Icons.tips_and_updates)),
-                                  ],
-                                ),
-                              ),
 
-                              SizedBox(
-                                height: 600, // Hauteur du contenu
-                                child: TabBarView(
-                                  children: [
-                                    /// Here is the first tab that shows the form to add food
-                                    _showAddFoodForm(setState),
+                                SizedBox(
+                                  height: 600, // Hauteur du contenu
+                                  child: TabBarView(
+                                    children: [
+                                      /// Here is the first tab that shows the form to add food
+                                      _showAddFoodForm(setState),
 
-                                    /// Here is the second tab that shows the list of saved food
-                                    _showSavedFoodList(saveFoodListToStream, setState),
-                                  ],
+                                      /// Here is the second tab that shows the list of saved food
+                                      _showSavedFoodList(saveFoodListToStream, setState),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.of(dialogContext).pop();
-                    },
-                    child: Container(
-                      height: 60,
-                      color: Colors.grey.withOpacity(0.2),
-                      child: const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [Icon(Icons.close, color: Colors.black)],
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.of(dialogContext).pop();
+                      },
+                      child: Container(
+                        height: 60,
+                        color: Colors.grey.withOpacity(0.2),
+                        child: const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [Icon(Icons.close, color: Colors.black)],
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              );
-            },
-          ),
-        );
-      },
-    );
+                  ],
+                );
+              },
+            ),
+          );
+        },
+      );
+    } finally {
+      _gate.dispose();
+    }
   }
 
   Widget _showAddFoodForm(StateSetter setState) {
@@ -146,6 +151,7 @@ class AddFoodDialog {
               ),
             ),
             SmallButton(
+              busyGate: _gate,
               onPressed: () {
                 final currentValue = int.tryParse(FormController.quantite_aliment_controller.text) ?? 0;
                 if (currentValue > 0) {
@@ -158,6 +164,7 @@ class AddFoodDialog {
             const SizedBox(width: 4),
 
             SmallButton(
+              busyGate: _gate,
               onPressed: () {
                 final currentValue = int.tryParse(FormController.quantite_aliment_controller.text) ?? 0;
                 if (currentValue < 99) {
@@ -193,6 +200,7 @@ class AddFoodDialog {
               )
             : const SizedBox(),
         MainButton(
+          busyGate: _gate,
           buttonLabel: S.of(context).buttonUploadImage,
           icon: Icon(Icons.upload_outlined),
           mainButton: false,
@@ -215,6 +223,7 @@ class AddFoodDialog {
             ? Padding(
                 padding: const EdgeInsets.only(top: 16.0),
                 child: MainButton(
+                  busyGate: _gate,
                   buttonLabel: S.of(context).buttonDeleteImage,
                   icon: const Icon(Icons.delete_outlined),
                   onPressed: () async => ImageUploader.removeImage(setState),
@@ -227,6 +236,7 @@ class AddFoodDialog {
         const SizedBox(height: 20),
 
         MainButton(
+          busyGate: _gate,
           buttonLabel: S.of(context).buttonAddFood,
           icon: const Icon(Icons.add),
           onPressed: () async {
@@ -282,6 +292,7 @@ class AddFoodDialog {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 SmallButton(
+                  busyGate: _gate,
                   iconData: Icons.delete_outlined,
                   secondaryButton: true,
                   onPressedAsync: () async {
@@ -308,6 +319,7 @@ class AddFoodDialog {
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
                           SmallButton(
+                            busyGate: _gate,
                             onPressed: () {
                               if (_savedFoodList[index].quantity > 0) {
                                 if (context.mounted) {
@@ -327,6 +339,7 @@ class AddFoodDialog {
                             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.grey.shade700),
                           ),
                           SmallButton(
+                            busyGate: _gate,
                             onPressed: () {
                               if (_savedFoodList[index].quantity < 99) {
                                 if (context.mounted) {
@@ -349,6 +362,7 @@ class AddFoodDialog {
                 const SizedBox(width: 16),
 
                 SmallButton(
+                  busyGate: _gate,
                   onPressedAsync: () async {
                     if (!isaddedToFoodList) {
                       await FoodService().addSavedFoodToFoodList(

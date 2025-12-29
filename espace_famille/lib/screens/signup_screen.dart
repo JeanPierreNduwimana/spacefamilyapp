@@ -4,6 +4,7 @@ import 'package:espace_famille/services/shared_service.dart';
 import 'package:espace_famille/utils/error_handling.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
 import 'package:espace_famille/widgets/buttons.dart';
+import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:espace_famille/widgets/date_picker.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:flutter/material.dart';
@@ -25,6 +26,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final _signUpFormKey = GlobalKey<FormState>();
   bool _isPasswordVisible = false;
   bool _isConfirmPasswordVisible = false;
+  final ButtonsBusyGate _gate = ButtonsBusyGate();
   @override
   Widget build(BuildContext context) {
     return Scaffold(body: buildBody());
@@ -190,11 +192,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               MainButton(
+                                busyGate: _gate,
                                 buttonLabel: S.of(context).buttonCreateAccont,
                                 onPressed: () async => _signUpRequest(),
                               ),
                               const SizedBox(height: 16),
                               MainButton(
+                                busyGate: _gate,
                                 onPressed: null,
                                 buttonLabel: S.of(context).labelRegisterWith,
                                 icon: ImageDisplay(imageFromProject: 'assets/images/google_image_logo.png', size: 14),
@@ -220,6 +224,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               ),
                               const SizedBox(height: 16),
                               MainButton(
+                                busyGate: _gate,
                                 onPressed: () async {
                                   FormController().clearAllControllers();
                                   Navigator.of(

@@ -1,11 +1,14 @@
 import 'package:espace_famille/widgets/widget_service.dart';
 import 'package:flutter/material.dart';
 
+import 'buttons_busy_gate.dart';
+
 ///********************************************************************/////
 /// MAIN BUTTON
 /// *******************************************************************////
 
 class MainButton extends StatefulWidget {
+  final ButtonsBusyGate busyGate;
   final Future<void> Function()? onPressed;
   final String buttonLabel;
   final Color? foregroundColor;
@@ -19,6 +22,7 @@ class MainButton extends StatefulWidget {
   const MainButton({
     super.key,
     this.buttonLabel = '',
+    required this.busyGate,
     this.onPressed,
     this.foregroundColor,
     this.backgroundColor,
@@ -39,6 +43,10 @@ class _MainButtonState extends State<MainButton> {
   final Color _secondaryColor = Colors.white;
 
   Color _getBackgroundColor() {
+    if (widget.busyGate.busy && !_loadingStateTrigger) {
+      return Colors.grey;
+    }
+
     if (widget.backgroundColor != null) {
       return widget.backgroundColor!;
     }
@@ -51,6 +59,9 @@ class _MainButtonState extends State<MainButton> {
   }
 
   Color _getForegroundColor() {
+    if (widget.busyGate.busy && !_loadingStateTrigger) {
+      return Colors.white;
+    }
     if (widget.foregroundColor != null) {
       return widget.foregroundColor!;
     }
@@ -64,49 +75,60 @@ class _MainButtonState extends State<MainButton> {
 
   @override
   Widget build(BuildContext context) {
-    return ElevatedButton.icon(
-      onPressed: () async {
-        if (!_loadingStateTrigger) {
-          setState(() {
-            _loadingStateTrigger = true;
-          });
+    return AnimatedBuilder(
+      animation: widget.busyGate,
+      builder: (context, _) {
+        final disabled = widget.busyGate.busy && !_loadingStateTrigger;
+        return ElevatedButton.icon(
+          onPressed: (widget.onPressed == null || disabled)
+              ? null
+              : () async {
+                  if (_loadingStateTrigger) return;
+                  if (!widget.busyGate.tryLock()) return;
 
-          if (widget.onPressed != null) {
-            await widget.onPressed!().whenComplete(() {
-              _loadingStateTrigger = false;
-              if (mounted) {
-                setState(() {});
+                  setState(() => _loadingStateTrigger = true);
+
+                  try {
+                    await widget.onPressed!.call();
+                  } catch (e, st) {
+                    rethrow; // ou gère sans rethrow si tu préfères
+                  } finally {
+                    widget.busyGate.unlock();
+                    if (mounted) {
+                      setState(() => _loadingStateTrigger = false);
+                    } else {
+                      _loadingStateTrigger = false;
+                    }
+                  }
+                },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: _getBackgroundColor(),
+            foregroundColor: _getForegroundColor(),
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            textStyle: const TextStyle(fontWeight: FontWeight.bold),
+            elevation: widget.elevation,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: widget.bordered ? BorderSide(color: _getForegroundColor().withOpacity(0.4)) : BorderSide.none,
+            ),
+          ),
+          icon: _loadingStateTrigger ? SizedBox.shrink() : SizedBox(height: 20, child: widget.icon),
+          iconAlignment: widget.iconAlignment,
+          label: Builder(
+            builder: (context) {
+              if (_loadingStateTrigger) {
+                return SizedBox(
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(color: _getForegroundColor(), strokeWidth: 2.5),
+                );
+              } else {
+                return Text(widget.buttonLabel);
               }
-            });
-          }
-        }
+            },
+          ),
+        );
       },
-      style: ElevatedButton.styleFrom(
-        backgroundColor: _getBackgroundColor(),
-        foregroundColor: _getForegroundColor(),
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        textStyle: const TextStyle(fontWeight: FontWeight.bold),
-        elevation: widget.elevation,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: widget.bordered ? BorderSide(color: _getForegroundColor().withOpacity(0.4)) : BorderSide.none,
-        ),
-      ),
-      icon: _loadingStateTrigger ? SizedBox.shrink() : SizedBox(height: 20, child: widget.icon),
-      iconAlignment: widget.iconAlignment,
-      label: Builder(
-        builder: (context) {
-          if (_loadingStateTrigger) {
-            return SizedBox(
-              height: 20,
-              width: 20,
-              child: CircularProgressIndicator(color: _getForegroundColor(), strokeWidth: 2.5),
-            );
-          } else {
-            return Text(widget.buttonLabel);
-          }
-        },
-      ),
     );
   }
 }
@@ -118,6 +140,7 @@ class _MainButtonState extends State<MainButton> {
 class SmallButton extends StatefulWidget {
   final void Function()? onPressed;
   final Future<void> Function()? onPressedAsync;
+  final ButtonsBusyGate busyGate;
   final IconData iconData;
   final double elevation;
   final ShapeBorder shape;
@@ -131,6 +154,7 @@ class SmallButton extends StatefulWidget {
     super.key,
     this.onPressed,
     this.onPressedAsync,
+    required this.busyGate,
     required this.iconData,
     this.elevation = 2,
     this.shape = const CircleBorder(),
@@ -149,6 +173,10 @@ class _SmallButtonState extends State<SmallButton> {
   bool _loadingStateTrigger = false;
 
   Color _getbackgroundColor() {
+    if (widget.busyGate.busy && !_loadingStateTrigger) {
+      return Colors.grey;
+    }
+
     if (widget.backgroundColor != null) {
       return widget.backgroundColor!;
     }
@@ -161,6 +189,10 @@ class _SmallButtonState extends State<SmallButton> {
   }
 
   Color _getforegroundColor() {
+    if (widget.busyGate.busy && !_loadingStateTrigger) {
+      return Colors.white;
+    }
+
     if (widget.foregroundColor != null) {
       return widget.foregroundColor!;
     }
@@ -174,36 +206,44 @@ class _SmallButtonState extends State<SmallButton> {
 
   @override
   Widget build(BuildContext context) {
-    return RawMaterialButton(
-      onPressed: widget.onPressedAsync != null
-          ? () async {
-              if (_loadingStateTrigger) return;
+    return AnimatedBuilder(
+      animation: widget.busyGate,
+      builder: (context, _) {
+        final disabled = widget.busyGate.busy && !_loadingStateTrigger;
+        return RawMaterialButton(
+          onPressed: (widget.onPressedAsync != null && !disabled)
+              ? () async {
+                  if (_loadingStateTrigger) return;
+                  if (!widget.busyGate.tryLock()) return;
 
-              if (!mounted) return; // if the widget not existent
+                  if (!mounted) return; // if the widget not existent
 
-              setState(() {
-                _loadingStateTrigger = true;
-              });
-
-              try {
-                await widget.onPressedAsync!();
-              } finally {
-                if (mounted) {
-                  // if the widget is still existent
                   setState(() {
-                    _loadingStateTrigger = false;
+                    _loadingStateTrigger = true;
                   });
+
+                  try {
+                    await widget.onPressedAsync!();
+                  } finally {
+                    if (mounted) {
+                      // if the widget is still existent
+                      widget.busyGate.unlock();
+                      setState(() {
+                        _loadingStateTrigger = false;
+                      });
+                    }
+                  }
                 }
-              }
-            }
-          : widget.onPressed,
-      elevation: widget.elevation,
-      constraints: BoxConstraints(minWidth: widget.size, minHeight: widget.size),
-      shape: widget.shape,
-      fillColor: _getbackgroundColor(),
-      child: _loadingStateTrigger
-          ? WidgetService().loadingCircle(size: widget.size / 2)
-          : Icon(widget.iconData, color: _getforegroundColor(), size: widget.iconSize),
+              : widget.onPressed,
+          elevation: widget.elevation,
+          constraints: BoxConstraints(minWidth: widget.size, minHeight: widget.size),
+          shape: widget.shape,
+          fillColor: _getbackgroundColor(),
+          child: _loadingStateTrigger
+              ? WidgetService().loadingCircle(size: widget.size / 2)
+              : Icon(widget.iconData, color: _getforegroundColor(), size: widget.iconSize),
+        );
+      },
     );
   }
 }
