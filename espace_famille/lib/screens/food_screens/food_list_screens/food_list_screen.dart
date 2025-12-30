@@ -17,7 +17,7 @@ import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:espace_famille/widgets/clickable_image_display.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/shimmers_loading_state_handler.dart';
-import 'package:espace_famille/widgets/widget_service.dart';
+import 'package:espace_famille/widgets/loading_circle.dart';
 import 'package:flutter/material.dart';
 
 class FoodListScreen extends StatefulWidget {
@@ -176,7 +176,7 @@ class _FoodListScreenState extends State<FoodListScreen> {
               });
             },
       backgroundColor: backgroundColor,
-      child: _multipleSelectActionLoading ? WidgetService().loadingCircle(size: 20) : Icon(iconData, color: foregroundColor),
+      child: _multipleSelectActionLoading ? LoadingCircle(size: 20) : Icon(iconData, color: foregroundColor),
     );
   }
 

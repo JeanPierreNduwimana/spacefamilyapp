@@ -6,7 +6,7 @@ import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/utils/firebase_collections.dart';
 import 'package:espace_famille/utils/helpers.dart';
 import 'package:espace_famille/widgets/image_display.dart';
-import 'package:espace_famille/widgets/widget_service.dart';
+import 'package:espace_famille/widgets/loading_circle.dart';
 import 'package:flutter/material.dart';
 
 class CommentCard extends StatefulWidget {
@@ -64,10 +64,7 @@ class _CommentCardState extends State<CommentCard> {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
-                            widget.comment.ownerName,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
+                          child: Text(widget.comment.ownerName, style: const TextStyle(fontWeight: FontWeight.bold)),
                         ),
                         Text(
                           Helpers().displayTimeDuration(widget.comment.date),
@@ -111,7 +108,7 @@ class _CommentCardState extends State<CommentCard> {
                             child: Row(
                               children: [
                                 _likeManagerIsLoading
-                                    ? WidgetService().loadingCircle(color: _screenColor.shade400, size: 18)
+                                    ? LoadingCircle(color: _screenColor.shade400, size: 18)
                                     : Icon(
                                         _commentLikedByUser ? Icons.favorite : Icons.favorite_outline,
                                         color: _screenColor.shade400,
@@ -161,11 +158,8 @@ class _CommentCardState extends State<CommentCard> {
               child: Column(
                 children: widget.comment.replies
                     .map(
-                      (reply) => ReplyCard(
-                        reply: reply,
-                        relatedPostId: widget.relatedPostId,
-                        screenContext: widget.screenContext,
-                      ),
+                      (reply) =>
+                          ReplyCard(reply: reply, relatedPostId: widget.relatedPostId, screenContext: widget.screenContext),
                     )
                     .toList(),
               ),

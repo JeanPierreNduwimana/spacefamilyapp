@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:espace_famille/widgets/widget_service.dart';
+import 'package:espace_famille/widgets/loading_circle.dart';
 import 'package:flutter/material.dart';
 
 class ImageDisplay extends StatelessWidget {
@@ -60,7 +60,7 @@ class ImageDisplay extends StatelessWidget {
     loadingbuilder(child, loadingProgress) {
       if (loadingProgress == null) return child;
       return Center(
-        child: WidgetService().loadingCircle(color: Colors.redAccent, size: size),
+        child: LoadingCircle(color: Colors.redAccent, size: size),
       );
     }
 

@@ -4,7 +4,7 @@ import 'package:espace_famille/screens/home_page_screen.dart';
 import 'package:espace_famille/screens/member_screens/member_profile_screen.dart';
 import 'package:espace_famille/screens/posts_screens/posts_screen.dart';
 import 'package:espace_famille/utils/current_user_provider.dart';
-import 'package:espace_famille/widgets/widget_service.dart';
+import 'package:espace_famille/widgets/loading_circle.dart';
 import 'package:flutter/material.dart';
 import 'package:persistent_bottom_nav_bar_v2/persistent_bottom_nav_bar_v2.dart';
 import 'package:provider/provider.dart';
@@ -24,7 +24,7 @@ class _MainScreenState extends State<MainScreen> {
     final provider = context.watch<CurrentUserProvider>();
     if (provider.initialWaiting) {
       return Scaffold(
-        body: Center(child: WidgetService().loadingCircle(color: _accentColor, size: 24)),
+        body: Center(child: LoadingCircle(color: _accentColor, size: 24)),
       );
     }
     return PersistentTabView(

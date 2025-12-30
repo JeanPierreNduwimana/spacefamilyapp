@@ -1,4 +1,4 @@
-import 'package:espace_famille/widgets/widget_service.dart';
+import 'package:espace_famille/widgets/loading_circle.dart';
 import 'package:flutter/material.dart';
 
 import 'buttons_busy_gate.dart';
@@ -246,7 +246,7 @@ class _SmallButtonState extends State<SmallButton> {
           shape: widget.shape,
           fillColor: _getbackgroundColor(),
           child: _loadingStateTrigger
-              ? WidgetService().loadingCircle(size: widget.size / 2)
+              ? LoadingCircle(size: widget.size / 2)
               : Icon(widget.iconData, color: _getforegroundColor(), size: widget.iconSize),
         );
       },

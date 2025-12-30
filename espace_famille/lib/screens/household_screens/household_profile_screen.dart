@@ -10,7 +10,7 @@ import 'package:espace_famille/utils/helpers.dart';
 import 'package:espace_famille/widgets/custom_builders.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
-import 'package:espace_famille/widgets/widget_service.dart';
+import 'package:espace_famille/widgets/loading_circle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -98,7 +98,7 @@ class _HouseholdProfileScreenState extends State<HouseholdProfileScreen> {
         }
 
         if (snapshot.connectionState == ConnectionState.waiting && _householdDetails == null) {
-          return Center(child: WidgetService().loadingCircle(color: _screenColor));
+          return Center(child: LoadingCircle(color: _screenColor));
         }
 
         final household = snapshot.data ?? _householdDetails ?? screenContext.household;

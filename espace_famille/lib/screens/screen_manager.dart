@@ -6,7 +6,7 @@ import 'package:espace_famille/screens/household_screens/no_household_screen.dar
 import 'package:espace_famille/screens/signin_screen.dart';
 import 'package:espace_famille/services/food_service.dart';
 import 'package:espace_famille/utils/current_user_provider.dart';
-import 'package:espace_famille/widgets/widget_service.dart';
+import 'package:espace_famille/widgets/loading_circle.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -49,7 +49,7 @@ abstract class ScreenManagerBase<TCtx> extends StatefulWidget {
         child: Column(
           children: [
             Text('En attente...'),
-            WidgetService().loadingCircle(size: 20, color: Colors.red),
+            LoadingCircle(size: 20, color: Colors.red),
           ],
         ),
       ),

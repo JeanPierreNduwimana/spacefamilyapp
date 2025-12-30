@@ -12,7 +12,7 @@ import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/image_uploader.dart';
 import 'package:espace_famille/widgets/message_display.dart';
-import 'package:espace_famille/widgets/widget_service.dart';
+import 'package:espace_famille/widgets/loading_circle.dart';
 import 'package:flutter/material.dart';
 
 class DialogCreateEditPost {
@@ -202,7 +202,7 @@ class DialogCreateEditPost {
                                 },
                           buttonLabel: isEditing ? 'Modifier' : 'Envoyer',
                           icon: isCreateOrEditButtonLoading
-                              ? WidgetService().loadingCircle(color: Colors.white, size: 18)
+                              ? LoadingCircle(color: Colors.white, size: 18)
                               : Icon(isEditing ? Icons.edit : Icons.send),
                           foregroundColor: isEditing ? Colors.orange : _screenColor,
                           backgroundColor: isEditing ? Colors.orange.shade50 : _screenColor.shade50,

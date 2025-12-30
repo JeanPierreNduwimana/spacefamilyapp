@@ -6,7 +6,7 @@ import 'package:espace_famille/services/household_service.dart';
 import 'package:espace_famille/widgets/buttons.dart';
 import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
-import 'package:espace_famille/widgets/widget_service.dart';
+import 'package:espace_famille/widgets/loading_circle.dart';
 import 'package:flutter/material.dart';
 
 class NoHouseholdScreen extends StatefulWidget {
@@ -26,6 +26,7 @@ class _NoHouseholdScreenState extends State<NoHouseholdScreen> {
     _gate.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     return UserOnlyScreenManager(
@@ -255,7 +256,7 @@ class _NoHouseholdScreenState extends State<NoHouseholdScreen> {
                     }
                   },
                   buttonLabel: 'Join',
-                  icon: _isLoadingOkButton ? WidgetService().loadingCircle() : const Icon(Icons.login),
+                  icon: _isLoadingOkButton ? LoadingCircle() : const Icon(Icons.login),
                   backgroundColor: Colors.cyan,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),

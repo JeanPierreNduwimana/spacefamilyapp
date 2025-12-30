@@ -4,7 +4,7 @@ import 'package:espace_famille/models/food_models.dart';
 import 'package:espace_famille/services/food_service.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
 import 'package:espace_famille/widgets/clickable_image_display.dart';
-import 'package:espace_famille/widgets/widget_service.dart';
+import 'package:espace_famille/widgets/loading_circle.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -103,7 +103,7 @@ class FoodDetailDialog {
                             if (snapshot.connectionState != ConnectionState.done ||
                                 !snapshot.hasData ||
                                 isAddingToSavedFood) {
-                              return WidgetService().loadingCircle(color: Colors.redAccent, size: 30);
+                              return LoadingCircle(color: Colors.redAccent, size: 30);
                             }
 
                             if (snapshot.hasError) {

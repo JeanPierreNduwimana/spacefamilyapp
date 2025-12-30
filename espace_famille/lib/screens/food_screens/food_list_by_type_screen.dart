@@ -8,7 +8,7 @@ import 'package:espace_famille/utils/helpers.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/message_display.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
-import 'package:espace_famille/widgets/widget_service.dart';
+import 'package:espace_famille/widgets/loading_circle.dart';
 import 'package:flutter/material.dart';
 
 /// This class shows a liste of types of groceries
@@ -57,7 +57,7 @@ class _FoodListByTypeScreenState extends State<FoodListByTypeScreen> {
                   end: Alignment.bottomCenter,
                 ),
               ),
-              child: Center(child: WidgetService().loadingCircle(color: Colors.redAccent)),
+              child: Center(child: LoadingCircle(color: Colors.redAccent)),
             );
           }
 

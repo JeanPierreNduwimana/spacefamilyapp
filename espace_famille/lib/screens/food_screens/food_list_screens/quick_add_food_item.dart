@@ -6,7 +6,7 @@ import 'package:espace_famille/models/food_models.dart';
 import 'package:espace_famille/services/food_service.dart';
 import 'package:espace_famille/utils/error_handling.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
-import 'package:espace_famille/widgets/widget_service.dart';
+import 'package:espace_famille/widgets/loading_circle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -86,7 +86,12 @@ class _QuickAddFoodItemState extends State<QuickAddFoodItem> {
                   border: Border.all(color: Colors.redAccent, width: 1.6),
                   shape: BoxShape.circle,
                   boxShadow: [
-                    BoxShadow(color: Colors.redAccent.withOpacity(0.12), blurRadius: 10, spreadRadius: 3, offset: Offset(0, 4)),
+                    BoxShadow(
+                      color: Colors.redAccent.withOpacity(0.12),
+                      blurRadius: 10,
+                      spreadRadius: 3,
+                      offset: Offset(0, 4),
+                    ),
                   ],
                 ),
                 child: AnimatedSwitcher(
@@ -112,7 +117,10 @@ class _QuickAddFoodItemState extends State<QuickAddFoodItem> {
                 ? Card(
                     margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
                     color: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: Colors.redAccent.withOpacity(0.15))),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      side: BorderSide(color: Colors.redAccent.withOpacity(0.15)),
+                    ),
                     child: Padding(
                       padding: const EdgeInsets.all(10),
                       child: Row(
@@ -219,7 +227,7 @@ class _QuickAddFoodItemState extends State<QuickAddFoodItem> {
                                 borderRadius: BorderRadius.all(Radius.circular(8)),
                               ),
                             ),
-                            icon: _quickAddLoadingState ? WidgetService().loadingCircle() : Icon(Icons.add),
+                            icon: _quickAddLoadingState ? LoadingCircle() : Icon(Icons.add),
                           ),
                         ],
                       ),

@@ -6,11 +6,10 @@ import 'package:espace_famille/screens/posts_screens/comment_card.dart';
 import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
 import 'package:espace_famille/widgets/shimmers_loading_state_handler.dart';
-import 'package:espace_famille/widgets/widget_service.dart';
+import 'package:espace_famille/widgets/loading_circle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-WidgetService _designService = WidgetService();
 bool isloading = false;
 
 class PostCommentsScreen extends StatefulWidget {
@@ -195,14 +194,14 @@ class _PostCommentsScreenState extends State<PostCommentsScreen> {
       future: Future.delayed(const Duration(seconds: 2)),
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return Center(child: WidgetService().loadingCircle(color: _sreenColor));
+          return Center(child: LoadingCircle(color: _sreenColor));
         }
         return Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               SizedBox(height: 40),
-              WidgetService().loadingCircle(),
+              LoadingCircle(),
               SizedBox(height: 20),
               Text(message),
               SizedBox(height: 20),

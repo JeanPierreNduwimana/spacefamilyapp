@@ -1,4 +1,4 @@
-import 'package:espace_famille/widgets/widget_service.dart';
+import 'package:espace_famille/widgets/loading_circle.dart';
 import 'package:flutter/material.dart';
 
 class CustomFutureBuilder<T> extends StatelessWidget {
@@ -20,7 +20,7 @@ class CustomFutureBuilder<T> extends StatelessWidget {
         final isLoading = snapshot.connectionState == ConnectionState.waiting;
 
         if (isLoading) {
-          return Center(child: WidgetService().loadingCircle(color: color));
+          return LoadingCircle(color: color);
         }
 
         if (!snapshot.hasData) {
@@ -49,7 +49,7 @@ class CustomStreamBuilder<T> extends StatelessWidget {
         }
         final isLoading = snapshot.connectionState == ConnectionState.waiting;
         if (isLoading) {
-          return Center(child: WidgetService().loadingCircle(color: color));
+          return LoadingCircle(color: color);
         }
         if (!snapshot.hasData) {
           return Center(child: Text('No data available'));

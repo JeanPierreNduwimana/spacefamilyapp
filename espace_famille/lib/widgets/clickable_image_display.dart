@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:espace_famille/widgets/buttons.dart';
 import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:espace_famille/widgets/message_display.dart';
-import 'package:espace_famille/widgets/widget_service.dart';
+import 'package:espace_famille/widgets/loading_circle.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 
@@ -224,7 +224,7 @@ class ClickableImageDisplay extends ImageDisplay {
                                 backgroundColor: Colors.redAccent,
                                 foregroundColor: Colors.white,
                                 padding: const EdgeInsets.symmetric(vertical: 12),
-                                icon: uploading ? WidgetService().loadingCircle(color: Colors.white, size: 20) : null,
+                                icon: uploading ? LoadingCircle(color: Colors.white, size: 20) : null,
                                 iconAlignment: IconAlignment.end,
                               ),
                             ),

@@ -12,7 +12,7 @@ import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/image_uploader.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
-import 'package:espace_famille/widgets/widget_service.dart';
+import 'package:espace_famille/widgets/loading_circle.dart';
 import 'package:flutter/material.dart';
 
 class MemberProfileEditScreen extends StatefulWidget {
@@ -247,9 +247,7 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
               child: MainButton(
                 busyGate: _gate,
                 onPressed: _isSaving ? null : () async => _saveProfile(screenContext),
-                icon: _isSaving
-                    ? WidgetService().loadingCircle(color: Colors.white, size: 18)
-                    : const Icon(Icons.save_rounded),
+                icon: _isSaving ? LoadingCircle(color: Colors.white, size: 18) : const Icon(Icons.save_rounded),
                 buttonLabel: _isSaving ? 'Enregistrement...' : 'Enregistrer les modifications',
                 backgroundColor: _screenColor,
                 foregroundColor: Colors.white,

@@ -2,10 +2,8 @@ import 'package:espace_famille/widgets/buttons.dart';
 import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
 import 'package:flutter/material.dart';
-
 import '../generated/l10n.dart';
 import '../utils/form_controllers.dart';
-import '../widgets/widget_service.dart';
 
 class AboutUsScreen extends StatefulWidget {
   const AboutUsScreen({super.key});
@@ -13,8 +11,6 @@ class AboutUsScreen extends StatefulWidget {
   @override
   State<AboutUsScreen> createState() => _AboutUsScreenState();
 }
-
-WidgetService _designService = WidgetService();
 
 class _AboutUsScreenState extends State<AboutUsScreen> {
   final ButtonsBusyGate _gate = ButtonsBusyGate();

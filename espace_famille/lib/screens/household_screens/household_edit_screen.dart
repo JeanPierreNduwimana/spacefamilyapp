@@ -10,7 +10,7 @@ import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/image_uploader.dart';
 import 'package:espace_famille/widgets/message_display.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
-import 'package:espace_famille/widgets/widget_service.dart';
+import 'package:espace_famille/widgets/loading_circle.dart';
 import 'package:flutter/material.dart';
 
 class HouseholdEditScreen extends StatefulWidget {
@@ -220,9 +220,7 @@ class _HouseholdEditScreenState extends State<HouseholdEditScreen> {
               width: double.infinity,
               child: MainButton(
                 busyGate: _gate,
-                icon: _isSaving
-                    ? WidgetService().loadingCircle(color: Colors.white)
-                    : const Icon(Icons.save_outlined),
+                icon: _isSaving ? LoadingCircle(color: Colors.white) : const Icon(Icons.save_outlined),
                 onPressed: _isSaving
                     ? null
                     : () async {

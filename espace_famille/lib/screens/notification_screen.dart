@@ -2,7 +2,7 @@ import 'package:espace_famille/widgets/message_display.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
 import 'package:flutter/material.dart';
 
-import '../widgets/widget_service.dart';
+import '../widgets/loading_circle.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -10,8 +10,6 @@ class NotificationsScreen extends StatefulWidget {
   @override
   State<NotificationsScreen> createState() => _NotificationsScreenState();
 }
-
-WidgetService _designService = WidgetService();
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
   final List<Map<String, dynamic>> notifications = [

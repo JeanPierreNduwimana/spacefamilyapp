@@ -3,7 +3,7 @@ import 'package:espace_famille/services/posts_services.dart';
 import 'package:espace_famille/utils/firebase_collections.dart';
 import 'package:espace_famille/utils/helpers.dart';
 import 'package:espace_famille/widgets/image_display.dart';
-import 'package:espace_famille/widgets/widget_service.dart';
+import 'package:espace_famille/widgets/loading_circle.dart';
 import 'package:flutter/material.dart';
 import 'package:espace_famille/models/posts_models.dart';
 
@@ -55,7 +55,9 @@ class _ReplyCardState extends State<ReplyCard> {
               children: [
                 Row(
                   children: [
-                    Expanded(child: Text(widget.reply.ownerName, style: const TextStyle(fontWeight: FontWeight.bold))),
+                    Expanded(
+                      child: Text(widget.reply.ownerName, style: const TextStyle(fontWeight: FontWeight.bold)),
+                    ),
                     Text(
                       Helpers().displayTimeDuration(widget.reply.date),
                       style: const TextStyle(color: Colors.grey, fontSize: 12),
@@ -69,7 +71,7 @@ class _ReplyCardState extends State<ReplyCard> {
                   children: [
                     IconButton(
                       icon: _likeManagerIsLoading
-                          ? WidgetService().loadingCircle(color: _screenColor.shade400, size: 18)
+                          ? LoadingCircle(color: _screenColor.shade400, size: 18)
                           : Icon(
                               _replyLikedByUser ? Icons.favorite : Icons.favorite_outline,
                               color: _screenColor.shade400,

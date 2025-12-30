@@ -10,7 +10,7 @@ import 'package:espace_famille/widgets/buttons.dart';
 import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/image_uploader.dart';
-import 'package:espace_famille/widgets/widget_service.dart';
+import 'package:espace_famille/widgets/loading_circle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -253,7 +253,7 @@ class AddFoodDialog {
       stream: savedFoodToStream,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return Center(child: WidgetService().loadingCircle(color: Colors.cyan));
+          return LoadingCircle(color: Colors.cyan);
         }
 
         if (snapshot.hasError) {

@@ -2,6 +2,7 @@ import 'package:espace_famille/models/context_models.dart';
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/screens/about_us_screen.dart';
 import 'package:espace_famille/screens/household_screens/household_profile_screen.dart';
+import 'package:espace_famille/screens/member_screens/member_profile_edit_screen.dart';
 import 'package:espace_famille/screens/notification_screen.dart';
 import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/screens/signin_screen.dart';
@@ -15,8 +16,9 @@ import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:espace_famille/widgets/custom_builders.dart';
 import 'package:espace_famille/widgets/image_display.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
-import 'package:espace_famille/widgets/widget_service.dart';
+import 'package:espace_famille/widgets/loading_circle.dart';
 import 'package:flutter/material.dart';
+import 'package:persistent_bottom_nav_bar_v2/persistent_bottom_nav_bar_v2.dart';
 import 'package:provider/provider.dart';
 
 class MemberProfileScreen extends StatefulWidget {
@@ -398,7 +400,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                           }
                         },
                   buttonLabel: isSaving ? 'Enregistrement...' : 'Enregistrer',
-                  icon: isSaving ? WidgetService().loadingCircle(color: Colors.white, size: 20) : const Icon(Icons.save_rounded),
+                  icon: isSaving ? LoadingCircle(color: Colors.white, size: 20) : const Icon(Icons.save_rounded),
                   backgroundColor: _screenColor,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
@@ -667,7 +669,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
       iconColor: _screenColor,
       title: 'Edit Profile',
       subtitle: 'Personnalise tes informations et ta photo.',
-      onTap: () => Navigator.pushNamed(context, '/edit_profile'),
+      onTap: () => pushScreen(context, screen: MemberProfileEditScreen()),
     );
   }
 
