@@ -264,7 +264,7 @@ class DialogCreateEditPost {
         );
       }
 
-      FormController().clearAllControllers();
+      FormController.clearPostControllers();
       setState(() {
         _uploadedImageFile = null;
       });

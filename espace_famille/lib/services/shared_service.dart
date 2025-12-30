@@ -67,7 +67,7 @@ class SharedService {
     }, defaultValue: null);
 
     if (result != null) {
-      FormController().clearAllControllers();
+      FormController.clearSignUpControllers();
       Navigator.of(
         context,
         rootNavigator: true,
@@ -99,4 +99,5 @@ class SharedService {
       await ref.delete();
     });
   }
+
 }

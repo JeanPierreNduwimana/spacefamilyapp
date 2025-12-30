@@ -160,7 +160,7 @@ class DialogReplyTo {
                                   await PostsService().increaseCommentCount(relatedPostId, screenContext.household.id);
                                 }
 
-                                FormController().clearAllControllers();
+                                FormController.clearReplyController();
                               },
                               icon: const Icon(Icons.send),
                               label: Text(S.of(context).buttonSend),
@@ -178,4 +178,5 @@ class DialogReplyTo {
       },
     );
   }
+
 }
