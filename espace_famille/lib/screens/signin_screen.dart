@@ -177,7 +177,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                 buttonLabel: S.of(context).buttonCreateAccont,
                                 mainButton: false,
                                 onPressed: () async {
-                                  FormController().clearAllControllers();
+                                  FormController.clearSignInControllers();
                                   Navigator.of(
                                     context,
                                   ).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => SignUpScreen()), (route) => false);

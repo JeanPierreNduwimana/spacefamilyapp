@@ -226,7 +226,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               MainButton(
                                 busyGate: _gate,
                                 onPressed: () async {
-                                  FormController().clearAllControllers();
+                                  FormController.clearSignUpControllers();
                                   Navigator.of(
                                     context,
                                   ).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => SignInScreen()), (route) => false);
@@ -295,4 +295,5 @@ class _SignUpScreenState extends State<SignUpScreen> {
       });
     }
   }
+
 }

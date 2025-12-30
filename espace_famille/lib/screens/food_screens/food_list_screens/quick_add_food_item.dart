@@ -35,9 +35,6 @@ class _QuickAddFoodItemState extends State<QuickAddFoodItem> {
 
   @override
   Widget build(BuildContext context) {
-    FormController().clearAllControllers();
-    FormController.quantite_aliment_controller.text = '0';
-
     return StatefulBuilder(
       builder: (context, quickAddState) {
         if (_quickAddActive) {
@@ -76,6 +73,7 @@ class _QuickAddFoodItemState extends State<QuickAddFoodItem> {
                 _quickAddActive = !_quickAddActive;
                 if (_quickAddActive) {
                   _secondsRemaining = 20;
+                  FormController.clearQuickAddControllers();
                 }
                 quickAddState(() {});
               },
@@ -216,6 +214,7 @@ class _QuickAddFoodItemState extends State<QuickAddFoodItem> {
                                 quickAddState(() {
                                   _quickAddLoadingState = false;
                                   _quickAddActive = false;
+                                  FormController.clearQuickAddControllers();
                                 });
                               }
                             },
