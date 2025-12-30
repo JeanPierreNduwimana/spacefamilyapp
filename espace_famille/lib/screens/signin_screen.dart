@@ -99,7 +99,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             child: Column(
                               children: [
                                 TextFormField(
-                                  controller: FormController.username_controller,
+                                  controller: FormController.usernameController,
                                   cursorColor: _accentColor,
                                   keyboardType: TextInputType.name,
                                   maxLength: 16,
@@ -108,11 +108,11 @@ class _SignInScreenState extends State<SignInScreen> {
                                     icon: Icons.person_outline,
                                   ).copyWith(counterText: ''),
                                   validator: (value) =>
-                                      ErrorHandling.errorUsernameController(FormController.username_controller.text),
+                                      ErrorHandling.errorUsernameController(FormController.usernameController.text),
                                 ),
                                 const SizedBox(height: 16),
                                 TextFormField(
-                                  controller: FormController.password_controller,
+                                  controller: FormController.passwordController,
                                   cursorColor: _accentColor,
                                   obscureText: !_isPasswordVisible,
                                   keyboardType: TextInputType.visiblePassword,
@@ -132,7 +132,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                     ),
                                   ),
                                   validator: (value) =>
-                                      ErrorHandling.errorEmptyField(FormController.password_controller.text),
+                                      ErrorHandling.errorEmptyField(FormController.passwordController.text),
                                 ),
                               ],
                             ),
@@ -225,8 +225,8 @@ class _SignInScreenState extends State<SignInScreen> {
   Future<void> _signInRequest() async {
     if (_connexionFormKey.currentState!.validate()) {
       LogInRequest logInRequest = LogInRequest(
-        FormController.username_controller.text,
-        FormController.password_controller.text,
+        FormController.usernameController.text,
+        FormController.passwordController.text,
       );
       await SharedService().logIn(context, logInRequest);
     }

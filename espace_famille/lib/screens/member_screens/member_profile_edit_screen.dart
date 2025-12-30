@@ -75,8 +75,8 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
 
   void _prefillFields(Member member) {
     if (_initialized) return;
-    FormController.displayNameProfile_controller.text = member.displayName;
-    FormController.descriptionProfile_controller.text = member.profileDescr;
+    FormController.profileDisplayNameController.text = member.displayName;
+    FormController.profileDescriptionController.text = member.profileDescr;
     _initialized = true;
   }
 
@@ -190,7 +190,7 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
             ),
             const SizedBox(height: 18),
             TextFormField(
-              controller: FormController.displayNameProfile_controller,
+              controller: FormController.profileDisplayNameController,
               decoration: InputDecoration(
                 labelText: 'Nom affiché',
                 hintText: 'Ton surnom préféré',
@@ -205,7 +205,7 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
             ),
             const SizedBox(height: 12),
             TextFormField(
-              controller: FormController.descriptionProfile_controller,
+              controller: FormController.profileDescriptionController,
               decoration: InputDecoration(
                 labelText: 'Description',
                 hintText: 'En quelques mots (max 80 caractères)',
@@ -327,8 +327,8 @@ class _MemberProfileEditScreenState extends State<MemberProfileEditScreen> {
     final updatedMember = Member(
       id: screenContext.member.id,
       username: screenContext.member.username,
-      displayName: FormController.displayNameProfile_controller.text.trim(),
-      profileDescr: FormController.descriptionProfile_controller.text.trim(),
+      displayName: FormController.profileDisplayNameController.text.trim(),
+      profileDescr: FormController.profileDescriptionController.text.trim(),
       profileImgUrl: profileImageUrl,
       birthday: screenContext.member.birthday,
       lastHouseholdSelected: screenContext.member.lastHouseholdSelected,

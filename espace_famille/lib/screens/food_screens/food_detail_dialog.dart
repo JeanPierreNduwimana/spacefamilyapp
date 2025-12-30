@@ -148,20 +148,20 @@ class FoodDetailDialog {
   }
 
   Widget _showDescription(StateSetter setstate) {
-    FormController.descr_aliment_controller.text = food.description;
+    FormController.foodDescrController.text = food.description;
 
     textfieldSetState() async {
-      if (FormController.descr_aliment_controller.text != food.description) {
+      if (FormController.foodDescrController.text != food.description) {
         FocusScope.of(foodsContext.context).unfocus();
         setstate(() {
           descriptionLoading = true;
         });
-        food.description = FormController.descr_aliment_controller.text;
+        food.description = FormController.foodDescrController.text;
         await FoodService().updateFood(foodsContext, food);
       }
       setstate(() {
         descriptionLoading = false;
-        FormController.descr_aliment_controller.text = food.description;
+        FormController.foodDescrController.text = food.description;
         enableTextfield = !enableTextfield;
       });
     }
@@ -177,7 +177,7 @@ class FoodDetailDialog {
     if (enableTextfield) {
       return TextField(
         autofocus: true,
-        controller: FormController.descr_aliment_controller,
+        controller: FormController.foodDescrController,
         cursorColor: Colors.redAccent,
         keyboardType: TextInputType.text,
         maxLength: 100,

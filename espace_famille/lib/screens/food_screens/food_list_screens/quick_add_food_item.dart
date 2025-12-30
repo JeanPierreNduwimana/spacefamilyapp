@@ -127,7 +127,7 @@ class _QuickAddFoodItemState extends State<QuickAddFoodItem> {
                             child: Form(
                               key: _foodNameFormKey,
                               child: TextFormField(
-                                controller: FormController.nom_aliment_controller,
+                                controller: FormController.foodNameController,
                                 cursorColor: Colors.redAccent,
                                 keyboardType: TextInputType.name,
                                 maxLength: 48,
@@ -143,8 +143,7 @@ class _QuickAddFoodItemState extends State<QuickAddFoodItem> {
                                     borderSide: BorderSide(color: Colors.cyan, width: 2.0),
                                   ),
                                 ),
-                                validator: (value) =>
-                                    ErrorHandling.errorEmptyField(FormController.nom_aliment_controller.text),
+                                validator: (value) => ErrorHandling.errorEmptyField(FormController.foodNameController.text),
                               ),
                             ),
                           ),
@@ -153,16 +152,16 @@ class _QuickAddFoodItemState extends State<QuickAddFoodItem> {
                               children: [
                                 IconButton(
                                   onPressed: () {
-                                    final currentValue = int.tryParse(FormController.quantite_aliment_controller.text) ?? 0;
+                                    final currentValue = int.tryParse(FormController.foodQuantitytController.text) ?? 0;
                                     if (currentValue > 0) {
-                                      FormController.quantite_aliment_controller.text = (currentValue - 1).toString();
+                                      FormController.foodQuantitytController.text = (currentValue - 1).toString();
                                     }
                                   },
                                   icon: const Icon(Icons.remove, color: Colors.redAccent),
                                 ),
                                 Expanded(
                                   child: TextField(
-                                    controller: FormController.quantite_aliment_controller,
+                                    controller: FormController.foodQuantitytController,
                                     cursorColor: Colors.redAccent,
                                     keyboardType: const TextInputType.numberWithOptions(signed: false, decimal: false),
                                     maxLength: 2,
@@ -179,9 +178,9 @@ class _QuickAddFoodItemState extends State<QuickAddFoodItem> {
                                 ),
                                 IconButton(
                                   onPressed: () {
-                                    final currentValue = int.tryParse(FormController.quantite_aliment_controller.text) ?? 0;
+                                    final currentValue = int.tryParse(FormController.foodQuantitytController.text) ?? 0;
                                     if (currentValue < 99) {
-                                      FormController.quantite_aliment_controller.text = (currentValue + 1).toString();
+                                      FormController.foodQuantitytController.text = (currentValue + 1).toString();
                                     }
                                   },
                                   icon: const Icon(Icons.add, color: Colors.redAccent),
@@ -203,8 +202,8 @@ class _QuickAddFoodItemState extends State<QuickAddFoodItem> {
                                   dateAdded: DateTime.now(),
                                   id: '',
                                   isPurchased: false,
-                                  name: FormController.nom_aliment_controller.text,
-                                  quantity: int.parse(FormController.quantite_aliment_controller.text),
+                                  name: FormController.foodNameController.text,
+                                  quantity: int.parse(FormController.foodQuantitytController.text),
                                 );
                                 await FoodService().addFood(
                                   food: foodToAdd,

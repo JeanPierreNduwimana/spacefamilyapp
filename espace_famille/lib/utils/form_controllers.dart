@@ -1,28 +1,29 @@
 import 'package:flutter/cupertino.dart';
 
 class FormController {
-  static TextEditingController username_controller = TextEditingController();
-  static TextEditingController password_controller = TextEditingController();
-  static TextEditingController passwordConfirm_controller = TextEditingController();
+  static TextEditingController usernameController = TextEditingController();
+  static TextEditingController passwordController = TextEditingController();
+  static TextEditingController passwordConfirmController = TextEditingController();
   static TextEditingController dateController = TextEditingController();
   static TextEditingController controllercommentRepondre = TextEditingController();
   static TextEditingController controllerPostContent = TextEditingController();
-  static TextEditingController nom_aliment_controller = TextEditingController();
-  static TextEditingController descr_aliment_controller = TextEditingController();
-  static TextEditingController quantite_aliment_controller = TextEditingController();
-  static TextEditingController displayNameProfile_controller = TextEditingController();
-  static TextEditingController descriptionProfile_controller = TextEditingController();
+  static TextEditingController foodNameController = TextEditingController();
+  static TextEditingController foodDescrController = TextEditingController();
+  static TextEditingController foodQuantitytController = TextEditingController();
+  static TextEditingController profileDisplayNameController = TextEditingController();
+  static TextEditingController profileDescriptionController = TextEditingController();
+  static TextEditingController feedbackMessageController = TextEditingController();
 
   FormController();
 
   static void clearSignInControllers() {
-    username_controller.clear();
-    password_controller.clear();
+    usernameController.clear();
+    passwordController.clear();
   }
 
   static void clearSignUpControllers() {
     clearSignInControllers();
-    passwordConfirm_controller.clear();
+    passwordConfirmController.clear();
     dateController.clear();
   }
 
@@ -35,13 +36,17 @@ class FormController {
   }
 
   static void clearQuickAddControllers() {
-    nom_aliment_controller.clear();
-    descr_aliment_controller.clear();
-    quantite_aliment_controller.text = '0';
+    foodNameController.clear();
+    foodDescrController.clear();
+    foodQuantitytController.text = '0';
   }
 
   void clearProfileControllers() {
-    displayNameProfile_controller.text = '';
-    descriptionProfile_controller.text = '';
+    profileDisplayNameController.text = '';
+    profileDescriptionController.text = '';
+  }
+
+  void clearFeedbackController() {
+    feedbackMessageController.text = '';
   }
 }

@@ -31,9 +31,9 @@ class AddFoodDialog {
 
   Future<void> show() async {
     ImageUploader.uploadedImage = null;
-    FormController.nom_aliment_controller.text = '';
-    FormController.descr_aliment_controller.text = '';
-    FormController.quantite_aliment_controller.text = '';
+    FormController.foodNameController.text = '';
+    FormController.foodDescrController.text = '';
+    FormController.foodQuantitytController.text = '';
 
     final saveFoodListToStream = FoodService().streamSavedFood(foodsContext);
     try {
@@ -123,7 +123,7 @@ class AddFoodDialog {
         Form(
           key: _foodNameFormKey,
           child: TextFormField(
-            controller: FormController.nom_aliment_controller,
+            controller: FormController.foodNameController,
             cursorColor: Colors.redAccent,
             keyboardType: TextInputType.name,
             maxLength: 48,
@@ -131,14 +131,14 @@ class AddFoodDialog {
               hintText: S.of(context).labelFoodName,
               focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Colors.cyan, width: 2.0)),
             ),
-            validator: (value) => ErrorHandling.errorEmptyField(FormController.nom_aliment_controller.text),
+            validator: (value) => ErrorHandling.errorEmptyField(FormController.foodNameController.text),
           ),
         ),
         Row(
           children: [
             Expanded(
               child: TextField(
-                controller: FormController.quantite_aliment_controller,
+                controller: FormController.foodQuantitytController,
                 cursorColor: Colors.redAccent,
                 keyboardType: const TextInputType.numberWithOptions(signed: false, decimal: false),
                 maxLength: 2,
@@ -153,9 +153,9 @@ class AddFoodDialog {
             SmallButton(
               busyGate: _gate,
               onPressed: () {
-                final currentValue = int.tryParse(FormController.quantite_aliment_controller.text) ?? 0;
+                final currentValue = int.tryParse(FormController.foodQuantitytController.text) ?? 0;
                 if (currentValue > 0) {
-                  FormController.quantite_aliment_controller.text = (currentValue - 1).toString();
+                  FormController.foodQuantitytController.text = (currentValue - 1).toString();
                 }
               },
               iconData: Icons.remove,
@@ -166,9 +166,9 @@ class AddFoodDialog {
             SmallButton(
               busyGate: _gate,
               onPressed: () {
-                final currentValue = int.tryParse(FormController.quantite_aliment_controller.text) ?? 0;
+                final currentValue = int.tryParse(FormController.foodQuantitytController.text) ?? 0;
                 if (currentValue < 99) {
-                  FormController.quantite_aliment_controller.text = (currentValue + 1).toString();
+                  FormController.foodQuantitytController.text = (currentValue + 1).toString();
                 }
               },
               iconData: Icons.add,
@@ -176,7 +176,7 @@ class AddFoodDialog {
           ],
         ),
         TextField(
-          controller: FormController.descr_aliment_controller,
+          controller: FormController.foodDescrController,
           cursorColor: Colors.redAccent,
           keyboardType: TextInputType.text,
           maxLength: 100,
@@ -387,7 +387,7 @@ class AddFoodDialog {
   Future<void> _addFoodButtonRequest(BuildContext context) async {
     if (_foodNameFormKey.currentState!.validate()) {
       try {
-        final stringQuantity = FormController.quantite_aliment_controller.text;
+        final stringQuantity = FormController.foodQuantitytController.text;
         int quantity = 0;
         if (stringQuantity != '') {
           quantity = int.parse(stringQuantity);
@@ -398,10 +398,10 @@ class AddFoodDialog {
           ownerUserName: foodsContext.member.username,
           ownerImgUrl: foodsContext.member.profileImgUrl,
           dateAdded: DateTime.now().toUtc(),
-          description: FormController.descr_aliment_controller.text,
+          description: FormController.foodDescrController.text,
           id: '', //this field is treated later in GroceryService
           isPurchased: false,
-          name: FormController.nom_aliment_controller.text,
+          name: FormController.foodNameController.text,
           quantity: quantity,
         );
         // in this case: typeOfGroceryList is userGrocery

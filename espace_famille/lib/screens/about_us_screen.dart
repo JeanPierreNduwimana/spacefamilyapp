@@ -39,7 +39,7 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
                 Text(S.of(context).dialogUserSuggestionsSubTitle, style: const TextStyle(fontSize: 14)),
                 const SizedBox(height: 12),
                 TextField(
-                  controller: FormController.feedbackMessage_controller,
+                  controller: FormController.feedbackMessageController,
                   cursorColor: Colors.cyan,
                   maxLines: 5,
                   decoration: InputDecoration(

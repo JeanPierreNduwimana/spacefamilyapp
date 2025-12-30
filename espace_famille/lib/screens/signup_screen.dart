@@ -100,7 +100,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             child: Column(
                               children: [
                                 TextFormField(
-                                  controller: FormController.username_controller,
+                                  controller: FormController.usernameController,
                                   keyboardType: TextInputType.name,
                                   cursorColor: _accentColor,
                                   maxLength: 16,
@@ -109,7 +109,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                     icon: Icons.person_outline,
                                   ).copyWith(counterText: ''),
                                   validator: (value) =>
-                                      ErrorHandling.errorUsernameController(FormController.username_controller.text),
+                                      ErrorHandling.errorUsernameController(FormController.usernameController.text),
                                 ),
                                 const SizedBox(height: 16),
                                 TextFormField(
@@ -132,7 +132,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                 ),
                                 const SizedBox(height: 16),
                                 TextFormField(
-                                  controller: FormController.password_controller,
+                                  controller: FormController.passwordController,
                                   obscureText: !_isPasswordVisible,
                                   cursorColor: _accentColor,
                                   keyboardType: TextInputType.visiblePassword,
@@ -152,13 +152,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                     ),
                                   ),
                                   validator: (value) => ErrorHandling.errorpasswordController(
-                                    FormController.password_controller.text,
-                                    FormController.passwordConfirm_controller.text,
+                                    FormController.passwordController.text,
+                                    FormController.passwordConfirmController.text,
                                   ),
                                 ),
                                 const SizedBox(height: 16),
                                 TextFormField(
-                                  controller: FormController.passwordConfirm_controller,
+                                  controller: FormController.passwordConfirmController,
                                   obscureText: !_isConfirmPasswordVisible,
                                   cursorColor: _accentColor,
                                   keyboardType: TextInputType.visiblePassword,
@@ -180,8 +180,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                     ),
                                   ),
                                   validator: (value) => ErrorHandling.errorpasswordController(
-                                    FormController.password_controller.text,
-                                    FormController.passwordConfirm_controller.text,
+                                    FormController.passwordController.text,
+                                    FormController.passwordConfirmController.text,
                                   ),
                                 ),
                               ],
@@ -277,10 +277,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
   void _signUpRequest() async {
     if (_signUpFormKey.currentState!.validate()) {
       SignUpRequest signUpRequest = SignUpRequest(
-        FormController.username_controller.text,
+        FormController.usernameController.text,
         FormController.dateController.text,
-        FormController.password_controller.text,
-        FormController.passwordConfirm_controller.text,
+        FormController.passwordController.text,
+        FormController.passwordConfirmController.text,
       );
       try {
         await SharedService().signUp(signUpRequest, context);
@@ -295,5 +295,4 @@ class _SignUpScreenState extends State<SignUpScreen> {
       });
     }
   }
-
 }
