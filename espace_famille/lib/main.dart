@@ -1,5 +1,5 @@
 import 'package:espace_famille/screens/food_screens/food_list_by_type_screen.dart';
-import 'package:espace_famille/screens/home_page_screen.dart';
+import 'package:espace_famille/screens/home_page_screens/home_page_screen.dart';
 import 'package:espace_famille/screens/household_screens/household_profile_screen.dart';
 import 'package:espace_famille/screens/member_screens/member_profile_screen.dart';
 import 'package:espace_famille/screens/member_screens/member_profile_edit_screen.dart';

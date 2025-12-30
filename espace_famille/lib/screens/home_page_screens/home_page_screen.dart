@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:espace_famille/models/home/home_block.dart';
+import 'package:espace_famille/screens/home_page_screens/quick_action_item.dart';
 import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/services/home_page_repository.dart';
 import 'package:espace_famille/widgets/buttons.dart';
@@ -11,7 +12,7 @@ import 'package:espace_famille/widgets/shimmers_loading_state_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../generated/l10n.dart';
+import '../../generated/l10n.dart';
 
 class HomePageScreen extends StatefulWidget {
   const HomePageScreen({super.key});
@@ -130,13 +131,10 @@ class _HomePageScreenState extends State<HomePageScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         _buildQuickActions(context),
-        const SizedBox(height: 14),
+        const SizedBox(height: 24),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: Colors.redAccent.withOpacity(0.12),
-            borderRadius: BorderRadius.circular(12),
-          ),
+          decoration: BoxDecoration(color: Colors.redAccent.withOpacity(0.12), borderRadius: BorderRadius.circular(12)),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: const <Widget>[
@@ -156,112 +154,44 @@ class _HomePageScreenState extends State<HomePageScreen> {
   }
 
   Widget _buildQuickActions(BuildContext context) {
-    final TextStyle? labelStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700);
+    double spaceBetween = 8;
 
-    Widget buildAction({
-      required IconData icon,
-      required String label,
-      required VoidCallback onTap,
-      Color background = Colors.white,
-      Color foreground = Colors.redAccent,
-      bool muted = false,
-    }) {
-      return Material(
-        elevation: 4,
-        shadowColor: Colors.redAccent.withOpacity(0.18),
-        color: muted ? Colors.grey.shade100 : background,
-        borderRadius: BorderRadius.circular(14),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          splashColor: foreground.withOpacity(0.12),
-          highlightColor: foreground.withOpacity(0.06),
-          child: Padding(
-            padding: const EdgeInsets.all(10),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                Icon(icon, color: muted ? Colors.grey : foreground, size: 26),
-                const SizedBox(height: 8),
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: labelStyle?.copyWith(color: muted ? Colors.grey : foreground),
-                ),
-              ],
-            ),
-          ),
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      children: [
+        QuickActionItem(
+          icon: Icons.rice_bowl,
+          onTap: () => _showSnackBar(context, 'Ajouter un aliment rapidement'),
+          background: Colors.white,
+          foreground: Colors.red,
         ),
-      );
-    }
-
-    const double spacing = 10;
-
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        // Compute a square size that fits four buttons and the gaps without
-        // overflowing on smaller screens.
-        final double width = constraints.maxWidth;
-        final double itemSize = width > 0 ? (width - (spacing * 3)) / 4 : 70;
-
-        return Row(
-          children: <Widget>[
-            SizedBox(
-              width: itemSize,
-              height: itemSize,
-              child: buildAction(
-                icon: Icons.fastfood,
-                label: 'Ajout rapide',
-                onTap: () => _showSnackBar(context, 'Ajouter un aliment rapidement'),
-              ),
-            ),
-            const SizedBox(width: spacing),
-            SizedBox(
-              width: itemSize,
-              height: itemSize,
-              child: buildAction(
-                icon: Icons.post_add,
-                label: 'Créer un post',
-                onTap: () => _showSnackBar(context, 'Créer un post pour le foyer'),
-              ),
-            ),
-            const SizedBox(width: spacing),
-            SizedBox(
-              width: itemSize,
-              height: itemSize,
-              child: buildAction(
-                icon: Icons.event_available,
-                label: 'À définir',
-                muted: true,
-                onTap: () => _showSnackBar(context, 'Action rapide à venir'),
-              ),
-            ),
-            const SizedBox(width: spacing),
-            SizedBox(
-              width: itemSize,
-              height: itemSize,
-              child: buildAction(
-                icon: Icons.lightbulb_outline,
-                label: 'À définir',
-                muted: true,
-                onTap: () => _showSnackBar(context, 'Action rapide à venir'),
-              ),
-            ),
-          ],
-        );
-      },
+        SizedBox(width: spaceBetween),
+        QuickActionItem(
+          icon: Icons.diversity_2,
+          onTap: () => _showSnackBar(context, 'Créer un post pour le foyer'),
+          foreground: Colors.cyan,
+          background: Colors.white,
+        ),
+        SizedBox(width: spaceBetween),
+        QuickActionItem(
+          icon: Icons.event_available,
+          onTap: () => _showSnackBar(context, 'Action rapide à venir'),
+          background: Colors.white,
+          foreground: Colors.green,
+        ),
+        SizedBox(width: spaceBetween),
+        QuickActionItem(
+          icon: Icons.lightbulb_outline,
+          onTap: () => _showSnackBar(context, 'Action rapide à venir'),
+          background: Colors.white,
+          foreground: Colors.green,
+        ),
+      ],
     );
   }
 
   void _showSnackBar(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Colors.redAccent,
-      ),
-    );
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message), backgroundColor: Colors.redAccent));
   }
 
   Widget _buildErrorCard(BuildContext context, Object? error) {
@@ -283,10 +213,7 @@ class _HomePageScreenState extends State<HomePageScreen> {
             ],
           ),
           const SizedBox(height: 8),
-          Text(
-            'Un souci réseau est survenu. Touchez pour réessayer.',
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
+          Text('Un souci réseau est survenu. Touchez pour réessayer.', style: Theme.of(context).textTheme.bodyMedium),
           const SizedBox(height: 12),
           Align(
             alignment: Alignment.centerLeft,
@@ -300,11 +227,7 @@ class _HomePageScreenState extends State<HomePageScreen> {
               borderRadius: 12,
             ),
           ),
-          if (error != null)
-            Text(
-              '$error',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
-            ),
+          if (error != null) Text('$error', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey[600])),
         ],
       ),
     );
