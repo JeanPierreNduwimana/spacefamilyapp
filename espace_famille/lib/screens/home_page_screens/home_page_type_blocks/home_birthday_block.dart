@@ -3,25 +3,24 @@ import 'package:espace_famille/widgets/buttons.dart';
 import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:flutter/material.dart';
 
-import 'home_block_scaffold.dart';
+import '../home_block_scaffold.dart';
 
 class HomeBirthdayBlock extends StatelessWidget {
-  const HomeBirthdayBlock({super.key, required this.block});
+  const HomeBirthdayBlock({super.key, required this.content});
 
-  final HomeBlock block;
+  final HomeBlockContent content;
 
   @override
   Widget build(BuildContext context) {
-    final Color accent = block.content.accentColor ?? Colors.redAccent;
-    final HomeBlockVisualItem? mainVisual = block.content.visuals.isNotEmpty ? block.content.visuals.first : null;
+    final Color accent = content.accentColor ?? Colors.redAccent;
+    final HomeBlockVisualItem? mainVisual = content.visuals.isNotEmpty ? content.visuals.first : null;
     final ButtonsBusyGate gate = ButtonsBusyGate();
 
     return HomeBlockScaffold(
-      title: block.content.title,
-      subtitle: block.content.subtitle,
+      title: content.title,
+      subtitle: content.subtitle,
       accentColor: accent,
-      icon: Icons.cake_outlined,
-      badgeLabel: block.content.badgeLabel,
+      badgeLabel: content.badgeLabel,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -30,12 +29,7 @@ class HomeBirthdayBlock extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               child: Stack(
                 children: <Widget>[
-                  Image.network(
-                    mainVisual!.imageUrl!,
-                    height: 160,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                  ),
+                  Image.network(mainVisual!.imageUrl!, height: 160, width: double.infinity, fit: BoxFit.cover),
                   Positioned(
                     bottom: 0,
                     left: 0,
@@ -71,18 +65,15 @@ class HomeBirthdayBlock extends StatelessWidget {
             ),
           if (mainVisual != null) const SizedBox(height: 12),
           if (mainVisual?.description != null)
-            Text(
-              mainVisual!.description!,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.grey[700]),
-            ),
-          if (block.content.ctaLabel != null)
+            Text(mainVisual!.description!, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.grey[700])),
+          if (content.ctaLabel != null)
             Padding(
               padding: const EdgeInsets.only(top: 12),
               child: MainButton(
                 busyGate: gate,
                 onPressed: () async {},
                 icon: const Icon(Icons.favorite),
-                buttonLabel: block.content.ctaLabel!,
+                buttonLabel: content.ctaLabel!,
                 backgroundColor: accent,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

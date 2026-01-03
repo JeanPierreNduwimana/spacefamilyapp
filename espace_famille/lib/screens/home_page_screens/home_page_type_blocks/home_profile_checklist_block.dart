@@ -1,26 +1,26 @@
 import 'package:espace_famille/models/home/home_block.dart';
+import 'package:espace_famille/widgets/image_display.dart';
 import 'package:flutter/material.dart';
 
-import 'home_block_scaffold.dart';
+import '../home_block_scaffold.dart';
 
 class HomeProfileChecklistBlock extends StatelessWidget {
-  const HomeProfileChecklistBlock({super.key, required this.block});
+  const HomeProfileChecklistBlock({super.key, required this.content});
 
-  final HomeBlock block;
+  final HomeBlockContent content;
 
   @override
   Widget build(BuildContext context) {
-    final Color accent = block.content.accentColor ?? Colors.redAccent;
+    final Color accent = content.accentColor ?? Colors.redAccent;
 
     return HomeBlockScaffold(
-      title: block.content.title,
-      subtitle: block.content.subtitle,
+      title: content.title,
+      subtitle: content.subtitle,
       accentColor: accent,
-      icon: Icons.person_pin_circle,
-      badgeLabel: block.content.badgeLabel ?? 'Profil',
+      badgeLabel: content.badgeLabel ?? 'Profil',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: block.content.visuals.map((HomeBlockVisualItem item) {
+        children: content.visuals.map((HomeBlockVisualItem item) {
           return Container(
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(12),
@@ -30,30 +30,14 @@ class HomeProfileChecklistBlock extends StatelessWidget {
               border: Border.all(color: accent.withOpacity(0.18)),
             ),
             child: Row(
-              children: <Widget>[
-                Container(
-                  height: 60,
-                  width: 60,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    color: Colors.white,
-                    image: item.imageUrl != null
-                        ? DecorationImage(image: NetworkImage(item.imageUrl!), fit: BoxFit.cover)
-                        : null,
-                  ),
-                  child: item.imageUrl == null
-                      ? Icon(Icons.person_outline, color: accent)
-                      : null,
-                ),
+              children: [
+                ImageDisplay(size: 60, imageUrl: item.imageUrl),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(
-                        item.label,
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
-                      ),
+                      Text(item.label, style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700)),
                       if (item.description != null)
                         Text(
                           item.description!,

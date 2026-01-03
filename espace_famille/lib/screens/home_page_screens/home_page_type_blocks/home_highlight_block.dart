@@ -1,37 +1,36 @@
 import 'package:espace_famille/models/home/home_block.dart';
 import 'package:flutter/material.dart';
 
-import 'home_block_scaffold.dart';
+import '../home_block_scaffold.dart';
 
 class HomeHighlightBlock extends StatelessWidget {
-  const HomeHighlightBlock({super.key, required this.block});
+  const HomeHighlightBlock({super.key, required this.content});
 
-  final HomeBlock block;
+  final HomeBlockContent content;
 
   @override
   Widget build(BuildContext context) {
-    final Color accent = block.content.accentColor ?? Colors.redAccent;
+    final Color accent = content.accentColor ?? Colors.redAccent;
 
     // Generic rich-text card used for most blocks (deals, birthdays, updates).
     // Displays visuals when provided and an optional CTA button.
     return HomeBlockScaffold(
-      title: block.content.title,
-      subtitle: block.content.subtitle,
+      title: content.title,
+      subtitle: content.subtitle,
       accentColor: accent,
-      icon: block.content.icon,
-      badgeLabel: block.content.badgeLabel,
+      badgeLabel: content.badgeLabel,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          if (block.content.visuals.isNotEmpty)
+          if (content.visuals.isNotEmpty)
             SizedBox(
               height: 140,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                itemCount: block.content.visuals.length,
+                itemCount: content.visuals.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 12),
                 itemBuilder: (BuildContext context, int index) {
-                  final visual = block.content.visuals[index];
+                  final visual = content.visuals[index];
                   return ClipRRect(
                     borderRadius: BorderRadius.circular(12),
                     child: Container(
@@ -60,10 +59,9 @@ class HomeHighlightBlock extends StatelessWidget {
                               ),
                               child: Text(
                                 visual.label,
-                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.bodyMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
                               ),
                             ),
                           ),
@@ -90,8 +88,8 @@ class HomeHighlightBlock extends StatelessWidget {
                 },
               ),
             ),
-          if (block.content.visuals.isNotEmpty) const SizedBox(height: 12),
-          if (block.content.ctaLabel != null)
+          if (content.visuals.isNotEmpty) const SizedBox(height: 12),
+          if (content.ctaLabel != null)
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
@@ -101,7 +99,7 @@ class HomeHighlightBlock extends StatelessWidget {
                   textStyle: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 icon: const Icon(Icons.arrow_forward),
-                label: Text(block.content.ctaLabel!),
+                label: Text(content.ctaLabel!),
               ),
             ),
         ],

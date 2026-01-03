@@ -1,25 +1,24 @@
 import 'package:espace_famille/models/home/home_block.dart';
 import 'package:flutter/material.dart';
 
-import 'home_block_scaffold.dart';
+import '../home_block_scaffold.dart';
 
 class HomeRankedBlock extends StatelessWidget {
-  const HomeRankedBlock({super.key, required this.block});
+  const HomeRankedBlock({super.key, required this.content});
 
-  final HomeBlock block;
+  final HomeBlockContent content;
 
   @override
   Widget build(BuildContext context) {
-    final Color accent = block.content.accentColor ?? Colors.redAccent;
+    final Color accent = content.accentColor ?? Colors.redAccent;
 
     return HomeBlockScaffold(
-      title: block.content.title,
-      subtitle: block.content.subtitle,
+      title: content.title,
+      subtitle: content.subtitle,
       accentColor: accent,
-      icon: block.content.icon ?? Icons.emoji_events,
-      badgeLabel: block.content.badgeLabel,
+      badgeLabel: content.badgeLabel,
       child: Column(
-        children: block.content.visuals.asMap().entries.map((entry) {
+        children: content.visuals.asMap().entries.map((entry) {
           final int rank = entry.key + 1;
           final HomeBlockVisualItem item = entry.value;
           return Container(
@@ -43,21 +42,13 @@ class HomeRankedBlock extends StatelessWidget {
                 if (item.imageUrl != null)
                   ClipRRect(
                     borderRadius: BorderRadius.circular(10),
-                    child: Image.network(
-                      item.imageUrl!,
-                      width: 54,
-                      height: 54,
-                      fit: BoxFit.cover,
-                    ),
+                    child: Image.network(item.imageUrl!, width: 54, height: 54, fit: BoxFit.cover),
                   )
                 else
                   Container(
                     width: 54,
                     height: 54,
-                    decoration: BoxDecoration(
-                      color: accent.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
+                    decoration: BoxDecoration(color: accent.withOpacity(0.1), borderRadius: BorderRadius.circular(10)),
                     child: Icon(Icons.local_grocery_store, color: accent),
                   ),
                 const SizedBox(width: 12),
@@ -65,10 +56,7 @@ class HomeRankedBlock extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text(
-                        item.label,
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
-                      ),
+                      Text(item.label, style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700)),
                       if (item.description != null)
                         Text(
                           item.description!,

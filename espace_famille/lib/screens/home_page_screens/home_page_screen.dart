@@ -1,12 +1,10 @@
 import 'dart:math';
 
-import 'package:espace_famille/models/home/home_block.dart';
 import 'package:espace_famille/screens/home_page_screens/quick_action_item.dart';
 import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/services/home_page_repository.dart';
 import 'package:espace_famille/widgets/buttons.dart';
 import 'package:espace_famille/widgets/buttons_busy_gate.dart';
-import 'package:espace_famille/widgets/home_blocks/home_block_factory.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
 import 'package:espace_famille/widgets/shimmers_loading_state_handler.dart';
 import 'package:flutter/material.dart';
@@ -23,15 +21,13 @@ class HomePageScreen extends StatefulWidget {
 
 class _HomePageScreenState extends State<HomePageScreen> {
   final HomePageRepository _repository = HomePageRepository();
-  final HomeBlockFactory _homeBlockFactory = HomeBlockFactory();
-  late Future<List<HomeBlock>> _blocksFuture;
   final ButtonsBusyGate _gate = ButtonsBusyGate();
 
   Future<void> _onRefresh() async {
     // Trigger a new load and wait for the fresh future to complete so the
     // `RefreshIndicator` shows its progress until data arrives.
     setState(_loadBlocks);
-    await _blocksFuture;
+    await _loadBlocks();
   }
 
   @override
@@ -49,10 +45,10 @@ class _HomePageScreenState extends State<HomePageScreen> {
     super.dispose();
   }
 
-  void _loadBlocks() {
+  Future<List<Widget>> _loadBlocks() async {
     // Keep the randomizer creation inside the repository to ensure each reload
     // can reshuffle the non-priority blocks.
-    _blocksFuture = _repository.loadBlocks(random: Random());
+    return await _repository.loadBlocks(random: Random());
   }
 
   @override
@@ -68,9 +64,9 @@ class _HomePageScreenState extends State<HomePageScreen> {
         body: RefreshIndicator(
           onRefresh: _onRefresh,
           color: Colors.redAccent,
-          child: FutureBuilder<List<HomeBlock>>(
-            future: _blocksFuture,
-            builder: (BuildContext context, AsyncSnapshot<List<HomeBlock>> snapshot) {
+          child: FutureBuilder<List<Widget>>(
+            future: _loadBlocks(),
+            builder: (BuildContext context, AsyncSnapshot<List<Widget>> snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 // Reuse the shimmer already present in the project to indicate
                 // loading while blocks are fetched and materialized.
@@ -95,7 +91,7 @@ class _HomePageScreenState extends State<HomePageScreen> {
                 );
               }
 
-              final List<HomeBlock> blocks = snapshot.data ?? <HomeBlock>[];
+              final List<Widget> blocks = snapshot.data ?? [];
 
               return CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -113,7 +109,7 @@ class _HomePageScreenState extends State<HomePageScreen> {
                       separatorBuilder: (_, __) => const SizedBox(height: 4),
                       // The factory returns the correct visual representation
                       // for each block key while keeping layout concerns here.
-                      itemBuilder: (BuildContext context, int index) => _homeBlockFactory.build(blocks[index]),
+                      itemBuilder: (BuildContext context, int index) => blocks[index],
                     ),
                   ),
                   const SliverToBoxAdapter(child: SizedBox(height: 24)),
