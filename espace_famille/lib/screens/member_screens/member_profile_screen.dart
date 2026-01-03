@@ -8,7 +8,6 @@ import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/screens/signin_screen.dart';
 import 'package:espace_famille/services/household_service.dart';
 import 'package:espace_famille/services/member_service.dart';
-import 'package:espace_famille/services/shared_service.dart';
 import 'package:espace_famille/utils/current_user_provider.dart';
 import 'package:espace_famille/utils/helpers.dart';
 import 'package:espace_famille/widgets/buttons.dart';

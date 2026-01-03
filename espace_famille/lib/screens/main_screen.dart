@@ -1,7 +1,6 @@
 import 'package:espace_famille/screens/flyer_foods/flyer_foods_list.dart';
 import 'package:espace_famille/screens/food_screens/food_list_by_type_screen.dart';
 import 'package:espace_famille/screens/home_page_screens/home_page_screen.dart';
-import 'package:espace_famille/screens/member_screens/member_profile_screen.dart';
 import 'package:espace_famille/screens/posts_screens/posts_screen.dart';
 import 'package:espace_famille/utils/current_user_provider.dart';
 import 'package:espace_famille/widgets/loading_circle.dart';

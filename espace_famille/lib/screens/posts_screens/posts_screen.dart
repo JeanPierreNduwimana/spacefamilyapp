@@ -2,7 +2,6 @@ import 'package:espace_famille/models/context_models.dart';
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/models/posts_models.dart';
 import 'package:espace_famille/screens/household_screens/no_household_screen.dart';
-import 'package:espace_famille/screens/household_screens/household_profile_screen.dart';
 import 'package:espace_famille/screens/posts_screens/dialog_create_edit_post.dart';
 import 'package:espace_famille/screens/posts_screens/post_card.dart';
 import 'package:espace_famille/screens/posts_screens/post_comments_screen.dart';

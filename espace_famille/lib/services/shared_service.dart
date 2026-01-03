@@ -3,15 +3,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:espace_famille/models/transfer_models.dart';
 import 'package:espace_famille/screens/main_screen.dart';
 import 'package:espace_famille/services/request_handler.dart';
-import 'package:espace_famille/utils/current_user_provider.dart';
 import 'package:espace_famille/utils/firebase_collections.dart';
 import 'package:espace_famille/utils/form_controllers.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
-import '../screens/home_page_screens/home_page_screen.dart';
 
 class SharedService {
   final FirebaseAuth auth = FirebaseAuth.instance;

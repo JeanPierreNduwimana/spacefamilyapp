@@ -1,5 +1,4 @@
 import 'package:espace_famille/models/context_models.dart';
-import 'package:espace_famille/screens/home_page_screens/home_page_screen.dart';
 import 'package:espace_famille/screens/main_screen.dart';
 import 'package:espace_famille/screens/screen_manager.dart';
 import 'package:espace_famille/services/household_service.dart';
