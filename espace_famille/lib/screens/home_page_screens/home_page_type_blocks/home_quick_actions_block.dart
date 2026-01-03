@@ -1,4 +1,4 @@
-import 'package:espace_famille/models/home/home_block.dart';
+import 'package:espace_famille/models/home_page_screen_models.dart';
 import 'package:flutter/material.dart';
 
 import '../home_block_scaffold.dart';
@@ -15,10 +15,7 @@ class HomeQuickActionsBlock extends StatelessWidget {
     // Variant of the block scaffold focused on quick, tappable shortcuts to
     // speed up grocery additions or recurring actions.
     return HomeBlockScaffold(
-      title: content.title,
-      subtitle: content.subtitle,
-      accentColor: accent,
-      badgeLabel: content.badgeLabel,
+      content: content,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[

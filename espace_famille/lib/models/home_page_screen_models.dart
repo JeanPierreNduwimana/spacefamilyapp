@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Lightweight content description used by widgets.
+/// Contents used by blocks.
 class HomeBlockContent {
   const HomeBlockContent({
     required this.title,
@@ -19,7 +19,7 @@ class HomeBlockContent {
   final List<HomeBlockVisualItem> visuals;
 }
 
-/// Optional visual attachment for food or store-centric blocks.
+/// Optional visual attachment for blocks.
 class HomeBlockVisualItem {
   const HomeBlockVisualItem({required this.label, this.imageUrl, this.description});
 

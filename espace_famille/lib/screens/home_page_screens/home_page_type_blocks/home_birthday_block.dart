@@ -1,4 +1,4 @@
-import 'package:espace_famille/models/home/home_block.dart';
+import 'package:espace_famille/models/home_page_screen_models.dart';
 import 'package:espace_famille/widgets/buttons.dart';
 import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:flutter/material.dart';
@@ -17,10 +17,7 @@ class HomeBirthdayBlock extends StatelessWidget {
     final ButtonsBusyGate gate = ButtonsBusyGate();
 
     return HomeBlockScaffold(
-      title: content.title,
-      subtitle: content.subtitle,
-      accentColor: accent,
-      badgeLabel: content.badgeLabel,
+      content: content,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[

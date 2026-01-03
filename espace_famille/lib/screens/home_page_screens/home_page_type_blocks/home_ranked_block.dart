@@ -1,4 +1,4 @@
-import 'package:espace_famille/models/home/home_block.dart';
+import 'package:espace_famille/models/home_page_screen_models.dart';
 import 'package:flutter/material.dart';
 
 import '../home_block_scaffold.dart';
@@ -13,10 +13,7 @@ class HomeRankedBlock extends StatelessWidget {
     final Color accent = content.accentColor ?? Colors.redAccent;
 
     return HomeBlockScaffold(
-      title: content.title,
-      subtitle: content.subtitle,
-      accentColor: accent,
-      badgeLabel: content.badgeLabel,
+      content: content,
       child: Column(
         children: content.visuals.asMap().entries.map((entry) {
           final int rank = entry.key + 1;

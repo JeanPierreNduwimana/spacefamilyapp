@@ -1,4 +1,4 @@
-import 'package:espace_famille/models/home/home_block.dart';
+import 'package:espace_famille/models/home_page_screen_models.dart';
 import 'package:flutter/material.dart';
 
 import '../home_block_scaffold.dart';
@@ -15,10 +15,7 @@ class HomeHighlightBlock extends StatelessWidget {
     // Generic rich-text card used for most blocks (deals, birthdays, updates).
     // Displays visuals when provided and an optional CTA button.
     return HomeBlockScaffold(
-      title: content.title,
-      subtitle: content.subtitle,
-      accentColor: accent,
-      badgeLabel: content.badgeLabel,
+      content: content,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[

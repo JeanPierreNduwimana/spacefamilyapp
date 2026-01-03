@@ -1,5 +1,5 @@
 import 'dart:math';
-import 'package:espace_famille/models/home/home_block.dart';
+import 'package:espace_famille/models/home_page_screen_models.dart';
 import 'package:espace_famille/screens/home_page_screens/home_page_type_blocks/home_birthday_block.dart';
 import 'package:espace_famille/screens/home_page_screens/home_page_type_blocks/home_highlight_block.dart';
 import 'package:espace_famille/screens/home_page_screens/home_page_type_blocks/home_profile_checklist_block.dart';
@@ -9,7 +9,7 @@ import 'package:espace_famille/screens/home_page_screens/home_page_type_blocks/h
 import 'package:flutter/material.dart';
 
 /// Repository in charge of orchestrating home page blocks.
-class HomePageRepository {
+class HomePageService {
   Future<List<Widget>> loadBlocks({Random? random}) async {
     final Random randomizer = random ?? Random();
 
@@ -25,7 +25,7 @@ class HomePageRepository {
     return <Widget>[...customBlocks, ...fixedBlocks];
   }
 
-  /// Minimal configuration for algorithmic blocks hosted client-side.
+  /// All blocks hosted client-side.
   Future<List<Widget>> _buildFixedBlocks() async {
     return [
       await _buildCompleteProfilePrompt(),

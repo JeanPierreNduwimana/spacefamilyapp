@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:espace_famille/screens/home_page_screens/quick_action_item.dart';
 import 'package:espace_famille/screens/screen_manager.dart';
-import 'package:espace_famille/services/home_page_repository.dart';
+import 'package:espace_famille/services/home_page_service.dart';
 import 'package:espace_famille/widgets/buttons.dart';
 import 'package:espace_famille/widgets/buttons_busy_gate.dart';
 import 'package:espace_famille/widgets/shared_app_bar.dart';
@@ -20,7 +20,7 @@ class HomePageScreen extends StatefulWidget {
 }
 
 class _HomePageScreenState extends State<HomePageScreen> {
-  final HomePageRepository _repository = HomePageRepository();
+  final HomePageService _repository = HomePageService();
   final ButtonsBusyGate _gate = ButtonsBusyGate();
 
   Future<void> _onRefresh() async {
