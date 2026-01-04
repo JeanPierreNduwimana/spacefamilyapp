@@ -51,6 +51,7 @@ class HomePageService {
         title: 'Célébrez la semaine en famille',
         subtitle: 'Décorez ensemble et partagez une activité douce à la maison.',
         ctaLabel: 'Découvrir nos idées',
+        visuals: [HomeBlockVisualItem(imageUrl: 'https://picsum.photos/seed/strawberry/400/240')],
       ),
     ];
   }

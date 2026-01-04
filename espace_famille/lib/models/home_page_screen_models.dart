@@ -21,7 +21,7 @@ class HomeBlockContent {
 
 /// Optional visual attachment for blocks.
 class HomeBlockVisualItem {
-  const HomeBlockVisualItem({required this.label, this.imageUrl, this.description});
+  const HomeBlockVisualItem({this.label = '', this.imageUrl, this.description});
 
   final String label;
   final String? imageUrl;
